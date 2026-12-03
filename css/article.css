@@ -63,10 +63,10 @@ figcaption { margin-top: 8px; font-size: 14px; line-height: 1.45; color: var(--m
 
 /* Запитання */
 .faq details { margin-bottom: 10px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
-.faq summary { position: relative; padding: 16px 48px 16px 18px; font-weight: 700; line-height: 1.35; cursor: pointer; list-style: none; }
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: "+"; position: absolute; right: 18px; top: 10px; font-size: 24px; font-weight: 500; color: var(--accent-text); }
-.faq details[open] summary::after { content: "−"; }
+.faq summary, .toc summary { position: relative; padding: 16px 48px 16px 18px; font-weight: 700; line-height: 1.35; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker, .toc summary::-webkit-details-marker { display: none; }
+.faq summary::after, .toc summary::after { content: "+"; position: absolute; right: 18px; top: 10px; font-size: 24px; font-weight: 500; color: var(--accent-text); }
+.faq details[open] summary::after, .toc details[open] summary::after { content: "−"; }
 .faq details p { margin: 0; padding: 0 18px 18px; color: var(--ink-2); }
 
 /* Кнопки та заклик */
@@ -110,9 +110,8 @@ figcaption { margin-top: 8px; font-size: 14px; line-height: 1.45; color: var(--m
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* Зміст, таблиця */
-.toc { margin: 24px 0 0; padding: 18px 20px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); }
-.toc b { display: block; margin-bottom: 6px; }
-.article .toc ol { margin: 0; }
+.toc { margin: 24px 0 0; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); }
+.article .toc ol { margin: 0; padding: 0 20px 18px 42px; }
 .article .toc li { margin: 0; line-height: 2; }
 .toc a { display: inline-block; vertical-align: top; padding: 5px 0; text-decoration: none; line-height: 1.4; }
 .toc a:hover { text-decoration: underline; }
