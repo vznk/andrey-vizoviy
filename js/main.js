@@ -2,13 +2,14 @@
   var year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 
-  // Липка панель з'являється, коли основні кнопки (data-dock-anchor) пішли з екрана
+  // Липка панель видна, поки головної кнопки Viber (data-dock-anchor) немає на екрані:
+  // і до неї на низьких екранах, і після неї. Відступи — висота шапки та самої панелі.
   var dock = document.getElementById('dock');
-  var links = document.querySelector('[data-dock-anchor]');
+  var links = document.querySelector('[data-dock-anchor] .btn--viber');
   if ('IntersectionObserver' in window && dock && links) {
     new IntersectionObserver(function (entries) {
-      dock.classList.toggle('is-visible', !entries[0].isIntersecting && entries[0].boundingClientRect.top < 0);
-    }).observe(links);
+      dock.classList.toggle('is-visible', entries[entries.length - 1].intersectionRatio < 0.9);
+    }, { rootMargin: '-66px 0px -74px 0px', threshold: [0, 0.9] }).observe(links);
   }
 
   // Аналітика: кожне натискання на кнопку чи посилання — окрема подія в Google Analytics
@@ -17,6 +18,7 @@
   //   viber_group_click — група у Viber
   //   telegram_click  — Telegram-канал
   //   instagram_click — Instagram (account: основний чи резервний)
+  //   viber_help_view — Viber не відкрився, показали підказку з номером
   //   review_click    — «Залишити відгук у Google»
   //   button_click    — усе інше (меню, фото, перегляд галереї)
   function sectionOf(el) {
@@ -24,6 +26,7 @@
     if (el.closest('.topbar')) return 'header';
     if (el.closest('#lightbox')) return 'lightbox';
     if (el.closest('#tg-popup')) return 'tg_popup';
+    if (el.closest('#viber-help')) return 'viber_help';
     if (el.closest('.footer')) return 'footer';
     var s = el.closest('section');
     return (s && (s.id || s.className.split(' ')[0])) || 'page';
@@ -167,7 +170,7 @@
   function tgShow() {
     if (readCookie(TG_COOKIE)) return;
     // Не заважаємо, поки людина дивиться фото на весь екран — спробуємо трохи пізніше
-    if (!box.hidden) { setTimeout(tgShow, 5000); return; }
+    if (!box.hidden || !viberHelp.hidden) { setTimeout(tgShow, 5000); return; }
     tgPopup.hidden = false;
     tgRemember('seen');
     if (typeof window.gtag === 'function') gtag('event', 'tg_popup_view');
@@ -188,6 +191,61 @@
     if (!readCookie(TG_COOKIE)) setTimeout(tgShow, 15000 + Math.random() * 5000);
   }
 
+  // Якщо після натискання на Viber сторінка лишилась на екрані — застосунок не відкрився
+  // (не встановлений або його блокує браузер Instagram/TikTok). Показуємо номер.
+  var viberHelp = document.getElementById('viber-help');
+  var viberCopy = viberHelp.querySelector('.viber-help__copy');
+  var viberTimer = null;
+  var touchScreen = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+
+  function viberHelpHide() {
+    clearTimeout(viberTimer);
+    viberHelp.hidden = true;
+  }
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('a[href^="viber://chat"]')) return;
+    viberHelpHide();
+    viberTimer = setTimeout(function () {
+      // На ПК Viber відкривається окремим вікном: сторінка видима, але вже без фокуса
+      if (document.hidden || (!touchScreen && !document.hasFocus())) return;
+      if (tgPopup) tgPopup.hidden = true;
+      viberCopy.textContent = 'Скопіювати номер';
+      viberHelp.hidden = false;
+      if (typeof window.gtag === 'function') gtag('event', 'viber_help_view');
+    }, 2000);
+  });
+  // Перейшли у Viber або на дзвінок — підказка вже не потрібна
+  document.addEventListener('visibilitychange', function () { if (document.hidden) viberHelpHide(); });
+  window.addEventListener('pagehide', viberHelpHide);
+  viberHelp.querySelector('.tg-popup__close').addEventListener('click', viberHelpHide);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') viberHelpHide(); });
+
+  // Запасний спосіб копіювання для вбудованих браузерів без Clipboard API
+  function copyFallback(text) {
+    var field = document.createElement('textarea');
+    field.value = text;
+    field.readOnly = true;
+    field.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px';
+    document.body.appendChild(field);
+    field.select();
+    field.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { /* не підтримується */ }
+    field.remove();
+    return ok;
+  }
+
+  viberCopy.addEventListener('click', function () {
+    var number = '+380962517686';
+    function done(ok) { viberCopy.textContent = ok ? 'Скопійовано ✓' : 'Утримуйте номер'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(number).then(function () { done(true); }, function () { done(copyFallback(number)); });
+    } else {
+      done(copyFallback(number));
+    }
+  });
+
   // Шапка стає непрозорою після початку прокрутки
   var topbar = document.getElementById('topbar');
   if (topbar) {
@@ -206,9 +264,10 @@
 
   function show(i) {
     index = (i + items.length) % items.length;
+    setZoom(1, 0, 0);
     img.src = items[index].src;
     img.alt = items[index].alt;
-    count.textContent = (index + 1) + ' / ' + items.length;
+    count.textContent = (index + 1) + ' / ' + items.length + ' · двічі натисніть, щоб збільшити';
   }
 
   function open(gallery, i) {
@@ -242,7 +301,7 @@
   box.querySelector('.lightbox__close').addEventListener('click', close);
   box.querySelector('.lightbox__nav--prev').addEventListener('click', function () { show(index - 1); });
   box.querySelector('.lightbox__nav--next').addEventListener('click', function () { show(index + 1); });
-  box.addEventListener('click', function (e) { if (e.target === box) close(); });
+  box.addEventListener('click', function (e) { if (e.target === box && !moved) close(); });
 
   document.addEventListener('keydown', function (e) {
     if (box.hidden) return;
@@ -251,18 +310,92 @@
     if (e.key === 'ArrowRight') show(index + 1);
   });
 
-  // Свайп на телефоні
-  var startX = null, startY = null;
-  box.addEventListener('touchstart', function (e) {
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-  }, { passive: true });
-  box.addEventListener('touchend', function (e) {
-    if (startX === null) return;
-    var dx = e.changedTouches[0].clientX - startX;
-    var dy = e.changedTouches[0].clientY - startY;
+  // Жести в перегляді: два пальці або подвійне натискання — збільшити, одним пальцем — рухати
+  // збільшене фото. Без збільшення: свайп убік — гортати, вниз — закрити.
+  var MAX_ZOOM = 4;
+  var TAP_ZOOM = 2.5;
+  var zoom = 1, panX = 0, panY = 0;
+  var pointers = {};
+  var from = null;       // положення на початку жесту
+  var moved = false;
+  var pinched = false;
+  var lastTap = null;
+
+  function setZoom(z, x, y) {
+    zoom = Math.min(MAX_ZOOM, Math.max(1, z));
+    // Не даємо відтягнути фото за край екрана
+    var maxX = Math.max(0, (img.offsetWidth * zoom - box.clientWidth) / 2);
+    var maxY = Math.max(0, (img.offsetHeight * zoom - box.clientHeight) / 2);
+    panX = zoom === 1 ? 0 : Math.min(maxX, Math.max(-maxX, x));
+    panY = zoom === 1 ? 0 : Math.min(maxY, Math.max(-maxY, y));
+    img.style.transform = zoom === 1 ? '' : 'translate(' + panX + 'px,' + panY + 'px) scale(' + zoom + ')';
+    box.classList.toggle('is-zoomed', zoom > 1);
+  }
+
+  // Центр дотиків відносно центра фото та відстань між пальцями
+  function gesture() {
+    var p = Object.keys(pointers).map(function (id) { return pointers[id]; });
+    var b = p[1] || p[0];
+    return {
+      x: (p[0].x + b.x) / 2 - (img.offsetLeft + img.offsetWidth / 2),
+      y: (p[0].y + b.y) / 2 - (img.offsetTop + img.offsetHeight / 2),
+      dist: Math.hypot(p[0].x - b.x, p[0].y - b.y),
+      count: p.length, zoom: zoom, panX: panX, panY: panY
+    };
+  }
+
+  // Збільшення навколо точки: те, що було під пальцями, лишається під ними
+  function zoomTo(z, start, x, y) {
+    z = Math.min(MAX_ZOOM, Math.max(1, z));
+    var k = z / start.zoom;
+    setZoom(z, x - (start.x - start.panX) * k, y - (start.y - start.panY) * k);
+  }
+
+  box.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('button') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (e.isPrimary) { pointers = {}; moved = pinched = false; }
+    if (Object.keys(pointers).length === 2) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    from = gesture();
+    if (from.count === 2) pinched = moved = true;
+  });
+
+  box.addEventListener('pointermove', function (e) {
+    if (!pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var now = gesture();
+    if (Math.hypot(now.x - from.x, now.y - from.y) > 8) moved = true;
+    if (now.count === 2) zoomTo(from.zoom * now.dist / Math.max(from.dist, 1), from, now.x, now.y);
+    else if (zoom > 1) setZoom(zoom, from.panX + now.x - from.x, from.panY + now.y - from.y);
+  });
+
+  function release(e) {
+    if (!pointers[e.pointerId]) return;
+    var now = gesture();
+    delete pointers[e.pointerId];
+    if (Object.keys(pointers).length) { from = gesture(); return; } // один палець ще на екрані — далі рухаємо фото
+    if (e.type === 'pointercancel' || pinched) { lastTap = null; return; }
+
+    if (!moved) {
+      if (e.target !== img) return;
+      if (lastTap && e.timeStamp - lastTap.time < 350 && Math.hypot(now.x - lastTap.x, now.y - lastTap.y) < 40) {
+        lastTap = null;
+        if (zoom > 1) setZoom(1, 0, 0);
+        else zoomTo(TAP_ZOOM, now, now.x, now.y);
+      } else {
+        lastTap = { time: e.timeStamp, x: now.x, y: now.y };
+      }
+      return;
+    }
+
+    lastTap = null;
+    if (zoom > 1 || e.pointerType === 'mouse') return;
+    var dx = now.x - from.x;
+    var dy = now.y - from.y;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(index + (dx < 0 ? 1 : -1));
     else if (dy > 90) close(); // свайп вниз — закрити
-    startX = null;
-  });
+  }
+  box.addEventListener('pointerup', release);
+  box.addEventListener('pointercancel', release);
+  img.addEventListener('dragstart', function (e) { e.preventDefault(); });
 })();

@@ -43,13 +43,17 @@
   --surface: #ffffff;
   --ink: #0b1830;
   --ink-2: #3c4a63;
-  --muted: #6b778c;
+  --muted: #5c677b;
   --line: rgba(11, 24, 48, 0.1);
   --navy: #0b1830;
   --navy-2: #13254a;
   --accent: #0fb3cc;        /* блакитний неон з логотипу, притемнений для світлого фону */
+  --accent-text: #0b7285;   /* дрібний текст на світлому фоні, контраст 5:1 */
+  --accent-large: #0a8aa0;  /* великі заголовки на світлому фоні, контраст 3.7:1 */
   --accent-soft: rgba(15, 179, 204, 0.12);
-  --viber: #7360f2;
+  --viber: #6450ee;
+  --viber-hover: #5540de;
+  --telegram: #1577b0;
   --gold: #e9b949;
   --radius: 22px;
   --gutter: 16px;
@@ -75,7 +79,7 @@ picture { display: contents; } /* обгортка для AVIF не вплива
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; }
 h1, h2, h3 { margin: 0; line-height: 1.1; letter-spacing: -0.02em; }
-em { font-family: var(--serif); font-style: italic; font-weight: 500; color: var(--accent); letter-spacing: 0; }
+em { font-family: var(--serif); font-style: italic; font-weight: 500; color: var(--accent-large); letter-spacing: 0; }
 
 .ico { width: 22px; height: 22px; flex: none; }
 
@@ -88,7 +92,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 500; color: var
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .flag { width: 18px; height: 12px; border-radius: 2px; background: linear-gradient(#fff 50%, #dc143c 50%); box-shadow: 0 0 0 1px var(--line); }
 
@@ -109,12 +113,13 @@ em { font-family: var(--serif); font-style: italic; font-weight: 500; color: var
 }
 .btn:active { transform: scale(0.98); }
 .btn--viber { background: var(--viber); color: #fff; box-shadow: 0 12px 28px -12px rgba(115, 96, 242, 0.8); }
-.btn--viber:hover { background: #6450ee; }
+.btn--viber:hover { background: var(--viber-hover); }
 .btn--ghost { background: var(--surface); border-color: var(--line); }
 .btn--ghost:hover { border-color: var(--ink); }
 .btn--sm { height: 42px; padding: 0 16px; font-size: 14px; border-radius: 12px; }
 .btn--sm .ico { width: 18px; height: 18px; }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+.contacts__card a:focus-visible, .steps-wrap button:focus-visible, .lightbox button:focus-visible { outline-color: #5ee3f5; }
 
 /* ---------- Шапка ---------- */
 .topbar {
@@ -206,7 +211,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   border: 1px solid var(--line);
   transition: border-color .15s ease, color .15s ease;
 }
-.socials a:hover { border-color: var(--accent); color: var(--accent); }
+.socials a:hover { border-color: var(--accent-text); color: var(--accent-text); }
 
 /* ---------- Партнери ---------- */
 .partners { margin: 36px 0 8px; text-align: center; }
@@ -263,7 +268,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   background: var(--surface);
   border: 1px solid var(--line);
 }
-.service__num { display: block; margin-bottom: 14px; font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--accent); }
+.service__num { display: block; margin-bottom: 14px; font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--accent-text); }
 .service h3 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
 .service p { margin: 0; color: var(--ink-2); font-size: 15px; }
 .service--main { background: var(--navy); color: #fff; border-color: transparent; }
@@ -397,8 +402,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .clink span { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
 .clink small { color: rgba(255,255,255,.6); font-size: 13px; }
 .clink--viber { background: var(--viber); border-color: transparent; }
-.clink--viber:hover { background: #6450ee; }
-.clink--viber small { color: rgba(255,255,255,.85); }
+.clink--viber:hover { background: var(--viber-hover); }
+.clink--viber small { color: #fff; }
 
 .office__review { width: 100%; }
 @media (min-width: 720px) { .office__review { width: auto; justify-self: center; } }
@@ -458,12 +463,15 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   justify-content: center;
   background: rgba(6, 12, 24, 0.97);
   padding: 56px 12px 48px;
-  touch-action: pan-y;
+  overflow: hidden;
+  touch-action: none; /* жести (збільшення, гортання) обробляє js/main.js */
 }
 .lightbox[hidden] { display: none; }
-.lightbox__img { max-width: 100%; max-height: 100%; border-radius: 12px; object-fit: contain; user-select: none; }
+.lightbox__img { max-width: 100%; max-height: 100%; border-radius: 12px; object-fit: contain; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; cursor: zoom-in; }
+.lightbox.is-zoomed .lightbox__img { cursor: grab; }
 .lightbox__close, .lightbox__nav {
   position: absolute;
+  z-index: 1;
   border: 0;
   background: rgba(255, 255, 255, 0.12);
   color: #fff;
@@ -476,7 +484,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .lightbox__nav { top: 50%; transform: translateY(-50%); width: 48px; height: 48px; font-size: 30px; line-height: 1; }
 .lightbox__nav--prev { left: 10px; }
 .lightbox__nav--next { right: 10px; }
-.lightbox__count { position: absolute; bottom: 14px; inset-inline: 0; margin: 0; text-align: center; color: #9fb0c8; font-size: 14px; }
+.lightbox__count { position: absolute; bottom: 14px; inset-inline: 0; margin: 0; text-align: center; color: #9fb0c8; font-size: 14px; pointer-events: none; }
+.lightbox.is-zoomed .lightbox__count { visibility: hidden; }
 @media (hover: none) { .lightbox__nav { display: none; } }
 
 
@@ -538,7 +547,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #29a9eb;
+  background: var(--telegram);
   color: #fff;
 }
 .tg-popup__icon .ico { width: 26px; height: 26px; margin-left: -2px; }
@@ -552,11 +561,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   height: 44px;
   padding: 0 20px;
   border-radius: 12px;
-  background: #29a9eb;
+  background: var(--telegram);
   color: #fff;
   font-weight: 700;
 }
-.tg-popup__btn:hover { background: #1f97d6; }
+.tg-popup__btn:hover { background: #10639a; }
 .tg-popup__later {
   height: 44px;
   padding: 0 12px;
@@ -580,6 +589,20 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   cursor: pointer;
 }
 .tg-popup__close:hover { background: var(--bg); color: var(--ink); }
+
+/* ---------- Підказка, якщо Viber не відкрився (вигляд як у .tg-popup) ---------- */
+.viber-help { z-index: 45; }
+.viber-help .tg-popup__icon, .viber-help .tg-popup__btn { background: var(--viber); }
+.viber-help .tg-popup__btn:hover { background: var(--viber-hover); }
+.viber-help .tg-popup__icon .ico { margin-left: 0; }
+.viber-help .tg-popup__actions { flex-wrap: wrap; }
+.viber-help__copy { height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-weight: 600; cursor: pointer; }
+.viber-help__number { font-weight: 700; color: var(--ink); white-space: nowrap; user-select: all; -webkit-user-select: all; }
+
+/* ---------- Телефон: нижче фото, щоб кнопка Viber була на першому екрані ---------- */
+@media (max-width: 719px) {
+  .hero__media { height: min(48vh, 400px); min-height: 300px; }
+}
 
 /* ---------- Планшет ---------- */
 @media (min-width: 720px) {
@@ -605,7 +628,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
     font-weight: 600;
   }
   .topbar:not(.is-solid) .topbar__nav { color: var(--ink); }
-  .topbar__nav a:hover { color: var(--accent); }
+  .topbar__nav a:hover { color: var(--accent-text); }
   .topbar:not(.is-solid) .logo { color: #0a0a0a; filter: none; }
   .topbar:not(.is-solid) .logo__top { background: linear-gradient(90deg, #4f9fc6, #7cc3df 45%, #2a68a3 75%, #2f6fd0); -webkit-background-clip: text; background-clip: text; }
 
@@ -1183,6 +1206,20 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
       <div class="tg-popup__actions">
         <a class="tg-popup__btn" href="https://t.me/andrey_vizoviy" target="_blank" rel="noopener">Підписатися</a>
         <button class="tg-popup__later" type="button">Не зараз</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Підказка, якщо Viber не відкрився (показ керує js/main.js) -->
+  <aside class="tg-popup viber-help" id="viber-help" role="dialog" aria-modal="false" aria-labelledby="viber-help-title" hidden>
+    <button class="tg-popup__close" type="button" aria-label="Закрити">✕</button>
+    <div class="tg-popup__icon" aria-hidden="true"><svg class="ico"><use href="#i-viber"/></svg></div>
+    <div class="tg-popup__body">
+      <p class="tg-popup__title" id="viber-help-title">Не відкрився Viber?</p>
+      <p class="tg-popup__text">Подзвоніть або знайдіть мене у Viber за номером <span class="viber-help__number">+380 96 251 76 86</span></p>
+      <div class="tg-popup__actions">
+        <a class="tg-popup__btn" href="tel:+380962517686">Подзвонити</a>
+        <button class="viber-help__copy" type="button" aria-live="polite">Скопіювати номер</button>
       </div>
     </div>
   </aside>
