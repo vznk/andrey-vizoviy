@@ -1,9 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://andriy-vizoviy.com.ua/</loc>
-    <lastmod>2026-09-25</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <image:image><image:loc>https://andriy-vizoviy.com.ua/img/hero-1125.jpg</image:loc></image:image>
     <image:image><image:loc>https://andriy-vizoviy.com.ua/img/andriy-750.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/videoveryfikatsiya-na-vizu/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/videoveryfikatsiya-na-vizu/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/videoverifikatsiya-na-vizu/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/videoveryfikatsiya-na-vizu/"/>
+    <image:image><image:loc>https://andriy-vizoviy.com.ua/img/tlscontact/steps-uk.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/ru/videoverifikatsiya-na-vizu/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/videoveryfikatsiya-na-vizu/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/videoverifikatsiya-na-vizu/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/videoveryfikatsiya-na-vizu/"/>
+    <image:image><image:loc>https://andriy-vizoviy.com.ua/img/tlscontact/steps-ru.jpg</image:loc></image:image>
   </url>
 </urlset>

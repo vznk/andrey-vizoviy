@@ -14,6 +14,7 @@
 
   // Аналітика: кожне натискання на кнопку чи посилання — окрема подія в Google Analytics
   //   phone_call      — дзвінки
+  //   visa_center_call — дзвінки до візового центру TLScontact зі статей
   //   viber_chat_click  — особистий чат у Viber
   //   viber_group_click — група у Viber
   //   telegram_click  — Telegram-канал
@@ -50,6 +51,11 @@
     var section = sectionOf(el);
     var label = labelOf(el);
     var href = el.tagName === 'A' ? el.getAttribute('href') : '';
+
+    if (href.indexOf('tel:') === 0 && href !== 'tel:+380962517686') {
+      gtag('event', 'visa_center_call', { section: section }); // телефони візового центру зі статей
+      return;
+    }
 
     if (href.indexOf('tel:') === 0) {
       gtag('event', 'phone_call', { section: section, button_text: label });
@@ -195,6 +201,7 @@
   // (не встановлений або його блокує браузер Instagram/TikTok). Показуємо номер.
   var viberHelp = document.getElementById('viber-help');
   var viberCopy = viberHelp.querySelector('.viber-help__copy');
+  var copyLabel = viberCopy.textContent;
   var viberTimer = null;
   var touchScreen = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
@@ -210,7 +217,7 @@
       // На ПК Viber відкривається окремим вікном: сторінка видима, але вже без фокуса
       if (document.hidden || (!touchScreen && !document.hasFocus())) return;
       if (tgPopup) tgPopup.hidden = true;
-      viberCopy.textContent = 'Скопіювати номер';
+      viberCopy.textContent = copyLabel;
       viberHelp.hidden = false;
       if (typeof window.gtag === 'function') gtag('event', 'viber_help_view');
     }, 2000);
@@ -238,7 +245,7 @@
 
   viberCopy.addEventListener('click', function () {
     var number = '+380962517686';
-    function done(ok) { viberCopy.textContent = ok ? 'Скопійовано ✓' : 'Утримуйте номер'; }
+    function done(ok) { viberCopy.textContent = ok ? viberCopy.dataset.done : viberCopy.dataset.hold; }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(number).then(function () { done(true); }, function () { done(copyFallback(number)); });
     } else {
@@ -256,6 +263,7 @@
 
   // Лайтбокс для галерей
   var box = document.getElementById('lightbox');
+  if (!box) return; // у статтях галерей немає — далі лише код перегляду фото
   var img = box.querySelector('.lightbox__img');
   var count = box.querySelector('.lightbox__count');
   var items = [];
