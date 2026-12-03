@@ -12,7 +12,7 @@
     }, { rootMargin: '-66px 0px -74px 0px', threshold: [0, 0.9] }).observe(links);
   }
 
-  // Аналітика: кожне натискання на кнопку чи посилання — окрема подія в Google Analytics
+  // Аналітика: кожне натискання на кнопку чи посилання — окрема подія в Google Analytics та Umami
   //   phone_call      — дзвінки
   //   visa_center_call — дзвінки до візового центру TLScontact зі статей
   //   viber_chat_click  — особистий чат у Viber
@@ -22,6 +22,11 @@
   //   viber_help_view — Viber не відкрився, показали підказку з номером
   //   review_click    — «Залишити відгук у Google»
   //   button_click    — усе інше (меню, фото, перегляд галереї)
+  function track(name, params) {
+    if (typeof window.gtag === 'function') gtag('event', name, params);
+    if (window.umami && typeof umami.track === 'function') umami.track(name, params);
+  }
+
   function sectionOf(el) {
     if (el.closest('#dock')) return 'dock';
     if (el.closest('.topbar')) return 'header';
@@ -44,7 +49,7 @@
   }
 
   document.addEventListener('click', function (e) {
-    if (typeof window.gtag !== 'function' || !e.target.closest) return;
+    if (!e.target.closest) return;
     var el = e.target.closest('a[href], button');
     if (!el) return;
 
@@ -53,37 +58,37 @@
     var href = el.tagName === 'A' ? el.getAttribute('href') : '';
 
     if (href.indexOf('tel:') === 0 && href !== 'tel:+380962517686') {
-      gtag('event', 'visa_center_call', { section: section }); // телефони візового центру зі статей
+      track('visa_center_call', { section: section }); // телефони візового центру зі статей
       return;
     }
 
     if (href.indexOf('tel:') === 0) {
-      gtag('event', 'phone_call', { section: section, button_text: label });
+      track('phone_call', { section: section, button_text: label });
       return;
     }
 
     if (href.indexOf('viber://') === 0) {
-      gtag('event', 'viber_chat_click', { section: section, button_text: label });
+      track('viber_chat_click', { section: section, button_text: label });
       return;
     }
 
     if (href.indexOf('invite.viber.com') > -1) {
-      gtag('event', 'viber_group_click', { section: section, button_text: label });
+      track('viber_group_click', { section: section, button_text: label });
       return;
     }
 
     if (href.indexOf('t.me') > -1) {
-      gtag('event', 'telegram_click', { section: section, button_text: label });
+      track('telegram_click', { section: section, button_text: label });
       return;
     }
 
     if (href.indexOf('instagram.com') > -1) {
-      gtag('event', 'instagram_click', { account: href.split('instagram.com/')[1].replace(/[/?].*$/, ''), section: section, button_text: label });
+      track('instagram_click', { account: href.split('instagram.com/')[1].replace(/[/?].*$/, ''), section: section, button_text: label });
       return;
     }
 
     if (href.indexOf('writereview') > -1) {
-      gtag('event', 'review_click', { section: section });
+      track('review_click', { section: section });
       return;
     }
 
@@ -94,7 +99,7 @@
       params.photo_number = Array.prototype.indexOf.call(gallery.querySelectorAll('.thumb'), el) + 1;
     }
     if (href) params.link_url = href;
-    gtag('event', 'button_click', params);
+    track('button_click', params);
   });
 
   // Підказка «гортайте» під горизонтальними стрічками: смужка прогресу + легке похитування,
@@ -179,7 +184,7 @@
     if (!box.hidden || !viberHelp.hidden) { setTimeout(tgShow, 5000); return; }
     tgPopup.hidden = false;
     tgRemember('seen');
-    if (typeof window.gtag === 'function') gtag('event', 'tg_popup_view');
+    track('tg_popup_view');
   }
 
   if (tgPopup) {
@@ -219,7 +224,7 @@
       if (tgPopup) tgPopup.hidden = true;
       viberCopy.textContent = copyLabel;
       viberHelp.hidden = false;
-      if (typeof window.gtag === 'function') gtag('event', 'viber_help_view');
+      track('viber_help_view');
     }, 2000);
   });
   // Перейшли у Viber або на дзвінок — підказка вже не потрібна
