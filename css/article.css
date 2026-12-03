@@ -120,7 +120,6 @@ table { width: 100%; margin: 0 0 16px; border-collapse: separate; border-spacing
 th, td { padding: 12px 16px; text-align: left; vertical-align: top; }
 th { font-size: 14px; color: var(--muted); }
 td { border-top: 1px solid var(--line); }
-.price td:last-child { font-weight: 700; white-space: nowrap; }
 .plain td:first-child { width: 38%; font-weight: 600; }
 .plain td a { display: inline-block; padding: 4px 0; white-space: nowrap; }
 @media (min-width: 720px) { .toc ol { columns: 2; column-gap: 40px; } .toc li { break-inside: avoid; } }
