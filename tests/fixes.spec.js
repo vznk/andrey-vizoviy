@@ -267,3 +267,48 @@ test.describe('головна: правки 2026-12-10 (фото, стрічка
     await expect(page.locator('#dock')).not.toHaveClass(/is-visible/);
   });
 });
+
+for (const path of ['/vakansii/', '/ru/vakansii/']) {
+  test(`${path}: нижньої панелі немає взагалі (рішення 2026-12-10)`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    await expect(page.locator('#dock')).toHaveCount(0);
+  });
+}
+test('сторінка окремої вакансії: нижня панель є', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/vakansii/sklad-hermes-konin-zaganski/');
+  await expect(page.locator('#dock')).toHaveCount(1);
+});
+
+test.describe('головна на телефоні: перший екран і відгуки (2026-12-10)', () => {
+  // 390×664 — видима частина екрана iPhone у Safari з панелями
+  test('при заході текст першого екрана видно повністю, нижня панель його не закриває', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await page.goto('/');
+    await page.waitForTimeout(400);
+    const lead = await page.locator('.hero__lead').boundingBox();
+    expect(lead.y + lead.height, 'опис під заголовком повністю на екрані').toBeLessThanOrEqual(664);
+    await expect(page.locator('.hero .photo img')).toBeInViewport();
+    await expect(page.locator('#dock')).not.toHaveClass(/is-visible/);
+  });
+  test('нижня панель з’являється після першого екрана', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await page.goto('/');
+    await page.locator('#services').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await expect(page.locator('#dock')).toHaveClass(/is-visible/);
+  });
+  test('відгуки гортаються вбік, підказка під ними; на ПК — сітка', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const g = page.locator('#reviews .grid');
+    const st = await g.evaluate((e) => ({ ox: getComputedStyle(e).overflowX, sw: e.scrollWidth, cw: e.clientWidth }));
+    expect(st.ox).toBe('auto');
+    expect(st.sw).toBeGreaterThan(st.cw);
+    await expect(page.locator('#reviews .swipe-hint')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.locator('#reviews .swipe-hint')).toBeHidden();
+  });
+});

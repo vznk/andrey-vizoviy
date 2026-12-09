@@ -21,7 +21,9 @@ for (const path of ALL) {
     }
   });
 
-  test(`${path}: на телефоні 390×844 звернення видно на першому екрані`, async ({ page }) => {
+  // Виняток — сторінка «Вакансії»: там нижньої панелі немає за рішенням замовника (2026-12-10).
+  const noDock = ['/vakansii/', '/ru/vakansii/'].includes(path);
+  (noDock ? test.skip : test)(`${path}: на телефоні 390×844 звернення видно на першому екрані`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page, path);
     await expect(page.locator('header [data-lead]'), 'у шапці кнопки заявки немає (рішення 2026-12-09)').toHaveCount(0);

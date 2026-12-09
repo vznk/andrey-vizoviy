@@ -94,7 +94,7 @@
   var dock = document.getElementById('dock');
   var anchor = document.querySelector('[data-dock-anchor]');
   var inline = document.querySelector('#lead-inline .lead-card') || document.getElementById('lead-inline');
-  var vacBlock = document.querySelector('#vacancies .grid');
+  var vacBlock = document.querySelector('#vacancies .grid, #list .grid');  // головна і сторінка «Вакансії»
   var anchorSeen = !!anchor, formSeen = false, formFocus = false, vacSeen = false;
   function dockUpdate() { if (dock) dock.classList.toggle('is-visible', !anchorSeen && !formSeen && !formFocus && !vacSeen); }
   if (dock) {

@@ -277,7 +277,7 @@ def layout(page, body, ld):
 {body}
   </main>
   {footer(L, t)}
-  {dock(t, 'data-dock-anchor' not in body)}
+  {'' if page.get('no_dock') else dock(t, 'data-dock-anchor' not in body)}
   {modal(t)}
   <div class="lightbox" id="lightbox" hidden><button class="x" type="button" aria-label="{t["close"]}">{i("close")}</button><img alt=""></div>
   {SPRITE}

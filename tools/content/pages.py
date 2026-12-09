@@ -206,9 +206,9 @@ def build_home(B, L):
     serv = ''.join(f'<a class="card" href="{P(k, L)}"><span class="num">0{n + 1}</span><h3>{a}</h3><p>{b}</p><span class="more">{x["more"]} {B.i("arrow")}</span></a>' for n, (a, b, k) in enumerate(x['serv']))
     steps = ''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in x['steps'])
     about_img = B.picture('andriy', '(min-width: 960px) 420px, 100vw', x['about_h'], 750, 1000)
-    body = f'''<section class="hero"><div class="wrap hero__grid">
+    body = f'''<section class="hero" data-dock-anchor><div class="wrap hero__grid">
   <div><span class="label">{x["label"]}</span><h1>{x["h1"]}</h1><p class="hero__lead">{x["lead"]}</p>
-    <div class="ctas" data-dock-anchor><button class="btn btn--viber" type="button" data-lead="hero">{B.i("case")} {x["pick"]}</button><a class="btn" href="{P("jobs", L)}">{x["all_jobs"]} {B.i("arrow")}</a></div>
+    <div class="ctas"><button class="btn btn--viber" type="button" data-lead="hero">{B.i("case")} {x["pick"]}</button><a class="btn" href="{P("jobs", L)}">{x["all_jobs"]} {B.i("arrow")}</a></div>
     <ul class="checks">{ticks}</ul></div>
   <div class="photo">{hero_img}<div class="badge"><span class="stars" aria-hidden="true">{B.i("star") * 5}</span><span><b>5,0</b> · {x["badge"]}</span></div></div>
 </div></section>
@@ -219,7 +219,7 @@ def build_home(B, L):
 <section class="sec sec--gray" id="steps"><div class="wrap"><div class="head"><div><span class="label">{x["steps_label"]}</span><h2>{x["steps_h"]}</h2></div></div><ol class="steps">{steps}</ol></div></section>
 {B.lead_section(t)}
 <section class="sec sec--gray revs" id="reviews"><div class="wrap"><div class="head"><div><span class="label">{x["rev_label"]}</span><h2>{x["rev_h"]}</h2></div><a class="more" href="{P("reviews", L)}">{x["all_rev"]} {B.i("arrow")}</a></div>
-  <div class="grid">{quotes_html(B, L, 3)}</div>
+  <div class="grid">{quotes_html(B, L, 3)}</div><p class="swipe-hint">{t["swipe"]}</p>
   <div class="g5"><span><b>5,0</b>{x["g5"]}</span><a href="{B.REVIEW}" target="_blank" rel="noopener">{x["g5_link"]} {B.i("arrow")}</a></div></div></section>
 <section class="sec" id="about"><div class="wrap about"><div class="about__img">{about_img}</div><div><span class="label">{x["about_label"]}</span><h2>{x["about_h"]}</h2><p>{x["about_p"]}</p>{checks(B, x["about_ticks"])}<a class="more" href="{P("about", L)}" style="margin-top:12px">{x["about_more"]} {B.i("arrow")}</a></div></div></section>
 <section class="sec sec--gray blog"><div class="wrap"><div class="head"><div><span class="label">{x["blog_label"]}</span><h2>{x["blog_h"]}</h2></div><a class="more" href="{P("blog", L)}">{x["all_posts"]} {B.i("arrow")}</a></div><div class="grid">{post_cards(B, L)}</div></div></section>
@@ -440,6 +440,7 @@ def vac_section(B, L, sid='vacancies', head=True):
 
 def build_jobs(B, L):
     pg, body, ld = build_inner(B, L, 'jobs', with_form=False)  # на сторінці вакансій форми немає (рішення 2026-12-09)
+    pg['no_dock'] = True  # і нижньої панелі теж (рішення 2026-12-10)
     head_end = body.index('</section>') + len('</section>')
     return pg, body[:head_end] + vac_section(B, L, 'list', head=False) + body[head_end:], ld
 
