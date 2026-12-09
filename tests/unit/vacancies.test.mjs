@@ -148,3 +148,14 @@ describe('2, 6. публічна розмітка', () => {
     expect(xml).toContain('hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/vakansii/sklad-hermes-konin-zhaganski/"');
   });
 });
+
+test('адреса сторінки не змінюється при редагуванні (посилання не ламаються)', async () => {
+  const id = await V.createVacancy(db, sampleInput(), NOW);
+  const before = await V.getVacancy(db, id);
+  const upd = sampleInput(); upd.uk.city = 'Конін-Жаганський'; upd.uk.title = 'Склад HERMES (оновлено)';
+  await V.updateVacancy(db, id, upd, NOW);
+  const after = await V.getVacancy(db, id);
+  expect(after.slug_uk).toBe(before.slug_uk);
+  expect(after.slug_ru).toBe(before.slug_ru);
+  expect(after.uk.city).toBe('Конін-Жаганський');
+});

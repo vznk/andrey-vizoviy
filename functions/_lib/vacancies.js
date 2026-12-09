@@ -129,9 +129,9 @@ export async function updateVacancy(db, id, input, now = new Date().toISOString(
   const r = normalize(input);
   if (!r.ok) throw Object.assign(new Error('invalid'), { errors: r.errors });
   const v = r.value;
-  const [su, sr] = await slugs(db, v, id);
-  const res = await db.prepare('UPDATE vacancies SET slug_uk = ?, slug_ru = ?, status = ?, partner = ?, valid_until = ?, photo = ?, data = ?, updated_at = ? WHERE id = ?')
-    .bind(su, sr, v.status, v.partner, v.valid_until, v.photo, dataJson(v), now, id).run();
+  // Адреса сторінки (slug) задається один раз при створенні й не змінюється, щоб посилання не ламались.
+  const res = await db.prepare('UPDATE vacancies SET status = ?, partner = ?, valid_until = ?, photo = ?, data = ?, updated_at = ? WHERE id = ?')
+    .bind(v.status, v.partner, v.valid_until, v.photo, dataJson(v), now, id).run();
   return res.meta.changes > 0;
 }
 
