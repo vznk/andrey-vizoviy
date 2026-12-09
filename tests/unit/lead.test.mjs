@@ -141,8 +141,45 @@ describe('9. вигляд заявки в Telegram (рішення 2026-12-09)',
     await call({ ...GOOD, page: '/vakansii/pratsivnyk-skladu-komplektatsiia/' });
     expect(sendBody().text).toContain('<a href="https://site.test/vakansii/pratsivnyk-skladu-komplektatsiia/">Працівник складу</a>');
   });
-  test('заголовок показує, що цікавить людину', async () => {
+  test('рядок «Нова заявка» показує, що цікавить людину', async () => {
     await call(GOOD);
-    expect(sendBody().text.split('\n')[0]).toContain('Робота й віза');
+    expect(sendBody().text.split('\n').find((l) => l.includes('Нова заявка'))).toContain('Робота й віза');
+  });
+});
+
+describe('10. дата вгорі та звідки заявка (рішення 2026-12-09)', () => {
+  const text = () => JSON.parse(tgCalls()[0][1].body).text;
+  test('перший рядок — дата й час за Києвом', async () => {
+    await call(GOOD);
+    expect(text().split('\n')[0]).toMatch(/^🕒 <b>\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}<\/b>$/);
+  });
+  test('«Звідки»: джерело трафіку й кнопка, якою відкрили форму', async () => {
+    await call({ ...GOOD, source: 'Instagram', form: 'hero' });
+    expect(text()).toMatch(/Звідки: <b>Instagram<\/b> · головний екран/);
+  });
+  for (const [form, label] of [['header', 'кнопка в шапці'], ['inline', 'форма на сторінці'], ['vacancy', 'сторінка вакансії'], ['dock', 'нижня панель'], ['menu', 'меню'], ['cta', 'блок «Готові поїхати?»']]) {
+    test(`form=${form} → «${label}»`, async () => {
+      await call({ ...GOOD, source: 'Google', form });
+      expect(text()).toContain(label);
+    });
+  }
+  test('невідома кнопка не ламає заявку й не потрапляє в текст', async () => {
+    const r = await call({ ...GOOD, source: 'Google', form: '<script>' });
+    expect(r.status).toBe(200);
+    expect(text()).not.toContain('script');
+  });
+  test('джерело екранується й обрізається до 60 символів', async () => {
+    await call({ ...GOOD, source: '<b>x</b>' + 'а'.repeat(100) });
+    const line = text().split('\n').find((l) => l.includes('Звідки'));
+    expect(line).toContain('&lt;b&gt;');
+    expect(line.length).toBeLessThan(140);
+  });
+  test('без джерела — «не визначено»', async () => {
+    await call(GOOD);
+    expect(text()).toContain('Звідки: <b>не визначено</b>');
+  });
+  test('сторінка — посиланням', async () => {
+    await call(GOOD);
+    expect(text()).toContain('<a href="https://site.test/vakansii/">/vakansii/</a>');
   });
 });

@@ -108,6 +108,30 @@
     dockUpdate();
   }
 
+  // ---------- Звідки прийшла людина (на весь візит) ----------
+  // utm_source з посилання, вбудований браузер соцмережі або сайт, з якого перейшли.
+  var SRC_KEY = 'av_source';
+  function detectSource() {
+    var utm = new URLSearchParams(location.search).get('utm_source');
+    if (utm) return utm.slice(0, 60);
+    var ua = navigator.userAgent || '';
+    if (/Instagram/i.test(ua)) return 'Instagram';
+    if (/musical_ly|TikTok|BytedanceWebview|trill/i.test(ua)) return 'TikTok';
+    if (/FBAN|FBAV|FB_IAB/i.test(ua)) return 'Facebook';
+    if (/Telegram/i.test(ua)) return 'Telegram';
+    var ref = '';
+    try { ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; } catch (e) {}
+    if (!ref || ref === location.hostname) return '';
+    var known = [[/google\./, 'Google'], [/bing\./, 'Bing'], [/instagram\./, 'Instagram'], [/tiktok\./, 'TikTok'], [/facebook\.|fb\./, 'Facebook'], [/t\.me|telegram/, 'Telegram'], [/viber/, 'Viber'], [/youtube\./, 'YouTube'], [/chatgpt|openai/, 'ChatGPT']];
+    for (var k = 0; k < known.length; k++) if (known[k][0].test(ref)) return known[k][1];
+    return ref;
+  }
+  var trafficSource = '';
+  try {
+    trafficSource = sessionStorage.getItem(SRC_KEY) || '';
+    if (!trafficSource) { trafficSource = detectSource() || 'Прямий захід'; sessionStorage.setItem(SRC_KEY, trafficSource); }
+  } catch (e) { trafficSource = detectSource() || 'Прямий захід'; }
+
   // ---------- Вікно форми заявки ----------
   var modal = document.getElementById('lead');
   var lastFocus = null;
@@ -116,6 +140,7 @@
     if (!modal) return;
     lastFocus = document.activeElement;
     resetForm(modal);
+    modal.setAttribute('data-form', source || '');
     var v = modal.querySelector('[name="vacancy"]');
     if (v) v.value = vacancy || '';
     var vl = modal.querySelector('.lead__vac');
@@ -199,6 +224,8 @@
         interest: (fd.get('interest') || 'work').toString(),
         vacancy: (fd.get('vacancy') || '').toString(),
         website: (fd.get('website') || '').toString(),
+        source: trafficSource,
+        form: box.id === 'lead' ? (box.getAttribute('data-form') || '') : 'inline',
         lang: LANG,
         page: location.pathname
       };

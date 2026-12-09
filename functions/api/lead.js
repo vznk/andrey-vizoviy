@@ -4,6 +4,7 @@
 const CONTACT = { call: 'Дзвінок', telegram: 'Telegram', viber: 'Viber' };
 const INTEREST = { work: 'Робота', work_visa: 'Робота й віза', visa: 'Лише віза', other: 'Інше' };
 const LANG = { uk: 'UA', ru: 'RU' };
+const FORM = { header: 'кнопка в шапці', hero: 'головний екран', inline: 'форма на сторінці', vacancy: 'сторінка вакансії', dock: 'нижня панель', menu: 'меню', cta: 'блок «Готові поїхати?»' };
 const MAX_BODY = 8000;
 
 const json = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -13,7 +14,7 @@ const str = (v) => (typeof v === 'string' ? v.trim() : '');
 function validate(b) {
   const d = {
     name: str(b.name), phone: str(b.phone), contact: str(b.contact) || 'call', interest: str(b.interest) || 'work',
-    vacancy: str(b.vacancy), lang: LANG[b.lang] ? b.lang : 'uk', page: str(b.page).slice(0, 200),
+    vacancy: str(b.vacancy), source: str(b.source).slice(0, 60), form: FORM[b.form] ? b.form : '', lang: LANG[b.lang] ? b.lang : 'uk', page: str(b.page).slice(0, 200),
   };
   const digits = d.phone.replace(/\D/g, '');
   if (!/^[+\d\s()\-]+$/.test(d.phone) || digits.length < 10 || digits.length > 15) return null;
@@ -39,7 +40,10 @@ const ICON = { work: '💼', work_visa: '💼🛂', visa: '🛂', other: '❓' }
 function message(d, origin) {
   const phone = normPhone(d.phone);
   const pageUrl = origin + (d.page || '/');
+  const where = [`Звідки: <b>${d.source ? esc(d.source) : 'не визначено'}</b>`];
+  if (d.form) where.push(FORM[d.form]);
   const lines = [
+    `🕒 <b>${kyivTime()}</b>`,
     `🔥 <b>Нова заявка</b> · ${ICON[d.interest]} <b>${INTEREST[d.interest]}</b>`,
     '',
     `👤 <b>${d.name ? esc(d.name) : 'Без імені'}</b>`,
@@ -47,7 +51,7 @@ function message(d, origin) {
     `💬 Зручно: <b>${CONTACT[d.contact]}</b>`,
   ];
   if (d.vacancy) lines.push(`📌 Вакансія: <a href="${esc(pageUrl)}">${esc(d.vacancy)}</a>`);
-  lines.push('', `<i>${LANG[d.lang]} · ${esc(d.page || '/')} · ${kyivTime()}</i>`);
+  lines.push('', `📍 ${where.join(' · ')}`, `🌐 <a href="${esc(pageUrl)}">${esc(d.page || '/')}</a> · ${LANG[d.lang]}`);
   const kb = [];
   if (d.contact === 'telegram') kb.push([{ text: '✈️ Написати в Telegram', url: `https://t.me/${phone}` }]);
   return { text: lines.join('\n'), keyboard: kb };

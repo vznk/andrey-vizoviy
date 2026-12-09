@@ -200,3 +200,36 @@ test.describe('захист від спаму (етап 2, крок 1)', () => {
     expect(sent).toMatchObject({ website: '' });
   });
 });
+
+test.describe('звідки заявка (рішення 2026-12-09)', () => {
+  async function sendFrom(page, open) {
+    let sent = null;
+    await page.route('**/api/lead', (r) => { sent = JSON.parse(r.request().postData()); r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
+    await open();
+    const root = (await page.locator('#lead').isVisible()) ? '#lead' : '#lead-inline';
+    await page.locator(`${root} [name="name"]`).fill('Олена');
+    await page.locator(`${root} [name="phone"]`).fill('+380671234567');
+    await page.locator(`${root} [type="submit"]`).click();
+    await expect(page.locator(`${root} .lead__ok`)).toBeVisible();
+    return sent;
+  }
+  test('utm_source з посилання зберігається на весь візит; кнопка шапки → form=header', async ({ page }) => {
+    await page.goto('/?utm_source=instagram_bio');
+    await page.goto('/pro-nas/');
+    const sent = await sendFrom(page, () => page.locator('header [data-lead]').first().click());
+    expect(sent).toMatchObject({ source: 'instagram_bio', form: 'header' });
+  });
+  test('вбудована форма → form=inline; прямий захід → «Прямий захід»', async ({ page }) => {
+    await page.goto('/');
+    const sent = await sendFrom(page, async () => {});
+    expect(sent).toMatchObject({ source: 'Прямий захід', form: 'inline' });
+  });
+  test('вбудований браузер Instagram розпізнається', async ({ browser }) => {
+    const ctx = await browser.newContext({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 350.0.0', viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    await page.goto('/vakansii/pratsivnyk-skladu-komplektatsiia/');
+    const sent = await sendFrom(page, () => page.locator('.apply [data-lead]').click());
+    expect(sent).toMatchObject({ source: 'Instagram', form: 'vacancy' });
+    await ctx.close();
+  });
+});
