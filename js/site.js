@@ -71,6 +71,16 @@
     document.body.style.overflow = open ? 'hidden' : '';
     if (open) menu.querySelector('.x').focus(); else burger.focus();
   }
+  // Tab і Shift+Tab ходять по колу всередині відкритого вікна або меню.
+  function trapFocus(e, box) {
+    var f = [].filter.call(box.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'),
+      function (el) { return !el.disabled && el.getClientRects().length; });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1], a = document.activeElement;
+    if (!box.contains(a)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  }
   if (burger) burger.addEventListener('click', function () { menuToggle(true); });
   if (menu) {
     menu.querySelector('.x').addEventListener('click', function () { menuToggle(false); });
@@ -80,16 +90,22 @@
   // ---------- Нижня панель на телефоні ----------
   // Якщо на сторінці є головні кнопки (data-dock-anchor), панель з’являється, коли їх не видно.
   // Інакше панель видно одразу.
+  // Поки людина бачить або заповнює вбудовану форму, панель ховається, щоб не закривати поля.
   var dock = document.getElementById('dock');
   var anchor = document.querySelector('[data-dock-anchor]');
+  var inline = document.querySelector('#lead-inline .lead-card') || document.getElementById('lead-inline');
+  var anchorSeen = !!anchor, formSeen = false, formFocus = false;
+  function dockUpdate() { if (dock) dock.classList.toggle('is-visible', !anchorSeen && !formSeen && !formFocus); }
   if (dock) {
-    if (anchor && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        dock.classList.toggle('is-visible', !entries[0].isIntersecting);
-      }, { rootMargin: '-64px 0px -74px 0px' }).observe(anchor);
-    } else {
-      dock.classList.add('is-visible');
+    if ('IntersectionObserver' in window) {
+      if (anchor) new IntersectionObserver(function (en) { anchorSeen = en[0].isIntersecting; dockUpdate(); }, { rootMargin: '-64px 0px -74px 0px' }).observe(anchor);
+      if (inline) new IntersectionObserver(function (en) { formSeen = en[0].isIntersecting; dockUpdate(); }, { rootMargin: '-64px 0px -74px 0px' }).observe(inline);
+    } else { anchorSeen = false; }
+    if (inline) {
+      inline.addEventListener('focusin', function () { formFocus = true; dockUpdate(); });
+      inline.addEventListener('focusout', function () { formFocus = false; setTimeout(dockUpdate, 0); });
     }
+    dockUpdate();
   }
 
   // ---------- Вікно форми заявки ----------
@@ -128,6 +144,11 @@
     modal.querySelector('.x').addEventListener('click', closeLead);
   }
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab') {
+      if (menu && !menu.hidden) return trapFocus(e, menu);
+      if (modal && !modal.hidden) return trapFocus(e, modal.querySelector('.modal__box'));
+      return;
+    }
     if (e.key !== 'Escape') return;
     if (lightbox && !lightbox.hidden) return closeShot();
     if (menu && !menu.hidden) return menuToggle(false);
@@ -151,18 +172,19 @@
   }
 
   function digits(s) { return (s || '').replace(/\D/g, ''); }
+  function phoneOk(s) { return /^[+\d\s()\-]+$/.test((s || '').trim()) && digits(s).length >= 10; }
 
   document.querySelectorAll('form.lform').forEach(function (form) {
     var box = form.closest('[data-lead-box]');
     var phone = form.querySelector('[name="phone"]');
     var phoneErr = form.querySelector('.err-msg');
     phone.addEventListener('input', function () {
-      if (digits(phone.value).length >= 10) { phone.removeAttribute('aria-invalid'); phoneErr.hidden = true; }
+      if (phoneOk(phone.value)) { phone.removeAttribute('aria-invalid'); phoneErr.hidden = true; }
     });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (digits(phone.value).length < 10) {
+      if (!phoneOk(phone.value)) {
         phone.setAttribute('aria-invalid', 'true');
         phoneErr.textContent = T.phone;
         phoneErr.hidden = false;
@@ -172,7 +194,6 @@
       var fd = new FormData(form);
       var data = {
         name: (fd.get('name') || '').toString().trim(),
-        age: (fd.get('age') || '').toString().trim(),
         phone: (fd.get('phone') || '').toString().trim(),
         contact: (fd.get('contact') || 'call').toString(),
         interest: (fd.get('interest') || 'work').toString(),
@@ -193,19 +214,32 @@
           ok.querySelector('.lead__msg').textContent = T[data.contact].replace('{phone}', data.phone);
           form.hidden = true;
           ok.hidden = false;
+          showResult(ok);
           track('generate_lead', { contact: data.contact, interest: data.interest, section: sectionOf(form) });
         })
         .catch(function () {
           form.hidden = true;
           box.querySelector('.lead__err').hidden = false;
+          showResult(box.querySelector('.lead__err'));
           track('lead_error', { section: sectionOf(form) });
         })
         .then(function () { btn.disabled = false; btn.innerHTML = label; });
     });
   });
 
+  function showResult(el) {
+    var h = el.querySelector('h3, b, p');
+    h.setAttribute('tabindex', '-1');
+    h.focus({ preventScroll: true });
+    el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
   document.querySelectorAll('[data-lead-retry]').forEach(function (b) {
-    b.addEventListener('click', function () { resetForm(b.closest('[data-lead-box]')); });
+    b.addEventListener('click', function () {
+      var box = b.closest('[data-lead-box]');
+      resetForm(box);
+      box.querySelector('[name="phone"]').focus();
+    });
   });
 
   // ---------- Перегляд скрінів відгуків ----------

@@ -36,13 +36,13 @@ test.describe('форма заявки', () => {
     await page.locator('header [data-lead]').first().click();
     const dlg = page.locator('#lead');
     await expect(dlg).toBeVisible();
-    for (const n of ['name', 'age', 'phone']) await expect(dlg.locator(`[name="${n}"]`)).toBeVisible();
+    for (const n of ['name', 'phone']) await expect(dlg.locator(`[name="${n}"]`)).toBeVisible();
     const methods = await dlg.locator('[name="contact"]').evaluateAll((els) => els.map((e) => e.value));
     expect(methods, 'порядок: дзвінок, Telegram, Viber').toEqual(['call', 'telegram', 'viber']);
     await expect(dlg.locator('[name="contact"][value="call"]')).toBeChecked();
     const interest = await dlg.locator('[name="interest"]').evaluateAll((els) => els.map((e) => e.value));
     expect(interest).toEqual(['work', 'work_visa', 'visa', 'other']);
-    await expect(dlg.locator('[name="age"]')).not.toHaveAttribute('required', /.*/);
+    await expect(dlg.locator('[name="age"]'), 'поле «Вік» прибрано на прохання клієнта').toHaveCount(0);
     expect((await events(page)).some((e) => e.name === 'lead_form_open')).toBe(true);
   });
 
@@ -69,7 +69,6 @@ test.describe('форма заявки', () => {
       await page.locator('header [data-lead]').first().click();
       const f = page.locator('#lead');
       await f.locator('[name="name"]').fill('Олена');
-      await f.locator('[name="age"]').fill('34');
       await f.locator('[name="phone"]').fill('+380 67 123 45 67');
       await f.locator(`label:has([name="contact"][value="${method}"])`).click();
       await f.locator('label:has([name="interest"][value="work_visa"])').click();
@@ -79,7 +78,8 @@ test.describe('форма заявки', () => {
       await expect(f.locator('.lead__ok')).toContainText(text);
       await expect(f.locator('.lead__ok a[href*="t.me/"]')).toBeVisible();
       expect(sent).toHaveLength(1);
-      expect(sent[0]).toMatchObject({ name: 'Олена', age: '34', phone: '+380 67 123 45 67', contact: method, interest: 'work_visa', lang: 'uk', page: '/' });
+      expect(sent[0]).toMatchObject({ name: 'Олена', phone: '+380 67 123 45 67', contact: method, interest: 'work_visa', lang: 'uk', page: '/' });
+      expect(sent[0]).not.toHaveProperty('age');
       expect((await events(page)).some((e) => e.name === 'generate_lead' && e.params.contact === method)).toBe(true);
     });
   }

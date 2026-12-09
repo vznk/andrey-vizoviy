@@ -109,7 +109,6 @@
       <div><form class="lform" novalidate>
       <div class="row">
         <label class="f" for="lead-inline-name">Ваше ім’я<input id="lead-inline-name" type="text" name="name" autocomplete="given-name" placeholder="Олена"></label>
-        <label class="f" for="lead-inline-age">Вік<input id="lead-inline-age" type="number" name="age" inputmode="numeric" min="16" max="80" placeholder="необов’язково"></label>
         <label class="f" for="lead-inline-phone">Телефон<input id="lead-inline-phone" type="tel" name="phone" autocomplete="tel" placeholder="+380" required aria-describedby="lead-inline-perr"></label>
       </div>
       <p class="err-msg" id="lead-inline-perr" hidden></p>
@@ -157,6 +156,7 @@
     <button class="btn btn--navy" type="button" data-lead="dock">Залишити заявку</button>
     <a class="btn" href="tel:+380962517686" aria-label="Подзвонити"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg></a>
     <a class="btn btn--tg" href="https://t.me/+380962517686" target="_blank" rel="noopener" aria-label="Telegram"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg></a>
+    <a class="btn btn--viber" href="viber://chat?number=%2B380962517686" aria-label="Viber"><svg class="ico" aria-hidden="true"><use href="#i-viber"/></svg></a>
   </div>
   <div class="modal" id="lead" data-lead-box role="dialog" aria-modal="true" aria-labelledby="lead-title" hidden>
     <div class="modal__shade"></div>
@@ -165,7 +165,6 @@
       <form class="lform" novalidate>
       <div class="row">
         <label class="f" for="m-name">Ваше ім’я<input id="m-name" type="text" name="name" autocomplete="given-name" placeholder="Олена"></label>
-        <label class="f" for="m-age">Вік<input id="m-age" type="number" name="age" inputmode="numeric" min="16" max="80" placeholder="необов’язково"></label>
         <label class="f" for="m-phone">Телефон<input id="m-phone" type="tel" name="phone" autocomplete="tel" placeholder="+380" required aria-describedby="m-perr"></label>
       </div>
       <p class="err-msg" id="m-perr" hidden></p>

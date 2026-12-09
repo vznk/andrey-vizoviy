@@ -37,7 +37,7 @@ T['uk'] = dict(
     foot_contacts='Контакти', tg_channel='Telegram-канал з вакансіями', viber_group='Група у Viber',
     fop='ФОП Андрій Матвійчук', disclaimer='Надаємо інформаційні та консультаційні послуги. Рішення щодо видачі візи ухвалює консульство.',
     privacy='Політика конфіденційності', privacy_href=P('privacy', 'uk'), dev='Розробка сайту: zavalniuk.dev',
-    f_name='Ваше ім’я', f_name_ph='Олена', f_age='Вік', optional='необов’язково', f_phone='Телефон',
+    f_name='Ваше ім’я', f_name_ph='Олена', f_age='Вік', optional='за бажанням', f_phone='Телефон',
     f_contact='Як з вами зв’язатися', contact=['Дзвінок', 'Telegram', 'Viber'],
     f_interest='Що вас цікавить', interest=['Робота', 'Робота й віза', 'Лише віза', 'Інше'],
     send='Надіслати заявку', agree=f'Натискаючи кнопку, ви погоджуєтеся з <a href="{P("privacy", "uk")}">політикою конфіденційності</a>.',
@@ -62,7 +62,7 @@ T['ru'] = dict(
     foot_contacts='Контакты', tg_channel='Telegram-канал с вакансиями', viber_group='Группа в Viber',
     fop='ФОП Андрій Матвійчук', disclaimer='Оказываем информационные и консультационные услуги. Решение о выдаче визы принимает консульство.',
     privacy='Политика конфиденциальности', privacy_href=P('privacy', 'ru'), dev='Разработка сайта: zavalniuk.dev',
-    f_name='Ваше имя', f_name_ph='Елена', f_age='Возраст', optional='необязательно', f_phone='Телефон',
+    f_name='Ваше имя', f_name_ph='Елена', f_age='Возраст', optional='по желанию', f_phone='Телефон',
     f_contact='Как с вами связаться', contact=['Звонок', 'Telegram', 'Viber'],
     f_interest='Что вас интересует', interest=['Работа', 'Работа и виза', 'Только виза', 'Другое'],
     send='Отправить заявку', agree=f'Нажимая кнопку, вы соглашаетесь с <a href="{P("privacy", "ru")}">политикой конфиденциальности</a>.',
@@ -392,7 +392,7 @@ BLOG_TXT = {
 def build_blog(B, L):
     t, x = T[L], BLOG_TXT[L]
     pg = page('blog', L, title=x['title'], desc=x['desc'], crumb=x['crumb'], h1=x['h1'], lead=x['lead'])
-    body = B.phead(pg, t) + f'<section class="sec blog" style="padding-top:24px"><div class="wrap"><div class="grid">{post_cards(B, L)}</div></div></section>' + B.cta(t)
+    body = B.phead(pg, t) + f'<section class="sec blog" style="padding-top:24px"><div class="wrap"><h2 class="sr-only">{'Статті' if L == 'uk' else 'Статьи'}</h2><div class="grid">{post_cards(B, L)}</div></div></section>' + B.cta(t)
     return pg, body, B.ld_page(pg, kind='CollectionPage')
 
 
@@ -422,7 +422,7 @@ def vac_card(B, L, v):
 def vac_section(B, L, sid='vacancies', head=True):
     l = VL[L]
     cards = ''.join(vac_card(B, L, v) for v in VACANCIES)
-    top = f'<div class="head"><div><span class="label">{l["jobs_label"]}</span><h2>{l["jobs_h"]}</h2></div><a class="more" href="{P("jobs", L)}">{l["all_jobs"]} {B.i("arrow")}</a></div>' if head else ''
+    top = f'<h2 class="sr-only">{l["jobs_h"]}</h2>' if not head else f'<div class="head"><div><span class="label">{l["jobs_label"]}</span><h2>{l["jobs_h"]}</h2></div><a class="more" href="{P("jobs", L)}">{l["all_jobs"]} {B.i("arrow")}</a></div>'
     return f'<section class="sec vacs" id="{sid}"><div class="wrap">{top}<div class="grid">{cards}</div></div></section>'
 
 

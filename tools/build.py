@@ -133,6 +133,7 @@ def dock(t, shown=False):
     <button class="btn btn--navy" type="button" data-lead="dock">{t["lead_btn"]}</button>
     <a class="btn" href="tel:{PHONE}" aria-label="{t["call"]}">{i("phone")}</a>
     <a class="btn btn--tg" href="{TG_CHAT}" target="_blank" rel="noopener" aria-label="Telegram">{i("tg")}</a>
+    <a class="btn btn--viber" href="{VIBER}" aria-label="Viber">{i("viber")}</a>
   </div>'''
 
 
@@ -142,7 +143,6 @@ def lead_form(t, uid):
     return f'''<form class="lform" novalidate>
       <div class="row">
         <label class="f" for="{uid}-name">{t["f_name"]}<input id="{uid}-name" type="text" name="name" autocomplete="given-name" placeholder="{t["f_name_ph"]}"></label>
-        <label class="f" for="{uid}-age">{t["f_age"]}<input id="{uid}-age" type="number" name="age" inputmode="numeric" min="16" max="80" placeholder="{t["optional"]}"></label>
         <label class="f" for="{uid}-phone">{t["f_phone"]}<input id="{uid}-phone" type="tel" name="phone" autocomplete="tel" placeholder="+380" required aria-describedby="{uid}-perr"></label>
       </div>
       <p class="err-msg" id="{uid}-perr" hidden></p>
