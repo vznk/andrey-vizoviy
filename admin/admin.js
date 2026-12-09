@@ -11,6 +11,7 @@
     ['lunch', 'Безкоштовний обід'], ['clothes', 'Робочий одяг'], ['drinks', 'Безкоштовні напої'],
     ['ticket', 'Повернення коштів за квиток'], ['bonus_pay', 'Премії'],
   ];
+  var SPHERES = [['warehouse', 'Склад / логістика'], ['production', 'Виробництво'], ['food', 'Харчове виробництво'], ['auto', 'Автомобільні заводи'], ['hotel', 'Готелі, ресторани, клінінг'], ['other', 'Інше']];
   var MONTHS = ['січ', 'лют', 'бер', 'квіт', 'трав', 'черв', 'лип', 'серп', 'вер', 'жовт', 'лист', 'груд'];
 
   // ---------- Дрібниці ----------
@@ -198,7 +199,7 @@
   function empty() {
     return {
       status: 'active', partner: '', valid_until: '', photo: '', gallery: [],
-      common: { rates: [{ amount: '', uk: '', ru: '' }], men: true, women: true, couples: false, age_from: 18, age_to: '', housing_free: false, housing_price: '', housing_people: '', starts: [], perks: [], contract: 'Umowa zlecenie' },
+      common: { rates: [{ amount: '', uk: '', ru: '' }], men: true, women: true, couples: false, age_from: 18, age_to: '', housing_free: false, housing_price: '', housing_people: '', starts: [], perks: [], contract: 'Umowa zlecenie', sphere: 'warehouse' },
       uk: {}, ru: {},
     };
   }
@@ -261,6 +262,7 @@
       '<fieldset><legend>Основне</legend>' +
       txt('title', 'Назва вакансії', { req: true, err: 'title', ph: 'Працівник складу (комплектація)' }) +
       txt('city', 'Місто роботи', { req: true, err: 'city', ph: 'Вроцлав' }) +
+      '<label class="f">Сфера <small>для фільтра на сайті</small><select name="common.sphere">' + SPHERES.map(function (o) { return '<option value="' + o[0] + '"' + ((c.sphere || 'warehouse') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
       txt('region', 'Воєводство', { ph: 'Нижньосілезьке воєводство' }) +
       txt('near', 'Орієнтир, відстань', { ph: '90 км від Вроцлава' }) +
       txt('living', 'Місце проживання', { hint: 'якщо інше, ніж місто роботи' }) +
@@ -431,6 +433,7 @@
         starts: $$('[data-start]', f).map(function (row) { return { date: row.querySelector('[name="start.date"]').value, places: row.querySelector('[name="start.places"]').value }; }),
         perks: PERKS.map(function (p) { return p[0]; }).filter(function (k) { return on('perk.' + k); }),
         contract: val('common.contract'),
+        sphere: val('common.sphere'),
       },
       uk: lang('uk'), ru: lang('ru'),
     };

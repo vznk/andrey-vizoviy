@@ -6,7 +6,7 @@
       call: 'Андрій зателефонує вам на {phone} найближчим часом.',
       telegram: 'Андрій напише вам у Telegram найближчим часом.',
       viber: 'Андрій напише вам у Viber найближчим часом.',
-      phone: 'Вкажіть номер телефону, щоб ми могли зв’язатися',
+      phone: { '380': 'Введіть 9 цифр після +380, наприклад 67 123 45 67', '48': 'Введіть 9 цифр після +48, наприклад 512 345 678' },
       sending: 'Надсилаємо…'
     },
     ru: {
@@ -14,7 +14,7 @@
       call: 'Андрей позвонит вам на {phone} в ближайшее время.',
       telegram: 'Андрей напишет вам в Telegram в ближайшее время.',
       viber: 'Андрей напишет вам в Viber в ближайшее время.',
-      phone: 'Укажите номер телефона, чтобы мы могли связаться',
+      phone: { '380': 'Введите 9 цифр после +380, например 67 123 45 67', '48': 'Введите 9 цифр после +48, например 512 345 678' },
       sending: 'Отправляем…'
     }
   }[LANG];
@@ -146,6 +146,16 @@
     modal.setAttribute('data-form', source || '');
     var v = modal.querySelector('[name="vacancy"]');
     if (v) v.value = vacancy || '';
+    // Заявка з вакансії: «Забронювати місце» і питання про документи замість «Що вас цікавить».
+    var h2 = modal.querySelector('#lead-title');
+    if (h2) {
+      if (!h2.hasAttribute('data-default')) h2.setAttribute('data-default', h2.textContent);
+      h2.textContent = vacancy ? h2.getAttribute('data-vac-title') : h2.getAttribute('data-default');
+    }
+    var fi = modal.querySelector('.f-interest'), fd = modal.querySelector('.f-docs');
+    if (fi) fi.hidden = !!vacancy;
+    if (fd) fd.hidden = !vacancy;
+    modal.querySelectorAll('[name="docs"]').forEach(function (r) { r.checked = false; });
     var vl = modal.querySelector('.lead__vac');
     if (vl) { vl.hidden = !vacancy; vl.textContent = vacancy ? vl.getAttribute('data-label') + ': ' + vacancy : ''; }
     modal.hidden = false;
@@ -204,21 +214,47 @@
   }
 
   function digits(s) { return (s || '').replace(/\D/g, ''); }
-  function phoneOk(s) { return /^[+\d\s()\-]+$/.test((s || '').trim()) && digits(s).length >= 10; }
+  // Повний номер у міжнародному форматі або '' якщо номер неправильний. Приймаємо «67 123 45 67», «067…», «+380…».
+  function fullPhone(cc, raw) {
+    raw = (raw || '').trim();
+    if (!raw || !/^[+\d\s()\-]+$/.test(raw)) return '';
+    var d = digits(raw);
+    if (d.indexOf(cc) === 0 && d.length === cc.length + 9) d = d.slice(cc.length);
+    else if (cc === '380' && d.length === 10 && d.charAt(0) === '0') d = d.slice(1);
+    return d.length === 9 ? '+' + cc + d : '';
+  }
+  function prettyPhone(full) {
+    var m = full.match(/^\+380(\d{2})(\d{3})(\d{2})(\d{2})$/) || full.match(/^\+48(\d{3})(\d{3})(\d{3})$/);
+    if (!m) return full;
+    return full.indexOf('+380') === 0 ? '+380 ' + m.slice(1).join(' ') : '+48 ' + m.slice(1).join(' ');
+  }
+  function phoneOk(form) { var cc = form.querySelector('[name="cc"]'); return !!fullPhone(cc ? cc.value : '380', form.querySelector('[name="phone"]').value); }
+
+  document.querySelectorAll('form.lform [name="cc"]').forEach(function (sel) {
+    sel.addEventListener('change', function () {
+      var ph = sel.options[sel.selectedIndex].getAttribute('data-ph');
+      var form = sel.closest('form');
+      form.querySelector('[name="phone"]').placeholder = ph;
+      var hint = form.querySelector('.phint');
+      if (hint) hint.textContent = sel.getAttribute('data-hint') + ' ' + ph;
+    });
+  });
 
   document.querySelectorAll('form.lform').forEach(function (form) {
     var box = form.closest('[data-lead-box]');
     var phone = form.querySelector('[name="phone"]');
     var phoneErr = form.querySelector('.err-msg');
     phone.addEventListener('input', function () {
-      if (phoneOk(phone.value)) { phone.removeAttribute('aria-invalid'); phoneErr.hidden = true; }
+      if (phoneOk(form)) { phone.removeAttribute('aria-invalid'); phoneErr.hidden = true; }
     });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (!phoneOk(phone.value)) {
+      var ccSel = form.querySelector('[name="cc"]');
+      var cc = ccSel ? ccSel.value : '380';
+      if (!phoneOk(form)) {
         phone.setAttribute('aria-invalid', 'true');
-        phoneErr.textContent = T.phone;
+        phoneErr.textContent = T.phone[cc];
         phoneErr.hidden = false;
         phone.focus();
         return;
@@ -226,7 +262,8 @@
       var fd = new FormData(form);
       var data = {
         name: (fd.get('name') || '').toString().trim(),
-        phone: (fd.get('phone') || '').toString().trim(),
+        phone: fullPhone(cc, (fd.get('phone') || '').toString()),
+        docs: form.querySelector('.f-docs') && !form.querySelector('.f-docs').hidden ? (fd.get('docs') || '').toString() : '',
         contact: (fd.get('contact') || 'call').toString(),
         interest: (fd.get('interest') || 'work').toString(),
         vacancy: (fd.get('vacancy') || '').toString(),
@@ -246,7 +283,7 @@
         .then(function () {
           var ok = box.querySelector('.lead__ok');
           ok.querySelector('h3').textContent = T.thanks + (data.name ? ', ' + vocative(data.name) : '') + '!';
-          ok.querySelector('.lead__msg').textContent = T[data.contact].replace('{phone}', data.phone);
+          ok.querySelector('.lead__msg').textContent = T[data.contact].replace('{phone}', prettyPhone(data.phone));
           form.hidden = true;
           ok.hidden = false;
           showResult(ok);
@@ -277,18 +314,55 @@
     });
   });
 
-  // ---------- Фільтри вакансій ----------
-  document.querySelectorAll('.vfilters').forEach(function (bar) {
-    var cards = bar.parentNode.querySelectorAll('.vac');
-    bar.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-vfilter]');
-      if (!b) return;
-      var f = b.getAttribute('data-vfilter');
-      bar.querySelectorAll('[data-vfilter]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      cards.forEach(function (c) { c.hidden = f !== 'all' && (' ' + c.getAttribute('data-filters') + ' ').indexOf(' ' + f + ' ') < 0; });
-      track('vacancy_filter', { filter: f });
+  // ---------- Фільтри вакансій: вікно «Фільтри» ----------
+  var vf = document.getElementById('vfilter');
+  var vfOpen = document.querySelector('.vf-open');
+  if (vf && vfOpen) {
+    var vfCards = document.querySelectorAll('#list .vac, .vacs .vac');
+    var vfShow = vf.querySelector('[data-vf-show]');
+    var vfLast = null;
+    var vfState = function () {
+      var st = { sphere: vf.querySelector('[name="sphere"]').value, city: vf.querySelector('[name="city"]').value, flags: [] };
+      vf.querySelectorAll('input[type="checkbox"]:checked').forEach(function (c) { st.flags.push(c.name); });
+      return st;
+    };
+    var vfMatch = function (c, st) {
+      if (st.sphere && c.getAttribute('data-sphere') !== st.sphere) return false;
+      if (st.city && c.getAttribute('data-city') !== st.city) return false;
+      var f = ' ' + c.getAttribute('data-filters') + ' ';
+      return st.flags.every(function (k) { return f.indexOf(' ' + k + ' ') > -1; });
+    };
+    var vfCount = function () {
+      var st = vfState(), n = 0;
+      vfCards.forEach(function (c) { if (vfMatch(c, st)) n++; });
+      vfShow.textContent = vfShow.getAttribute('data-label') + ' ' + n;
+      vfShow.disabled = n === 0;
+    };
+    var vfClose = function () { vf.hidden = true; document.body.style.overflow = ''; if (vfLast) vfLast.focus(); };
+    vfOpen.addEventListener('click', function () {
+      vfLast = document.activeElement; vf.hidden = false; document.body.style.overflow = 'hidden'; vfCount();
+      vf.querySelector('select').focus();
     });
-  });
+    vf.addEventListener('change', vfCount);
+    vf.addEventListener('click', function (e) {
+      if (e.target.closest('[data-vf-close]')) return vfClose();
+      if (e.target.closest('[data-vf-reset]')) {
+        vf.querySelectorAll('select').forEach(function (s) { s.value = ''; });
+        vf.querySelectorAll('input[type="checkbox"]').forEach(function (c) { c.checked = false; });
+        return vfCount();
+      }
+      if (e.target.closest('[data-vf-show]')) {
+        var st = vfState(), active = (st.sphere ? 1 : 0) + (st.city ? 1 : 0) + st.flags.length;
+        vfCards.forEach(function (c) { c.hidden = !vfMatch(c, st); });
+        var badge = vfOpen.querySelector('.vf-count');
+        badge.hidden = !active; badge.textContent = active;
+        vfOpen.classList.toggle('is-active', !!active);
+        track('vacancy_filter', { sphere: st.sphere, city: st.city, flags: st.flags.join(',') });
+        vfClose();
+      }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !vf.hidden) vfClose(); });
+  }
 
   // ---------- Перегляд скрінів відгуків ----------
   var lightbox = document.getElementById('lightbox');

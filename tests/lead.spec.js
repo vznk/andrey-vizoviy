@@ -78,7 +78,7 @@ test.describe('форма заявки', () => {
       await expect(f.locator('.lead__ok')).toContainText(text);
       await expect(f.locator('.lead__ok a[href*="t.me/"]')).toBeVisible();
       expect(sent).toHaveLength(1);
-      expect(sent[0]).toMatchObject({ name: 'Олена', phone: '+380 67 123 45 67', contact: method, interest: 'work_visa', lang: 'uk', page: '/' });
+      expect(sent[0]).toMatchObject({ name: 'Олена', phone: '+380671234567', contact: method, interest: 'work_visa', lang: 'uk', page: '/' });
       expect(sent[0]).not.toHaveProperty('age');
       expect((await events(page)).some((e) => e.name === 'generate_lead' && e.params.contact === method)).toBe(true);
     });
@@ -257,16 +257,32 @@ test.describe('оформлення вакансій (UI/UX)', () => {
     await page.mouse.click(box.x + 5, box.y + 5);
     await expect(page).toHaveURL(new RegExp(href.replace(/\//g, '\\/') + '$'));
   });
-  test('фільтр «Житло безкоштовно» лишає лише такі вакансії, «Усі» повертає', async ({ page }) => {
+  test('фільтри: вікно, місто, житло, «Показати N», скинути (рішення 2026-12-10)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/vakansii/');
     const all = await page.locator('.vac:visible').count();
-    await page.locator('[data-vfilter="free"]').click();
-    await expect(page.locator('[data-vfilter="free"]')).toHaveAttribute('aria-pressed', 'true');
-    const shown = page.locator('.vac:visible');
-    expect(await shown.count()).toBeGreaterThan(0);
-    for (const f of await shown.evaluateAll((els) => els.map((e) => e.dataset.filters))) expect(f).toContain('free');
-    await page.locator('[data-vfilter="all"]').click();
+    await page.locator('.vf-open').click();
+    const sheet = page.locator('#vfilter');
+    await expect(sheet).toBeVisible();
+    await expect(sheet.locator('h2')).toHaveText('Фільтри');
+    await sheet.locator('select[name="city"]').selectOption('Konin Żagański');
+    await expect(sheet.locator('[data-vf-show]')).toContainText('Показати 1');
+    await sheet.locator('[data-vf-show]').click();
+    await expect(sheet).toBeHidden();
+    await expect(page.locator('.vac:visible')).toHaveCount(1);
+    await expect(page.locator('.vf-open')).toContainText('1');
+    await page.locator('.vf-open').click();
+    await sheet.locator('[data-vf-reset]').click();
+    await expect(sheet.locator('[data-vf-show]')).toContainText(`Показати ${all}`);
+    await sheet.locator('[data-vf-show]').click();
     expect(await page.locator('.vac:visible').count()).toBe(all);
+  });
+  test('фільтр «Житло безкоштовно» лишає лише такі вакансії', async ({ page }) => {
+    await page.goto('/vakansii/');
+    await page.locator('.vf-open').click();
+    await page.locator('#vfilter label:has([name="free"])').click();
+    await page.locator('#vfilter [data-vf-show]').click();
+    for (const f of await page.locator('.vac:visible').evaluateAll((els) => els.map((e) => e.dataset.filters))) expect(f).toContain('free');
   });
   test('під ставкою немає кнопок заявки й дзвінка; на ПК бічна картка (рішення 2026-12-09)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

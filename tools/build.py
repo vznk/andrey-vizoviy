@@ -54,6 +54,7 @@ ICONS = {
     'passport': "<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"10\" r=\"3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M9 17h6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
     'chat': "<path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
     'wallet': "<path d=\"M3 7a2 2 0 0 1 2-2h13v4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M16 13.5h.01\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    'filter': "<path d=\"M4 6h16M7 12h10M10 18h4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>",
     'pin': '<path fill="none" stroke="currentColor" stroke-width="2" d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/>',
 }
 
@@ -139,8 +140,6 @@ def dock(t, shown=False):
     return f'''<div class="dock{' is-visible' if shown else ''}" id="dock">
     <button class="btn btn--navy" type="button" data-lead="dock">{t["lead_btn"]}</button>
     <a class="btn" href="tel:{PHONE}" aria-label="{t["call"]}">{i("phone")}</a>
-    <a class="btn btn--tg" href="{TG_CHAT}" target="_blank" rel="noopener" aria-label="Telegram">{i("tg")}</a>
-    <a class="btn btn--viber" href="{VIBER}" aria-label="Viber">{i("viber")}</a>
   </div>'''
 
 
@@ -151,7 +150,10 @@ def lead_form(t, uid):
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="row">
         <label class="f" for="{uid}-name">{t["f_name"]}<input id="{uid}-name" type="text" name="name" autocomplete="given-name" placeholder="{t["f_name_ph"]}"></label>
-        <label class="f" for="{uid}-phone">{t["f_phone"]}<input id="{uid}-phone" type="tel" name="phone" autocomplete="tel" placeholder="+380" required aria-describedby="{uid}-perr"></label>
+        <div class="f phone-f"><label for="{uid}-phone">{t["f_phone"]}</label><small class="phint" id="{uid}-phint">{t["ph_hint"]} 67 123 45 67</small>
+          <div class="phone-row"><select name="cc" aria-label="{t["cc_label"]}" data-hint="{t["ph_hint"]}">
+            <option value="380" data-ph="67 123 45 67" selected>🇺🇦 +380</option><option value="48" data-ph="512 345 678">🇵🇱 +48</option></select>
+          <input id="{uid}-phone" type="tel" name="phone" inputmode="tel" autocomplete="tel-national" placeholder="67 123 45 67" required aria-describedby="{uid}-phint {uid}-perr"></div></div>
       </div>
       <p class="err-msg" id="{uid}-perr" hidden></p>
       <fieldset><legend>{t["f_contact"]}</legend><div class="seg">
@@ -159,7 +161,11 @@ def lead_form(t, uid):
         <label><input type="radio" name="contact" value="telegram">{i("tg")} {c[1]}</label>
         <label><input type="radio" name="contact" value="viber">{i("viber")} {c[2]}</label>
       </div></fieldset>
-      <fieldset><legend>{t["f_interest"]}</legend><div class="seg seg--4">
+      <fieldset class="f-docs" hidden><legend>{t["docs_q"]}</legend><div class="seg">
+        <label><input type="radio" name="docs" value="biometric">{t["docs"][0]}</label>
+        <label><input type="radio" name="docs" value="visa">{t["docs"][1]}</label>
+      </div></fieldset>
+      <fieldset class="f-interest"><legend>{t["f_interest"]}</legend><div class="seg seg--4">
         <label><input type="radio" name="interest" value="work" checked>{n[0]}</label>
         <label><input type="radio" name="interest" value="work_visa">{n[1]}</label>
         <label><input type="radio" name="interest" value="visa">{n[2]}</label>
@@ -187,7 +193,7 @@ def modal(t):
     return f'''<div class="modal" id="lead" data-lead-box role="dialog" aria-modal="true" aria-labelledby="lead-title" hidden>
     <div class="modal__shade"></div>
     <div class="modal__box"><div class="modal__grab"></div>
-      <div class="modal__head"><div><h2 id="lead-title">{t["modal_h"]}</h2><p>{t["modal_p"]}</p><p class="lead__vac" data-label="{t["vacancy_label"]}" hidden></p></div><button class="x" type="button" aria-label="{t["close"]}">{i("close")}</button></div>
+      <div class="modal__head"><div><h2 id="lead-title" data-vac-title="{t["modal_h_vac"]}">{t["modal_h"]}</h2><p>{t["modal_p"]}</p><p class="lead__vac" data-label="{t["vacancy_label"]}" hidden></p></div><button class="x" type="button" aria-label="{t["close"]}">{i("close")}</button></div>
       {lead_form(t, "m")}
     </div>
   </div>'''
@@ -366,6 +372,7 @@ def main():
         labels={L: {k: v for k, v in C.VL[L].items() if k != 'demo_note'} for L in ('uk', 'ru')},
         t={L: {k: C.T[L][k] for k in ('home', 'home_label', 'crumbs', 'lead_btn')} for L in ('uk', 'ru')},
         cta={L: cta(C.T[L]) for L in ('uk', 'ru')},
+        filter_ico=i('filter'),
     )
     with open('functions/_lib/site.json', 'w', encoding='utf-8') as f:
         json.dump(site, f, ensure_ascii=False, indent=1)

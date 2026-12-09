@@ -31,13 +31,15 @@ T['uk'] = dict(
     home='/', home_label='Головна', crumbs='Навігація', nav_label='Меню', lang_label='Мова', menu='Меню', close='Закрити', call='Подзвонити',
     nav=[('Робота', P('work', 'uk')), ('Віза', P('visa', 'uk')), ('Вакансії', P('jobs', 'uk')), ('Блог', P('blog', 'uk')), ('Про нас', P('about', 'uk'))],
     lead_btn='Залишити заявку',
-    foot_about='Працевлаштування та робоча віза в Польщу. Працюємо з усією Україною.',
+    foot_about='Працевлаштування та робоча віза в Польщу. Працюємо по всій Україні.',
     foot_services='Послуги', foot_services_links=[('Робота в Польщі', P('work', 'uk')), ('Робоча віза', P('visa', 'uk')), ('Вакансії', P('jobs', 'uk'))],
     foot_company='Компанія', foot_company_links=[('Про нас', P('about', 'uk')), ('Відгуки', P('reviews', 'uk')), ('Блог', P('blog', 'uk')), ('Контакти', P('contacts', 'uk'))],
     foot_contacts='Контакти', tg_channel='Telegram-канал з вакансіями', viber_group='Група у Viber',
     fop='ФОП Андрій Матвійчук', disclaimer='Надаємо інформаційні та консультаційні послуги. Рішення щодо видачі візи ухвалює консульство.',
     privacy='Політика конфіденційності', privacy_href=P('privacy', 'uk'), dev='Розробка сайту: zavalniuk.dev',
-    f_name='Ваше ім’я', f_name_ph='Олена', f_age='Вік', optional='за бажанням', f_phone='Телефон',
+    f_name='Ваше ім’я', f_name_ph='Олена', f_age='Вік', optional='за бажанням', f_phone='Ваш номер телефону', ph_hint='Наприклад:', cc_label='Код країни',
+    docs_q='Які документи маєте для роботи в Польщі?', docs=('Біометрія', 'Віза'), modal_h_vac='Забронювати місце',
+    swipe='Гортайте вбік, щоб побачити більше →',
     f_contact='Як з вами зв’язатися', contact=['Дзвінок', 'Telegram', 'Viber'],
     f_interest='Що вас цікавить', interest=['Робота', 'Робота й віза', 'Лише віза', 'Інше'],
     send='Надіслати заявку', agree=f'Натискаючи кнопку, ви погоджуєтеся з <a href="{P("privacy", "uk")}">політикою конфіденційності</a>.',
@@ -56,13 +58,15 @@ T['ru'] = dict(
     home='/ru/', home_label='Главная', crumbs='Навигация', nav_label='Меню', lang_label='Язык', menu='Меню', close='Закрыть', call='Позвонить',
     nav=[('Работа', P('work', 'ru')), ('Виза', P('visa', 'ru')), ('Вакансии', P('jobs', 'ru')), ('Блог', P('blog', 'ru')), ('О нас', P('about', 'ru'))],
     lead_btn='Оставить заявку',
-    foot_about='Трудоустройство и рабочая виза в Польшу. Работаем со всей Украиной.',
+    foot_about='Трудоустройство и рабочая виза в Польшу. Работаем по всей Украине.',
     foot_services='Услуги', foot_services_links=[('Работа в Польше', P('work', 'ru')), ('Рабочая виза', P('visa', 'ru')), ('Вакансии', P('jobs', 'ru'))],
     foot_company='Компания', foot_company_links=[('О нас', P('about', 'ru')), ('Отзывы', P('reviews', 'ru')), ('Блог', P('blog', 'ru')), ('Контакты', P('contacts', 'ru'))],
     foot_contacts='Контакты', tg_channel='Telegram-канал с вакансиями', viber_group='Группа в Viber',
     fop='ФОП Андрій Матвійчук', disclaimer='Оказываем информационные и консультационные услуги. Решение о выдаче визы принимает консульство.',
     privacy='Политика конфиденциальности', privacy_href=P('privacy', 'ru'), dev='Разработка сайта: zavalniuk.dev',
-    f_name='Ваше имя', f_name_ph='Елена', f_age='Возраст', optional='по желанию', f_phone='Телефон',
+    f_name='Ваше имя', f_name_ph='Елена', f_age='Возраст', optional='по желанию', f_phone='Ваш номер телефона', ph_hint='Например:', cc_label='Код страны',
+    docs_q='Какие документы есть для работы в Польше?', docs=('Биометрия', 'Виза'), modal_h_vac='Забронировать место',
+    swipe='Листайте в сторону, чтобы увидеть больше →',
     f_contact='Как с вами связаться', contact=['Звонок', 'Telegram', 'Viber'],
     f_interest='Что вас интересует', interest=['Работа', 'Работа и виза', 'Только виза', 'Другое'],
     send='Отправить заявку', agree=f'Нажимая кнопку, вы соглашаетесь с <a href="{P("privacy", "ru")}">политикой конфиденциальности</a>.',
@@ -411,6 +415,8 @@ def vac_section(B, L, sid='vacancies', head=True):
     На головній без активних вакансій увесь блок між мітками VAC_SECTION прибирається."""
     l = VL[L]
     top = f'<h2 class="sr-only">{l["jobs_h"]}</h2>' if not head else f'<div class="head"><div><span class="label">{l["jobs_label"]}</span><h2>{l["jobs_h"]}</h2></div><a class="more" href="{P("jobs", L)}">{l["all_jobs"]} {B.i("arrow")}</a></div>'
+    if head:
+        top += f'<p class="swipe-hint">{T[L]["swipe"]}</p>'
     filters = '' if head else '<!--VAC_FILTERS-->'
     sec = f'<section class="sec vacs" id="{sid}"><div class="wrap">{top}{filters}<div class="grid"><!--VACANCIES--></div></div></section>'
     return f'<!--VAC_SECTION-->{sec}<!--/VAC_SECTION-->' if head else sec

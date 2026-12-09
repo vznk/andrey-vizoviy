@@ -85,13 +85,18 @@ describe('10. сторінка «Вакансії»: ItemList і опис', () =
     expect(desc).toContain('Konin Żagański');
     expect(desc.length).toBeLessThanOrEqual(160);
   });
-  test('7. фільтри лише ті, під які є вакансії', async () => {
-    await load({}, (i) => { i.common.couples = false; i.common.perks = []; });
+  test('7. фільтр: кнопка «Фільтри», вікно зі сферою, містом (з кількістю) і галочками — лише наявні', async () => {
+    await load({}, (i) => { i.common.couples = false; i.common.perks = []; i.common.sphere = 'warehouse'; });
+    await load({}, (i) => { i.uk.city = 'Вроцлав'; i.common.couples = false; i.common.perks = []; i.common.sphere = 'food'; i.common.housing_free = false; i.common.housing_price = 500; });
     const h = await (await get('/vakansii/')).text();
-    expect(h).toContain('data-vfilter="all"');
-    expect(h).toContain('data-vfilter="free"');
-    expect(h).not.toContain('data-vfilter="couples"');
-    expect(h).not.toContain('data-vfilter="no_experience"');
+    expect(h).toContain('class="vf-open"');
+    expect(h).toMatch(/<select name="sphere"[^>]*>[\s\S]*<option value="">Усі сфери<\/option>[\s\S]*<option value="warehouse">Склад \/ логістика \(1\)<\/option>/);
+    expect(h).toContain('<option value="food">Харчове виробництво (1)</option>');
+    expect(h).not.toContain('value="auto"');
+    expect(h).toMatch(/<select name="city"[^>]*>[\s\S]*<option value="Konin Żagański">Konin Żagański \(1\)<\/option>/);
+    expect(h).toContain('name="free"');
+    expect(h).not.toContain('name="couples"');
+    expect(h).toContain('data-vf-show');
   });
 });
 
@@ -128,5 +133,20 @@ describe('сторінка вакансії: нове оформлення (2026
   test('виходи — плашки з датою й кількістю місць', async () => {
     const b = R.detail(await load(), 'uk', [], 'https://x', TODAY).body;
     expect(b).toMatch(/class="vstarts"[\s\S]*<span class="vstart"><b>16 грудня<\/b> 10 місць<\/span>/);
+  });
+});
+
+describe('сфера вакансії', () => {
+  test('нормалізація: лише зі списку, інакше «Інше»', () => {
+    expect(V.normalize(sampleInput({}, )).value.common.sphere).toBeDefined();
+    const i = sampleInput(); i.common.sphere = 'food';
+    expect(V.normalize(i).value.common.sphere).toBe('food');
+    i.common.sphere = 'xxx';
+    expect(V.normalize(i).value.common.sphere).toBe('other');
+  });
+  test('картка має дані для фільтра: сфера й місто', async () => {
+    const h = R.cardHtml(await load({}, (i) => { i.common.sphere = 'auto'; }), 'uk', TODAY);
+    expect(h).toContain('data-sphere="auto"');
+    expect(h).toContain('data-city="Konin Żagański"');
   });
 });

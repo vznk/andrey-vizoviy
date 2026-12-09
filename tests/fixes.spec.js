@@ -44,14 +44,14 @@ test.describe('аудит UI/UX', () => {
     });
   }
 
-  test('п.4, п.12: нижня панель — заявка, дзвінок, Telegram, Viber, в один рядок навіть на 320 px', async ({ page }) => {
+  test('п.4, п.12: нижня панель — лише заявка й дзвінок (рішення 2026-12-09), в один рядок навіть на 320 px', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/pro-nas/');
     const dock = page.locator('#dock');
     await expect(dock.locator('[data-lead]')).toHaveCount(1);
     await expect(dock.locator('a[href^="tel:"]')).toHaveCount(1);
-    await expect(dock.locator('a[href*="t.me/"]')).toHaveCount(1);
-    await expect(dock.locator('a[href^="viber:"]')).toHaveCount(1);
+    await expect(dock.locator('a[href*="t.me/"]')).toHaveCount(0);
+    await expect(dock.locator('a[href^="viber:"]')).toHaveCount(0);
     const h = await dock.locator('.btn').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
     expect(Math.max(...h), 'кнопки однієї висоти, без переносу тексту').toBeLessThanOrEqual(54);
   });
@@ -137,14 +137,19 @@ test.describe('аудит UI/UX', () => {
 });
 
 test.describe('форма: поля й сторінка «Вакансії» (2026-12-09)', () => {
-  test('поля імені й телефону оформлені: висота ≥ 52, скруглені кути, іконка, відступ під іконку', async ({ page }) => {
+  test('поля оформлені: ім’я з іконкою; телефон — список коду країни й поле, висота ≥ 52, скруглені кути', async ({ page }) => {
     await page.goto('/');
-    for (const n of ['name', 'phone']) {
-      const st = await page.locator(`#lead-inline [name="${n}"]`).evaluate((e) => { const s = getComputedStyle(e); return { h: e.getBoundingClientRect().height, r: parseFloat(s.borderTopLeftRadius), pl: parseFloat(s.paddingLeft), bg: s.backgroundImage }; });
-      expect(st.h, n).toBeGreaterThanOrEqual(52);
-      expect(st.r, n).toBeGreaterThanOrEqual(12);
-      expect(st.pl, n).toBeGreaterThanOrEqual(44);
-      expect(st.bg, n).toContain('url(');
+    const style = (sel) => page.locator(sel).evaluate((e) => { const s = getComputedStyle(e); return { h: e.getBoundingClientRect().height, r: parseFloat(s.borderTopLeftRadius), pl: parseFloat(s.paddingLeft), bg: s.backgroundImage }; });
+    const nm = await style('#lead-inline [name="name"]');
+    expect(nm.h).toBeGreaterThanOrEqual(52);
+    expect(nm.r).toBeGreaterThanOrEqual(12);
+    expect(nm.pl).toBeGreaterThanOrEqual(44);
+    expect(nm.bg).toContain('url(');
+    // Телефон: замість іконки — список коду країни з прапорцем (рішення 2026-12-09)
+    for (const sel of ['#lead-inline [name="phone"]', '#lead-inline select[name="cc"]']) {
+      const st = await style(sel);
+      expect(st.h, sel).toBeGreaterThanOrEqual(52);
+      expect(st.r, sel).toBeGreaterThanOrEqual(12);
     }
   });
   for (const path of ['/vakansii/', '/ru/vakansii/']) {
@@ -162,4 +167,50 @@ test('швидкий перехід у «Телефон» одразу післ�
   await page.locator('#lead [name="phone"]').focus();
   await page.waitForTimeout(200);
   expect(await page.evaluate(() => document.activeElement.name)).toBe('phone');
+});
+
+test.describe('правки 2026-12-09: футер і сторінка вакансії', () => {
+  for (const [path, text] of [['/', 'Працюємо по всій Україні'], ['/ru/', 'Работаем по всей Украине']]) {
+    test(`${path}: у футері «${text}»`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('footer')).toContainText(text);
+    });
+  }
+  test('сторінка вакансії без блоку «Готові поїхати?»; список вакансій — з ним', async ({ page }) => {
+    await page.goto('/vakansii/sklad-hermes-konin-zaganski/');
+    await expect(page.locator('#contacts')).toHaveCount(0);
+    await page.goto('/vakansii/');
+    await expect(page.locator('#contacts')).toHaveCount(1);
+  });
+});
+
+test.describe('головна на телефоні: заголовки й вакансії (2026-12-09)', () => {
+  test('заголовки секцій без автоматичних переносів; «Усі вакансії» під заголовком', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    for (const h of await page.locator('main h2').all()) expect(await h.evaluate((e) => getComputedStyle(e).hyphens)).not.toBe('auto');
+    const head = page.locator('#vacancies .head');
+    const [t, m] = await Promise.all([head.locator('h2').boundingBox(), head.locator('.more').boundingBox()]);
+    expect(m.y, 'посилання нижче заголовка').toBeGreaterThan(t.y + t.height - 2);
+  });
+  test('вакансії гортаються вбік, є підказка; на ПК — звичайна сітка без підказки', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const grid = page.locator('#vacancies .grid');
+    const st = await grid.evaluate((g) => ({ ox: getComputedStyle(g).overflowX, sw: g.scrollWidth, cw: g.clientWidth, snap: getComputedStyle(g).scrollSnapType }));
+    expect(st.ox).toBe('auto');
+    expect(st.sw).toBeGreaterThan(st.cw);
+    expect(st.snap).toContain('x');
+    await expect(page.locator('#vacancies .swipe-hint')).toBeVisible();
+    await expect(page.locator('#vacancies .swipe-hint')).toContainText('Гортайте вбік, щоб побачити більше');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'сторінка не їде вбік').toBeLessThanOrEqual(0);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.locator('#vacancies .swipe-hint')).toBeHidden();
+    expect(await grid.evaluate((g) => g.scrollWidth <= g.clientWidth)).toBe(true);
+  });
+  test('RU: підказка російською', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/ru/');
+    await expect(page.locator('#vacancies .swipe-hint')).toContainText('Листайте в сторону');
+  });
 });

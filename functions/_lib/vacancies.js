@@ -5,6 +5,7 @@ export const TEXT_FIELDS = ['title', 'city', 'region', 'near', 'living', 'bonus'
 export const LIST_FIELDS = ['duties', 'reqs'];
 export const PERKS = ['no_experience', 'training', 'own_language', 'lunch', 'clothes', 'drinks', 'ticket', 'bonus_pay'];
 const STATUSES = ['active', 'hidden', 'inactive'];
+export const SPHERES = ['warehouse', 'production', 'food', 'auto', 'hotel', 'other'];
 const MAX = { text: 300, extra: 3000, list: 20 };
 
 // ---------- Транслітерація ----------
@@ -67,6 +68,7 @@ export function normalize(input = {}) {
       starts: (Array.isArray(c.starts) ? c.starts : []).map((x) => ({ date: date(x && x.date), places: int(x && x.places) })).filter((x) => x.date).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 20),
       perks: (Array.isArray(c.perks) ? c.perks : []).filter((p) => PERKS.includes(p)),
       contract: s(c.contract, 80),
+      sphere: SPHERES.includes(c.sphere) ? c.sphere : 'other',
     },
     uk: lang(input.uk),
     ru: lang(input.ru),

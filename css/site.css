@@ -32,7 +32,7 @@ img { display: block; max-width: 100%; height: auto; }
 picture { display: contents; }
 a { color: inherit; text-decoration: none; }
 button, input, textarea { font: inherit; color: inherit; }
-h1, h2, h3 { margin: 0; line-height: 1.1; letter-spacing: -0.025em; overflow-wrap: break-word; hyphens: auto; }
+h1, h2, h3 { margin: 0; line-height: 1.1; letter-spacing: -0.025em; overflow-wrap: break-word; hyphens: manual; }
 h1 { hyphens: manual; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 p { margin: 0; }
@@ -44,7 +44,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .sec { padding: 64px 0; }
 .sec--gray { background: var(--bg); }
 .sec h2 { font-size: clamp(28px, 6vw, 44px); font-weight: 800; margin-top: 10px; }
-.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 28px; }
+.head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 24px; }
 .more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; color: var(--teal); white-space: nowrap; }
 .more .ico { width: 18px; height: 18px; }
 .grid { display: grid; gap: 14px; }
@@ -369,10 +369,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .fnote a { text-decoration: underline; display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ---------- Нижня панель (телефон) ---------- */
-.dock { position: fixed; inset: auto 0 0; z-index: 25; display: grid; grid-template-columns: 1fr 54px 54px 54px; gap: 8px; padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); transform: translateY(110%); transition: transform .25s ease; }
+.dock { position: fixed; inset: auto 0 0; z-index: 25; display: grid; grid-template-columns: 1fr 54px; gap: 8px; padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); transform: translateY(110%); transition: transform .25s ease; }
 .dock.is-visible { transform: none; }
 .dock .btn { padding: 0 8px; min-height: 54px; height: 54px; white-space: nowrap; font-size: 15px; }
-@media (max-width: 359px) { .dock { grid-template-columns: 1fr 46px 46px 46px; gap: 6px; } .dock .btn { font-size: 13.5px; padding: 0 6px; } }
+@media (max-width: 359px) { .dock { grid-template-columns: 1fr 50px; gap: 6px; } .dock .btn { font-size: 13.5px; padding: 0 6px; } }
 
 /* ---------- Статті (гайди) ---------- */
 .article { max-width: 760px; }
@@ -473,3 +473,55 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Правки 2026-12-10 ---------- */
+@media (min-width: 720px) { .head { flex-direction: row; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 28px; } }
+
+/* Вакансії на головній: на телефоні гортаються вбік */
+.swipe-hint { display: none; }
+@media (max-width: 719px) {
+  #vacancies .swipe-hint { display: block; margin: -8px 0 14px; color: var(--muted); font-size: 14px; font-weight: 600; }
+  #vacancies .grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin: 0 calc(-1 * var(--gutter)); padding: 4px var(--gutter) 16px; scroll-padding: 0 var(--gutter); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  #vacancies .grid::-webkit-scrollbar { display: none; }
+  #vacancies .grid > .vac { flex: 0 0 84%; scroll-snap-align: start; }
+}
+
+/* Телефон з кодом країни */
+.phone-f { display: grid; gap: 4px; }
+.phone-f > label { font-size: 14px; font-weight: 700; }
+.phint { font-size: 14px; color: var(--muted); font-weight: 500; }
+.phone-row { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 8px; margin-top: 4px; }
+.lform .phone-row input[name="phone"] { padding-left: 16px; background-image: none; }
+.lform select, .vf select {
+  width: 100%; min-width: 0; height: 56px; padding: 0 36px 0 14px; border: 1.5px solid var(--field); border-radius: 16px; font: inherit; font-size: 17px; font-weight: 500; color: var(--ink);
+  -webkit-appearance: none; appearance: none; cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23566176' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 18px;
+}
+.lform select:focus, .vf select:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 4px rgba(10,104,120,.15); }
+.f-docs[hidden], .f-interest[hidden] { display: none; }
+
+/* Фільтри вакансій */
+.vf-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.vf-open { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--field); background: #fff; font: inherit; font-weight: 700; font-size: 16px; color: var(--ink); cursor: pointer; }
+.vf-open .ico { width: 20px; height: 20px; }
+.vf-open.is-active { background: var(--navy); border-color: var(--navy); color: #fff; }
+.vf-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--cyan); color: var(--navy); font-size: 13px; }
+.vf-count[hidden] { display: none; }
+.vf { position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; justify-content: center; }
+.vf[hidden] { display: none; }
+.vf__shade { position: absolute; inset: 0; background: rgba(11,24,48,.5); }
+.vf__box { position: relative; width: 100%; max-width: 520px; max-height: 92vh; max-height: 92dvh; overflow-y: auto; background: #fff; border-radius: 28px 28px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 18px; animation: sheet .28s cubic-bezier(.2,.9,.3,1); }
+.vf__head { display: flex; align-items: center; justify-content: space-between; }
+.vf__head h2 { font-size: 28px; font-weight: 800; }
+.vf__head .x { width: 44px; height: 44px; border: 0; background: none; display: grid; place-items: center; cursor: pointer; color: var(--ink); }
+.vf__head .x .ico { width: 24px; height: 24px; }
+.vf__f { display: grid; gap: 8px; }
+.vf__f span { font-weight: 700; color: var(--ink-2); }
+.vf__checks { display: grid; gap: 10px; }
+.vf__check { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 16px; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+.vf__check:has(input:checked) { border-color: var(--teal); background: #eef7f8; color: var(--ink); }
+.vf__check input { width: 22px; height: 22px; accent-color: var(--navy); }
+.vf__btns { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
+.vf__btns .btn { min-height: 56px; border-radius: 999px; }
+.vf__btns .btn[disabled] { opacity: .5; }
+@media (min-width: 720px) { .vf { align-items: center; } .vf__box { border-radius: 28px; } }

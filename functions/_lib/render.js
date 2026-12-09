@@ -16,6 +16,8 @@ const L10N = {
     dash: 'Уточнюйте',
     startTag: (d) => `Вихід ${d}`, perHour: 'зл/год',
     filters: { all: 'Усі', free: 'Житло безкоштовно', couples: 'Для пар', no_experience: 'Без досвіду', students: 'Студентам' },
+    vf: { title: 'Фільтри', sphere: 'Сфера', allSpheres: 'Усі сфери', city: 'Місто', allCities: 'Усі міста', reset: 'Скинути', show: 'Показати', close: 'Закрити' },
+    spheres: { warehouse: 'Склад / логістика', production: 'Виробництво', food: 'Харчове виробництво', auto: 'Автомобільні заводи', hotel: 'Готелі, ресторани, клінінг', other: 'Інше' },
     count: (n) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'актуальна вакансія' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'актуальні вакансії' : 'актуальних вакансій'} в Польщі`,
     listTail: 'Склади, житло, допомога з візою та доїздом.',
     jd: { rates: 'Ставки нетто', schedule: 'Графік', housing: 'Житло', transport: 'Доїзд', perks: 'Переваги' },
@@ -35,6 +37,8 @@ const L10N = {
     dash: 'Уточняйте',
     startTag: (d) => `Выход ${d}`, perHour: 'зл/час',
     filters: { all: 'Все', free: 'Жильё бесплатно', couples: 'Для пар', no_experience: 'Без опыта', students: 'Студентам' },
+    vf: { title: 'Фильтры', sphere: 'Сфера', allSpheres: 'Все сферы', city: 'Город', allCities: 'Все города', reset: 'Сбросить', show: 'Показать', close: 'Закрыть' },
+    spheres: { warehouse: 'Склад / логистика', production: 'Производство', food: 'Пищевое производство', auto: 'Автомобильные заводы', hotel: 'Отели, рестораны, клининг', other: 'Другое' },
     count: (n) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'актуальная вакансия' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'актуальные вакансии' : 'актуальных вакансий'} в Польше`,
     listTail: 'Склады, жильё, помощь с визой и доставкой.',
     jd: { rates: 'Ставки нетто', schedule: 'График', housing: 'Жильё', transport: 'Доставка', perks: 'Преимущества' },
@@ -102,7 +106,7 @@ function tags(v, L) {
 export function cardHtml(v, L, today) {
   const l = L10N[L];
   const img = v.photo ? `<img class="vac__img" src="${imgUrl(v.photo)}" alt="" width="640" height="400" loading="lazy" decoding="async">` : '';
-  return `<article class="card vac" data-filters="${filterKeys(v).join(' ')}">${img}<div class="tags">${headTags(v, L, today)}${tags(v, L)}</div><h3><a class="vac__link" href="${vacPath(v, L)}">${esc(tx(v, L, 'title'))}</a></h3>
+  return `<article class="card vac" data-filters="${filterKeys(v).join(' ')}" data-sphere="${esc(v.common.sphere || 'other')}" data-city="${esc(v.uk.city)}">${img}<div class="tags">${headTags(v, L, today)}${tags(v, L)}</div><h3><a class="vac__link" href="${vacPath(v, L)}">${esc(tx(v, L, 'title'))}</a></h3>
   <div class="vac__pay">${payRange(v).text} ${l.zl} <small>${l.per}</small></div>
   <div class="vac__meta"><span>${ico('pin')} ${esc(tx(v, L, 'city'))}</span><span>${ico('clock')} ${esc(tx(v, L, 'schedule'))}</span><span>${ico('home')} ${esc(housingShort(v, L))}</span></div>
   <span class="more vac__more" aria-hidden="true">${l.more} ${ico('arrow')}</span></article>`;
@@ -123,11 +127,26 @@ export function listSeo(list, L) {
 }
 
 export function filtersHtml(list, L) {
-  const l = L10N[L], counts = { all: list.length };
-  for (const v of list) for (const k of filterKeys(v)) counts[k] = (counts[k] || 0) + 1;
-  const keys = ['all', 'free', 'couples', 'no_experience', 'students'].filter((k) => counts[k]);
-  if (keys.length < 2) return '';
-  return `<div class="vfilters" role="group" aria-label="${L === 'ru' ? 'Фильтр вакансий' : 'Фільтр вакансій'}">${keys.map((k) => `<button type="button" data-vfilter="${k}" aria-pressed="${k === 'all'}">${esc(l.filters[k])} <span>${counts[k]}</span></button>`).join('')}</div>`;
+  if (list.length < 2) return '';
+  const l = L10N[L], f = l.vf, counts = {}, spheres = {}, cities = new Map();
+  for (const v of list) {
+    for (const k of filterKeys(v)) counts[k] = (counts[k] || 0) + 1;
+    const sp = v.common.sphere || 'other';
+    spheres[sp] = (spheres[sp] || 0) + 1;
+    const c = cities.get(v.uk.city) || { n: 0, label: tx(v, L, 'city') };
+    c.n++; cities.set(v.uk.city, c);
+  }
+  const sphereOpts = Object.keys(l.spheres).filter((k) => spheres[k]).map((k) => `<option value="${k}">${esc(l.spheres[k])} (${spheres[k]})</option>`).join('');
+  const cityOpts = [...cities.entries()].sort((a, b) => b[1].n - a[1].n || a[1].label.localeCompare(b[1].label)).map(([k, c]) => `<option value="${esc(k)}">${esc(c.label)} (${c.n})</option>`).join('');
+  const checks = ['free', 'couples', 'no_experience', 'students'].filter((k) => counts[k]).map((k) => `<label class="vf__check"><input type="checkbox" name="${k}"> ${esc(l.filters[k])}</label>`).join('');
+  return `<div class="vf-bar"><button type="button" class="vf-open" aria-haspopup="dialog" aria-controls="vfilter">${SITE.filter_ico} ${esc(f.title)} <span class="vf-count" hidden></span></button></div>
+<div class="vf" id="vfilter" role="dialog" aria-modal="true" aria-labelledby="vf-title" hidden><div class="vf__shade" data-vf-close></div><div class="vf__box">
+  <div class="vf__head"><h2 id="vf-title">${esc(f.title)}</h2><button type="button" class="x" data-vf-close aria-label="${esc(f.close)}">${ico('close')}</button></div>
+  <label class="vf__f"><span>${esc(f.sphere)}</span><select name="sphere"><option value="">${esc(f.allSpheres)}</option>${sphereOpts}</select></label>
+  <label class="vf__f"><span>${esc(f.city)}</span><select name="city"><option value="">${esc(f.allCities)}</option>${cityOpts}</select></label>
+  ${checks ? `<div class="vf__checks">${checks}</div>` : ''}
+  <div class="vf__btns"><button type="button" class="btn" data-vf-reset>${esc(f.reset)}</button><button type="button" class="btn btn--navy" data-vf-show data-label="${esc(f.show)}">${esc(f.show)} ${list.length}</button></div>
+</div></div>`;
 }
 
 export function itemListLd(list, L, origin) {
@@ -204,7 +223,7 @@ export function detail(v, L, others, origin, today) {
   <div class="msg"><a class="btn btn--tg" href="${SITE.tg_chat}" target="_blank" rel="noopener">${ico('tg')} Telegram</a><a class="btn btn--viber" href="${SITE.viber}">${ico('viber')} Viber</a></div>
 </div></aside>
 </div></div></section>
-${similar}${SITE.cta[L]}`;
+${similar}`;
 
   const path = vacPath(v, L), pair = vacPath(v, L === 'ru' ? 'uk' : 'ru');
   const url = origin + path;

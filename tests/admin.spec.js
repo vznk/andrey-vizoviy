@@ -93,6 +93,12 @@ test.describe('адмінка', () => {
     await expect(page.locator('#photo-preview img')).toHaveAttribute('src', /^\/img\/v\/[a-z0-9-]+\.(webp|jpg|png)$/);
   });
 
+  test('у формі є «Сфера» зі списком із 6 варіантів', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/#/new');
+    expect(await page.locator('select[name="common.sphere"] option').count()).toBe(6);
+  });
+
   test('переклад без ключа DeepL: кнопка неактивна з поясненням', async ({ page }) => {
     await signIn(page);
     await page.goto('/admin/#/new');
