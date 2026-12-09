@@ -37,7 +37,9 @@ export async function onRequest({ request, next, env = {} }) {
   if (isSitemap) {
     out = text.replace('<!--VACANCIES-->', sitemapXml(list, 'https://andriy-vizoviy.com.ua'));
   } else if (list.length) {
-    out = text.replace('<!--VACANCIES-->', list.map((v) => cardHtml(v, L)).join('')).replace(/<!--\/?VAC_SECTION-->/g, '');
+    // На головній лише 3 найсвіжіші (як у макеті), решта — на сторінці «Вакансії».
+    const shown = /<!--VAC_SECTION-->/.test(text) ? list.slice(0, 3) : list;
+    out = text.replace('<!--VACANCIES-->', shown.map((v) => cardHtml(v, L)).join('')).replace(/<!--\/?VAC_SECTION-->/g, '');
   } else if (/<!--VAC_SECTION-->/.test(text)) {
     out = text.replace(/<!--VAC_SECTION-->[\s\S]*?<!--\/VAC_SECTION-->/, '');
   } else {

@@ -97,6 +97,14 @@ describe('списки й sitemap', () => {
     expect(h).not.toContain('<!--VACANCIES-->');
     expect(h).not.toContain('Партнер-Секрет');
   });
+  test('головна: не більше 3 найсвіжіших вакансій; /vakansii/ — усі (рішення 2026-12-09)', async () => {
+    for (let n = 0; n < 5; n++) await V.createVacancy(env.DB, { ...sampleInput(), uk: { ...sampleInput().uk, title: `Вакансія ${n}` } }, `2026-12-0${n + 1}T10:00:00.000Z`);
+    const home = await (await viaMw('/')).text();
+    expect((home.match(/class="card vac"/g) || []).length).toBe(3);
+    expect(home).toContain('Вакансія 4');
+    expect(home).not.toContain('Вакансія 0');
+    expect(((await (await viaMw('/vakansii/')).text()).match(/class="card vac"/g) || []).length).toBe(5);
+  });
   test('головна без вакансій: блоку вакансій немає', async () => {
     const h = await (await viaMw('/')).text();
     expect(h).not.toContain('id="vacancies"');
