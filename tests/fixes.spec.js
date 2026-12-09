@@ -135,3 +135,31 @@ test.describe('аудит UI/UX', () => {
     expect(small).toBe(0);
   });
 });
+
+test.describe('форма: поля й сторінка «Вакансії» (2026-12-09)', () => {
+  test('поля імені й телефону оформлені: висота ≥ 52, скруглені кути, іконка, відступ під іконку', async ({ page }) => {
+    await page.goto('/');
+    for (const n of ['name', 'phone']) {
+      const st = await page.locator(`#lead-inline [name="${n}"]`).evaluate((e) => { const s = getComputedStyle(e); return { h: e.getBoundingClientRect().height, r: parseFloat(s.borderTopLeftRadius), pl: parseFloat(s.paddingLeft), bg: s.backgroundImage }; });
+      expect(st.h, n).toBeGreaterThanOrEqual(52);
+      expect(st.r, n).toBeGreaterThanOrEqual(12);
+      expect(st.pl, n).toBeGreaterThanOrEqual(44);
+      expect(st.bg, n).toContain('url(');
+    }
+  });
+  for (const path of ['/vakansii/', '/ru/vakansii/']) {
+    test(`${path}: без вбудованої форми заявки`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('#lead-inline')).toHaveCount(0);
+      await expect(page.locator('#contacts')).toHaveCount(1);
+    });
+  }
+});
+
+test('швидкий перехід у «Телефон» одразу після відкриття форми: курсор не стрибає в «Ім’я»', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('header [data-lead]').first().click();
+  await page.locator('#lead [name="phone"]').focus();
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => document.activeElement.name)).toBe('phone');
+});

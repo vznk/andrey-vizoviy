@@ -235,8 +235,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .lform[hidden] { display: none; }
 .lform .hp { position: absolute; left: -9999px; width: 1px; height: 1px; visibility: hidden; }
 .lform label.f { display: grid; gap: 6px; font-size: 14px; font-weight: 700; }
-.lform input[type="text"], .lform input[type="tel"],   width: 100%; min-width: 0; height: 54px; padding: 0 16px; border: 1.5px solid var(--field); border-radius: 14px; background: #fff; font-size: 17px; font-weight: 500;
+.lform input[type="text"], .lform input[type="tel"] {
+  width: 100%; min-width: 0; height: 56px; padding: 0 16px 0 48px; border: 1.5px solid var(--field); border-radius: 16px;
+  background: #fff no-repeat 16px center / 20px 20px; font: inherit; font-size: 17px; font-weight: 500; color: var(--ink);
+  transition: border-color .15s, box-shadow .15s; -webkit-appearance: none; appearance: none;
 }
+.lform input[name="name"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23566176' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 4-6 8-6s8 2 8 6'/%3E%3C/svg%3E"); }
+.lform input[name="phone"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23566176' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z'/%3E%3C/svg%3E"); }
+.lform input[type="text"]:hover, .lform input[type="tel"]:hover { border-color: var(--ink-2); }
 .lform input::placeholder { color: #8a93a3; font-size: 15px; }
 .lform input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 4px rgba(10,104,120,.15); }
 .lform input[aria-invalid="true"] { border-color: #c0392b; }

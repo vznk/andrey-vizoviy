@@ -417,7 +417,7 @@ def vac_section(B, L, sid='vacancies', head=True):
 
 
 def build_jobs(B, L):
-    pg, body, ld = build_inner(B, L, 'jobs')
+    pg, body, ld = build_inner(B, L, 'jobs', with_form=False)  # на сторінці вакансій форми немає (рішення 2026-12-09)
     head_end = body.index('</section>') + len('</section>')
     return pg, body[:head_end] + vac_section(B, L, 'list', head=False) + body[head_end:], ld
 

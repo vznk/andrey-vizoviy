@@ -150,7 +150,11 @@
     if (vl) { vl.hidden = !vacancy; vl.textContent = vacancy ? vl.getAttribute('data-label') + ': ' + vacancy : ''; }
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
-    setTimeout(function () { modal.querySelector('[name="name"]').focus(); }, 50);
+    // Ставимо курсор в «Ім’я», лише якщо людина ще не почала вводити в іншому полі (інакше текст піде не туди).
+    setTimeout(function () {
+      var a = document.activeElement;
+      if (!(a && modal.contains(a) && a.matches('input, textarea, select'))) modal.querySelector('[name="name"]').focus();
+    }, 50);
     track('lead_form_open', { source: source || 'page' });
   }
 
