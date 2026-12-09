@@ -344,7 +344,10 @@
     var vfClose = function () { vf.hidden = true; document.body.style.overflow = ''; if (vfLast) vfLast.focus(); };
     vfOpen.addEventListener('click', function () {
       vfLast = document.activeElement; vf.hidden = false; document.body.style.overflow = 'hidden'; vfCount();
-      vf.querySelector('select').focus();
+      // Фокус на заголовок, а не на список: на iPhone фокус на <select> одразу відкриває вибір.
+      var title = vf.querySelector('#vf-title');
+      title.setAttribute('tabindex', '-1');
+      title.focus({ preventScroll: true });
     });
     vf.addEventListener('change', vfCount);
     vf.addEventListener('click', function (e) {

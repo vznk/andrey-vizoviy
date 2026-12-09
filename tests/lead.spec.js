@@ -302,3 +302,13 @@ test.describe('оформлення вакансій (UI/UX)', () => {
     await expect(page.locator('#lead [name="vacancy"]')).toHaveValue(title);
   });
 });
+
+test('фільтри: при відкритті вікна фокус на заголовку, а не на списку «Сфера» (інакше на iPhone одразу відкривається вибір)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/vakansii/');
+  await page.locator('.vf-open').click();
+  await expect(page.locator('#vfilter')).toBeVisible();
+  const tag = await page.evaluate(() => document.activeElement.tagName);
+  expect(tag).not.toBe('SELECT');
+  await expect(page.locator('#vf-title')).toBeFocused();
+});

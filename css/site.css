@@ -577,3 +577,5 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 #vacancies .vac__meta { gap: 4px 12px; font-size: 13px; }
 #vacancies .vac__more { display: none; }
 @media (max-width: 719px) { #vacancies .swipe-hint { margin: 2px 0 0; } }
+
+#vf-title:focus { outline: none; }
