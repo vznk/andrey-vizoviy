@@ -594,3 +594,4 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   #reviews .grid::-webkit-scrollbar { display: none; }
   #reviews .grid > * { flex: 0 0 84%; scroll-snap-align: start; }
 }
+.quote { margin: 0; }

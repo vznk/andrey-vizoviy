@@ -308,6 +308,8 @@ test.describe('головна на телефоні: перший екран і 
     expect(st.sw).toBeGreaterThan(st.cw);
     await expect(page.locator('#reviews .swipe-hint')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    const x2 = await page.locator('#reviews .grid > *').nth(1).evaluate((e) => e.getBoundingClientRect().x);
+    expect(x2, 'наступний відгук виглядає з-за краю екрана').toBeLessThan(390);
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(page.locator('#reviews .swipe-hint')).toBeHidden();
   });
