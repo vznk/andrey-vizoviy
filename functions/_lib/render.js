@@ -20,7 +20,7 @@ const L10N = {
     listTail: 'Склади, житло, допомога з візою та доїздом.',
     jd: { rates: 'Ставки нетто', schedule: 'Графік', housing: 'Житло', transport: 'Доїзд', perks: 'Переваги' },
     apply: 'Залишити заявку', call: 'Подзвонити',
-    statPay: 'Ставка', upTo: 'до', from: 'від', terms: 'Умови роботи', short: 'Коротко про головне',
+    shifts: 'Зміни', aboutHousing: 'Про житло', terms: 'Умови роботи', short: 'Коротко про головне',
   },
   ru: {
     per: '/ час нетто', zl: 'зл', more: 'Подробнее', jobs: 'Вакансии', page: 'Вакансия',
@@ -39,7 +39,7 @@ const L10N = {
     listTail: 'Склады, жильё, помощь с визой и доставкой.',
     jd: { rates: 'Ставки нетто', schedule: 'График', housing: 'Жильё', transport: 'Доставка', perks: 'Преимущества' },
     apply: 'Оставить заявку', call: 'Позвонить',
-    statPay: 'Ставка', upTo: 'до', from: 'от', terms: 'Условия работы', short: 'Коротко о главном',
+    shifts: 'Смены', aboutHousing: 'О жилье', terms: 'Условия работы', short: 'Коротко о главном',
   },
 };
 
@@ -145,24 +145,21 @@ export function detail(v, L, others, origin, today) {
   const housing = (c.housing_free ? l.housingFree : l.housing(fmt(c.housing_price))) + (c.housing_people ? `, ${l.people(c.housing_people)}` : '');
   const opt = (f) => esc(tx(v, L, f));
   const shifts = tx(v, L, 'shifts');
-  const note = (t) => (t ? `<p class="fact__note">${esc(t)}</p>` : '');
   const futureStarts = (c.starts || []).filter((s) => !today || s.date >= today);
-  // Умови: рядки з іконками, порожні не показуємо.
+  // Умови: лише те, чого немає в плитках «Коротко»; порожні не показуємо.
   const facts = [
-    ['clock', S.schedule, esc(tx(v, L, 'schedule')), shifts],
-    ['home', S.housing, esc(housing), tx(v, L, 'housing_note')],
-    ['calendar', S.start, ns ? l.startFrom(dateText(ns.date, L)) : '', ''],
-    ['bus', S.transport, opt('transport'), ''],
-    ['doc', S.contract, esc(c.contract), ''],
-    ['hourglass', S.term, opt('min_term'), ''],
-    ['passport', S.visa, opt('visa'), ''],
-    ['chat', S.language, opt('language'), ''],
+    ['clock', l.shifts, esc(shifts)],
+    ['home', l.aboutHousing, esc(tx(v, L, 'housing_note'))],
+    ['bus', S.transport, opt('transport')],
+    ['doc', S.contract, esc(c.contract)],
+    ['hourglass', S.term, opt('min_term')],
+    ['passport', S.visa, opt('visa')],
+    ['chat', S.language, opt('language')],
   ].filter((f) => f[2]);
-  const dl = facts.map(([i, a, b, n]) => `<div class="fact"><span class="fact__ico">${ico(i)}</span><div><dt>${esc(a)}</dt><dd>${b}</dd>${note(n)}</div></div>`).join('');
+  const dl = facts.map(([i, a, b]) => `<div class="fact"><span class="fact__ico">${ico(i)}</span><div><dt>${esc(a)}</dt><dd>${b}</dd></div></div>`).join('');
   // Коротко про головне: 3–4 плитки.
   const stat = (cls, i, label, value, sub) => `<div class="vstat vstat--${cls}"><span class="vstat__ico">${ico(i)}</span><span class="vstat__label">${esc(label)}</span><b>${esc(value)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
   const stats = [
-    stat('pay', 'wallet', l.statPay, `${l.upTo} ${fmt(pay.max)} ${l.perHour}`, pay.min < pay.max ? `${l.from} ${fmt(pay.min)} ${l.zl}` : ''),
     stat('home', 'home', S.housing, c.housing_free ? l.housingFree : l.housing(fmt(c.housing_price)), c.housing_people ? l.people(c.housing_people) : ''),
     ns ? stat('start', 'calendar', S.start, dateText(ns.date, L), ns.places ? l.places(ns.places) : '') : '',
     stat('time', 'clock', S.schedule, tx(v, L, 'schedule'), ''),
@@ -180,7 +177,7 @@ export function detail(v, L, others, origin, today) {
   const duties = tx(v, L, 'duties'), reqs = tx(v, L, 'reqs');
   const dutyCards = [duties.length ? card(S.duties, vlist(duties)) : '', reqs.length ? card(S.reqs, vlist(reqs)) : ''].filter(Boolean);
   const blocks = [
-    card(l.terms, `<dl class="facts">${dl}</dl>`),
+    facts.length ? card(l.terms, `<dl class="facts">${dl}</dl>`) : '',
     dutyCards.length ? `<div class="vpair${dutyCards.length === 1 ? ' vpair--one' : ''}">${dutyCards.join('')}</div>` : '',
     perkItems.length ? card(l.perks, vlist(perkItems, true)) : '',
     futureStarts.length ? card(l.starts, `<div class="vstarts">${futureStarts.map((s) => `<span class="vstart"><b>${dateText(s.date, L)}</b>${s.places ? ' ' + l.places(s.places) : ''}</span>`).join('')}</div>`) : '',

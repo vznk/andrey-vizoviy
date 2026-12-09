@@ -51,11 +51,11 @@ describe('сторінка вакансії', () => {
   });
   test('6. порожні умови не показуються, «Уточнюйте» немає', async () => {
     const b = R.detail(await load({}, (i) => { i.uk.visa = ''; i.uk.language = ''; i.uk.min_term = ''; i.common.contract = ''; i.ru = { ...i.ru, visa: '', language: '', min_term: '' }; }), 'uk', [], 'https://x', TODAY).body;
-    expect((b.match(/<dt>/g) || []).length).toBe(4);
+    expect((b.match(/<dt>/g) || []).length).toBe(3);
     expect(b).not.toContain('Уточнюйте');
   });
-  test('6. зміни — пояснення під графіком', async () => {
-    expect(R.detail(await load(), 'uk', [], 'https://x', TODAY).body).toMatch(/<dt>Графік<\/dt><dd>8 год, 5–6 днів<\/dd><p class="fact__note">6:00–14:00/);
+  test('6. зміни — окремий рядок умов', async () => {
+    expect(R.detail(await load(), 'uk', [], 'https://x', TODAY).body).toMatch(/<dt>Зміни<\/dt><dd>6:00–14:00/);
   });
   test('8. title: назва, місто, ставка; не довше 60', async () => {
     const p = R.detail(await load(), 'uk', [], 'https://x', TODAY);
@@ -99,14 +99,24 @@ describe('10. сторінка «Вакансії»: ItemList і опис', () =
 });
 
 describe('сторінка вакансії: нове оформлення (2026-12-09)', () => {
-  test('«Коротко»: 4 плитки — ставка, житло, старт, графік', async () => {
+  test('«Коротко»: 3 плитки — житло, старт, графік (ставки там немає)', async () => {
     const b = R.detail(await load(), 'uk', [], 'https://x', TODAY).body;
     const tiles = [...b.matchAll(/<div class="vstat vstat--[^"]*">[\s\S]*?<b>([^<]+)<\/b>/g)].map((m) => m[1]);
-    expect(tiles).toEqual(['до 32,5 зл/год', 'Безкоштовно', '16 грудня', '8 год, 5–6 днів']);
+    expect(tiles).toEqual(['Безкоштовно', '16 грудня', '8 год, 5–6 днів']);
   });
-  test('без майбутніх виходів — 3 плитки', async () => {
+  test('ставка не дублюється: лише діапазон і розбивка за ставками (рішення 2026-12-09)', async () => {
+    const b = R.detail(await load(), 'uk', [], 'https://x', TODAY).body;
+    expect((b.match(/32,5/g) || []).length).toBe(2);
+  });
+  test('у «Умовах роботи» немає того, що вже в плитках', async () => {
+    const dts = [...R.detail(await load(), 'uk', [], 'https://x', TODAY).body.matchAll(/<dt>([^<]+)<\/dt>/g)].map((m) => m[1]);
+    for (const t of ['Графік', 'Житло', 'Старт']) expect(dts).not.toContain(t);
+    expect(dts).toContain('Зміни');
+    expect(dts).toContain('Про житло');
+  });
+  test('без майбутніх виходів — 2 плитки', async () => {
     const b = R.detail(await load({}, (i) => { i.common.starts = []; }), 'uk', [], 'https://x', TODAY).body;
-    expect((b.match(/<div class="vstat vstat--/g) || []).length).toBe(3);
+    expect((b.match(/<div class="vstat vstat--/g) || []).length).toBe(2);
   });
   test('кожна умова з іконкою, без таблиці з рамками', async () => {
     const b = R.detail(await load(), 'uk', [], 'https://x', TODAY).body;

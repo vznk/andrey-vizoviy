@@ -107,7 +107,7 @@ describe('2, 6. публічна розмітка', () => {
     const p = R.detail(await load(), 'uk', [], 'https://andriy-vizoviy.com.ua', TODAY);
     expect(p.title).toContain('Склад HERMES');
     expect(p.robots).toBe('');
-    expect((p.body.match(/<dt>/g) || []).length).toBe(8);
+    expect((p.body.match(/<dt>/g) || []).length).toBe(7);
     expect(p.body).toContain('16 грудня');
     expect(p.body).toContain('Студенти до 26 років');
     expect(p.body).toContain('Робота зі сканером');

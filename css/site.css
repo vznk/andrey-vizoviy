@@ -148,6 +148,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .vstat__label { font-size: 13px; color: var(--muted); font-weight: 600; }
 .vstat b { font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; }
 .vstat small { font-size: 13px; color: var(--muted); }
+.vstat:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .vstat--pay { background: var(--navy); border-color: var(--navy); color: #fff; }
 .vstat--pay .vstat__ico { background: rgba(94,227,245,.16); color: var(--cyan); }
 .vstat--pay .vstat__label, .vstat--pay small { color: rgba(255,255,255,.72); }
@@ -436,7 +437,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   .serv .grid, .vacs .grid { grid-template-columns: repeat(3, 1fr); }
   .vgrid { grid-template-columns: 1fr 380px; gap: 24px; align-items: start; }
   .vcta { display: none; }
-  .vstats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .vstats { display: flex; }
+  .vstat { flex: 1 1 0; }
   .vpair { grid-template-columns: 1fr 1fr; }
   .vpair--one { grid-template-columns: 1fr; }
   .facts { grid-template-columns: 1fr 1fr; column-gap: 28px; }
