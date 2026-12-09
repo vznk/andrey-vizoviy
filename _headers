@@ -5,3 +5,7 @@ https://andriy-vizoviy.pages.dev/*
 
 https://:version.andriy-vizoviy.pages.dev/*
   X-Robots-Tag: noindex, nofollow
+
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache

@@ -1,8 +1,52 @@
-// Службові файли репозиторію не віддаємо (на Cloudflare Pages `_redirects` з кодом 404 не працює).
-const BLOCK = [/^\/tools\//, /^\/tests\//, /^\/functions\//, /^\/node_modules\//, /^\/package(-lock)?\.json$/, /^\/[\w.-]+\.config\.(js|mjs|cjs)$/, /^\/[\w-]+\.md$/i];
+// 1) Службові файли репозиторію не віддаємо (на Cloudflare Pages `_redirects` з кодом 404 не працює).
+// 2) У списки вакансій і sitemap підставляємо активні вакансії з бази.
+import { publicList } from './_lib/vacancies.js';
+import { cardHtml, sitemapXml } from './_lib/render.js';
+import { todayKyiv } from './_lib/http.js';
+import { ensureSchema } from './_lib/schema.js';
 
-export async function onRequest({ request, next }) {
+const BLOCK = [/^\/tools\//, /^\/tests\//, /^\/functions\//, /^\/migrations\//, /^\/node_modules\//, /\/_tpl\//, /^\/package(-lock)?\.json$/, /^\/[\w.-]+\.config\.(js|mjs|cjs)$/, /^\/[\w-]+\.md$/i, /^\/wrangler\.(toml|json)$/];
+const LISTS = { '/': 'uk', '/index.html': 'uk', '/ru/': 'ru', '/ru/index.html': 'ru', '/vakansii/': 'uk', '/vakansii/index.html': 'uk', '/ru/vakansii/': 'ru', '/ru/vakansii/index.html': 'ru' };
+const EMPTY = {
+  uk: { h: 'Нові вакансії з’являться найближчим часом', p: 'Залиште заявку, і я підберу роботу під вас, щойно з’явиться відповідна вакансія.', b: 'Залишити заявку' },
+  ru: { h: 'Новые вакансии появятся в ближайшее время', p: 'Оставьте заявку, и я подберу работу под вас, как только появится подходящая вакансия.', b: 'Оставить заявку' },
+};
+
+async function activeVacancies(env) {
+  if (!env.DB) return [];
+  try { return await publicList(env.DB, todayKyiv()); } catch (e) { console.error('vacancies_db', String(e)); return []; }
+}
+
+export async function onRequest({ request, next, env = {} }) {
   const path = new URL(request.url).pathname;
   if (BLOCK.some((re) => re.test(path))) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-  return next();
+
+  if (env.DB) {
+    try { await ensureSchema(env.DB); } catch (e) { console.error('schema', String(e)); }
+  }
+
+  const L = LISTS[path];
+  const isSitemap = path === '/sitemap.xml';
+  if (!L && !isSitemap) return next();
+
+  const res = await next();
+  if (!res.ok) return res;
+  const text = await res.text();
+  const list = await activeVacancies(env);
+  let out;
+  if (isSitemap) {
+    out = text.replace('<!--VACANCIES-->', sitemapXml(list, 'https://andriy-vizoviy.com.ua'));
+  } else if (list.length) {
+    out = text.replace('<!--VACANCIES-->', list.map((v) => cardHtml(v, L)).join('')).replace(/<!--\/?VAC_SECTION-->/g, '');
+  } else if (/<!--VAC_SECTION-->/.test(text)) {
+    out = text.replace(/<!--VAC_SECTION-->[\s\S]*?<!--\/VAC_SECTION-->/, '');
+  } else {
+    const e = EMPTY[L];
+    out = text.replace('<!--VACANCIES-->', `<div class="card vac-empty"><h3>${e.h}</h3><p>${e.p}</p><button class="btn btn--navy" type="button" data-lead="jobs-empty">${e.b}</button></div>`);
+  }
+  const headers = new Headers(res.headers);
+  headers.set('Cache-Control', 'no-cache');
+  headers.delete('Content-Length');
+  headers.delete('ETag');
+  return new Response(out, { status: res.status, headers });
 }

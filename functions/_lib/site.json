@@ -1,0 +1,96 @@
+{
+ "origin": "https://andriy-vizoviy.com.ua",
+ "phone": "+380962517686",
+ "tg_chat": "https://t.me/+380962517686",
+ "viber": "viber://chat?number=%2B380962517686",
+ "jobs": {
+  "uk": "/vakansii/",
+  "ru": "/ru/vakansii/"
+ },
+ "labels": {
+  "uk": {
+   "demo": "Тестова вакансія",
+   "active": "Активна",
+   "per": "/ год нетто",
+   "more": "Детальніше",
+   "jobs_h": "Актуальні вакансії",
+   "jobs_label": "Вакансії",
+   "all_jobs": "Усі вакансії",
+   "schedule": "Графік",
+   "contract": "Договір",
+   "housing": "Житло",
+   "transport": "Доїзд",
+   "start": "Старт",
+   "term": "Мінімальний строк",
+   "visa": "Віза",
+   "language": "Мова",
+   "duties": "Обов’язки",
+   "reqs": "Вимоги",
+   "help": "Ми допомагаємо",
+   "help_items": [
+    "Робоча віза та подача поштою",
+    "Страхування та запрошення",
+    "Доїзд власним транспортом, координатор на місці"
+   ],
+   "apply_h": "Хочу на цю вакансію",
+   "apply_p": "Напишіть, і я забронюю місце та підкажу з візою.",
+   "viber": "Написати у Viber",
+   "call": "Подзвонити",
+   "updated": "Оновлено 9 грудня 2026",
+   "similar": "Інші вакансії",
+   "similar_label": "Схожі",
+   "vacancy_label": "Вакансія"
+  },
+  "ru": {
+   "demo": "Тестовая вакансия",
+   "active": "Активна",
+   "per": "/ час нетто",
+   "more": "Подробнее",
+   "jobs_h": "Актуальные вакансии",
+   "jobs_label": "Вакансии",
+   "all_jobs": "Все вакансии",
+   "schedule": "График",
+   "contract": "Договор",
+   "housing": "Жильё",
+   "transport": "Доставка",
+   "start": "Старт",
+   "term": "Минимальный срок",
+   "visa": "Виза",
+   "language": "Язык",
+   "duties": "Обязанности",
+   "reqs": "Требования",
+   "help": "Мы помогаем",
+   "help_items": [
+    "Рабочая виза и подача по почте",
+    "Страховка и приглашение",
+    "Доставка своим транспортом, координатор на месте"
+   ],
+   "apply_h": "Хочу на эту вакансию",
+   "apply_p": "Напишите, и я забронирую место и подскажу с визой.",
+   "viber": "Написать в Viber",
+   "call": "Позвонить",
+   "updated": "Обновлено 9 декабря 2026",
+   "similar": "Другие вакансии",
+   "similar_label": "Похожие",
+   "vacancy_label": "Вакансия"
+  }
+ },
+ "t": {
+  "uk": {
+   "home": "/",
+   "home_label": "Головна",
+   "crumbs": "Навігація",
+   "lead_btn": "Залишити заявку"
+  },
+  "ru": {
+   "home": "/ru/",
+   "home_label": "Главная",
+   "crumbs": "Навигация",
+   "lead_btn": "Оставить заявку"
+  }
+ },
+ "cta": {
+  "uk": "<section class=\"sec\" id=\"contacts\"><div class=\"wrap\"><div class=\"cta\">\n      <div><h2>Готові поїхати?</h2><p>Зателефонуйте або напишіть у зручний месенджер, і я підберу вакансію та підкажу, як оформити візу.</p></div>\n      <div class=\"cbtns\"><a class=\"btn phone\" href=\"tel:+380962517686\"><svg class=\"ico\" aria-hidden=\"true\"><use href=\"#i-phone\"/></svg> +380 96 251 76 86</a>\n        <div class=\"msg\"><a class=\"btn btn--tg\" href=\"https://t.me/+380962517686\" target=\"_blank\" rel=\"noopener\"><svg class=\"ico\" aria-hidden=\"true\"><use href=\"#i-tg\"/></svg> Telegram</a><a class=\"btn btn--viber\" href=\"viber://chat?number=%2B380962517686\"><svg class=\"ico\" aria-hidden=\"true\"><use href=\"#i-viber\"/></svg> Viber</a></div>\n        <button class=\"btn btn--ghost-dark\" type=\"button\" data-lead=\"cta\">Залишити заявку</button></div>\n    </div></div></section>",
+  "ru": "<section class=\"sec\" id=\"contacts\"><div class=\"wrap\"><div class=\"cta\">\n      <div><h2>Готовы ехать?</h2><p>Позвоните или напишите в удобный мессенджер, и я подберу вакансию и подскажу, как оформить визу.</p></div>\n      <div class=\"cbtns\"><a class=\"btn phone\" href=\"tel:+380962517686\"><svg class=\"ico\" aria-hidden=\"true\"><use href=\"#i-phone\"/></svg> +380 96 251 76 86</a>\n        <div class=\"msg\"><a class=\"btn btn--tg\" href=\"https://t.me/+380962517686\" target=\"_blank\" rel=\"noopener\"><svg class=\"ico\" aria-hidden=\"true\"><use href=\"#i-tg\"/></svg> Telegram</a><a class=\"btn btn--viber\" href=\"viber://chat?number=%2B380962517686\"><svg class=\"ico\" aria-hidden=\"true\"><use href=\"#i-viber\"/></svg> Viber</a></div>\n        <button class=\"btn btn--ghost-dark\" type=\"button\" data-lead=\"cta\">Оставить заявку</button></div>\n    </div></div></section>"
+ }
+}

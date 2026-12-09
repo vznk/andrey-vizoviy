@@ -229,7 +229,7 @@ def layout(page, body, ld):
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{page["title"]}</title>
   <meta name="description" content="{page["desc"]}">
-  <meta name="theme-color" content="#0b1830">{chr(10) + '  <meta name="robots" content="noindex, follow">' if page.get('noindex') else ''}
+  <meta name="theme-color" content="#0b1830">{chr(10) + '  <meta name="robots" content="noindex, follow">' if page.get('noindex') else ''}{chr(10) + '  <meta name="robots" content="%%ROBOTS%%">' if page.get('robots_token') else ''}
   <link rel="canonical" href="{url}">
   <link rel="alternate" hreflang="uk" href="{ORIGIN + ua}">
   <link rel="alternate" hreflang="ru" href="{ORIGIN + ru}">
@@ -337,11 +337,32 @@ def main():
   </url>''')
     open('sitemap.xml', 'w', encoding='utf-8').write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
-        'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + '\n'.join(urls) + '\n</urlset>\n')
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + '\n'.join(urls) + '\n<!--VACANCIES-->\n</urlset>\n')
 
     open('llms.txt', 'w', encoding='utf-8').write(C.llms(ORIGIN, [p for p, _ in built if p['lang'] == 'uk' and not p.get('noindex')]))
     for page, out in built:
         print(f'{out:48} {len(page["title"]):3} {len(page["desc"]):4}  {page["title"]}')
+
+    # Шаблони сторінки вакансії для Pages Function (публічно віддаються як 404)
+    for L in ('uk', 'ru'):
+        base = '/vakansii/' if L == 'uk' else '/ru/vakansii/'
+        other = '/ru/vakansii/' if L == 'uk' else '/vakansii/'
+        tpl = dict(key='vac', lang=L, path=base + '%%SLUG%%/', pair=other + '%%PAIR%%/', title='%%TITLE%%', desc='%%DESC%%',
+                   og='%%OG%%', og_type='article', robots_token=True)
+        os.makedirs(base.strip('/') + '/_tpl', exist_ok=True)
+        open(base.strip('/') + '/_tpl/index.html', 'w', encoding='utf-8').write(layout(tpl, '%%BODY%%', '%%LD%%'))
+
+    # Спільні дані для Pages Functions (сторінки вакансій із бази): один джерел для статики й функцій.
+    site = dict(
+        origin=ORIGIN, phone=PHONE, tg_chat=TG_CHAT, viber=VIBER,
+        jobs={L: C.P('jobs', L) for L in ('uk', 'ru')},
+        labels={L: {k: v for k, v in C.VL[L].items() if k != 'demo_note'} for L in ('uk', 'ru')},
+        t={L: {k: C.T[L][k] for k in ('home', 'home_label', 'crumbs', 'lead_btn')} for L in ('uk', 'ru')},
+        cta={L: cta(C.T[L]) for L in ('uk', 'ru')},
+    )
+    with open('functions/_lib/site.json', 'w', encoding='utf-8') as f:
+        json.dump(site, f, ensure_ascii=False, indent=1)
+        f.write('\n')
 
 
 if __name__ == '__main__':

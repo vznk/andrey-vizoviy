@@ -128,27 +128,29 @@ test('кліки по контактах дають події в GA і Umami н
   }
 });
 
-// Тестові вакансії до етапу 2: картки як у макеті + окрема сторінка вакансії з повною структурою.
-// Сторінки тестових вакансій закриті від індексації і не потрапляють у sitemap.
-test.describe('тестові вакансії (до етапу 2)', () => {
+// Вакансії з бази (етап 2): картки як у макеті + сторінка вакансії з повною структурою.
+// Дані додає tests/e2e-setup.js: дві активні, одна прихована.
+test.describe('вакансії з бази', () => {
   for (const path of ['/vakansii/', '/ru/vakansii/', '/']) {
-    test(`${path}: картки вакансій як у макеті, з позначкою «тестова»`, async ({ page }) => {
+    test(`${path}: картки активних вакансій як у макеті, прихованої немає`, async ({ page }) => {
       await page.goto(path);
       const cards = page.locator('.vac');
-      expect(await cards.count(), 'є вакансії').toBeGreaterThanOrEqual(3);
-      for (let k = 0; k < 3; k++) {
+      expect(await cards.count(), 'активні вакансії (адмін-тести можуть додати свої)').toBeGreaterThanOrEqual(2);
+      for (let k = 0; k < 2; k++) {
         const c = cards.nth(k);
-        await expect(c.locator('.tag--demo'), 'позначка тестової вакансії').toBeVisible();
         await expect(c.locator('h3')).not.toBeEmpty();
         await expect(c.locator('.vac__pay')).toContainText(/\d/);
         expect(await c.locator('.vac__meta > span').count(), 'місто, графік, житло').toBe(3);
         await expect(c.locator('a.vac__more')).toHaveAttribute('href', /\/vakansii\/[a-z0-9-]+\/$/);
       }
+      await expect(page.locator('.tag--demo')).toHaveCount(0);
+      expect(await page.content()).not.toContain('Прихована вакансія');
+      expect(await page.content(), 'партнер не видно').not.toContain('Партнер-Секрет');
     });
   }
 
   for (const lang of ['uk', 'ru']) {
-    test(`сторінка тестової вакансії (${lang}): повна структура, закрита від індексації, заявка з назвою`, async ({ page, request }) => {
+    test(`сторінка вакансії (${lang}): повна структура, у пошуку, заявка з назвою`, async ({ page, request }) => {
       await spyAnalytics(page);
       const sent = await mockLead(page);
       await page.setViewportSize({ width: 390, height: 844 });
@@ -157,12 +159,14 @@ test.describe('тестові вакансії (до етапу 2)', () => {
       const res = await page.goto(href);
       expect(res.status()).toBe(200);
       await expect(page.locator('link[href="/css/site.css"]')).toHaveCount(1);
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await expect(page.locator('h1')).toHaveCount(1);
-      await expect(page.locator('.tag--demo').first()).toBeVisible();
       await expect(page.locator('.vpay')).toContainText(/\d/);
-      expect(await page.locator('.facts dt').count(), 'таблиця умов').toBeGreaterThanOrEqual(8);
-      expect(await page.locator('.vbody .card').count(), 'обов’язки, вимоги, допомога').toBe(3);
+      expect(await page.locator('.facts dt').count(), 'таблиця умов').toBe(8);
+      expect(await page.locator('.vbody .card').count(), 'обов’язки, вимоги, допомога та ін.').toBeGreaterThanOrEqual(3);
+      const ld = await page.locator('script[type="application/ld+json"]').textContent();
+      expect(JSON.parse(ld)['@graph'].some((x) => x['@type'] === 'JobPosting')).toBe(true);
       const title = (await page.locator('h1').textContent()).trim();
       await page.locator('.apply [data-lead]').click();
       await expect(page.locator('#lead [name="vacancy"]')).toHaveValue(title);
@@ -173,11 +177,18 @@ test.describe('тестові вакансії (до етапу 2)', () => {
       await expect(page.locator('#lead .lead__ok')).toBeVisible();
       expect(sent[0].vacancy).toBe(title);
       const sitemap = await (await request.get('/sitemap.xml')).text();
-      expect(sitemap, 'тестових вакансій немає в sitemap').not.toContain(href);
+      expect(sitemap, 'активна вакансія є в sitemap').toContain('https://andriy-vizoviy.com.ua' + href);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       expect(over).toBeLessThanOrEqual(0);
     });
   }
+
+  test('прихована: відкривається за посиланням, але noindex і немає в sitemap', async ({ page, request }) => {
+    const res = await page.goto('/vakansii/prykhovana-vakansiia-konin-zaganski/');
+    expect(res.status()).toBe(200);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    expect(await (await request.get('/sitemap.xml')).text()).not.toContain('prykhovana');
+  });
 });
 
 test.describe('захист від спаму (етап 2, крок 1)', () => {
@@ -227,7 +238,7 @@ test.describe('звідки заявка (рішення 2026-12-09)', () => {
   test('вбудований браузер Instagram розпізнається', async ({ browser }) => {
     const ctx = await browser.newContext({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 350.0.0', viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
-    await page.goto('/vakansii/pratsivnyk-skladu-komplektatsiia/');
+    await page.goto('/vakansii/sklad-hermes-konin-zaganski/');
     const sent = await sendFrom(page, () => page.locator('.apply [data-lead]').click());
     expect(sent).toMatchObject({ source: 'Instagram', form: 'vacancy' });
     await ctx.close();

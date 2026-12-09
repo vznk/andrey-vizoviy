@@ -58,7 +58,7 @@ test.describe('аудит UI/UX', () => {
 
   test('п.5: головні заголовки без автоматичних переносів', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    for (const path of ['/', '/robota-v-polshchi/', '/vakansii/pratsivnyk-skladu-komplektatsiia/']) {
+    for (const path of ['/', '/robota-v-polshchi/', '/vakansii/sklad-hermes-konin-zaganski/']) {
       await page.goto(path);
       expect(await page.locator('h1').evaluate((e) => getComputedStyle(e).hyphens), path).not.toBe('auto');
     }
@@ -97,7 +97,7 @@ test.describe('аудит UI/UX', () => {
   });
 
   test('п.11: поля «Вік» немає в жодній формі (рішення клієнта)', async ({ page }) => {
-    for (const path of ['/', '/ru/', '/vakansii/pratsivnyk-skladu-komplektatsiia/']) {
+    for (const path of ['/', '/ru/', '/vakansii/sklad-hermes-konin-zaganski/']) {
       await page.goto(path);
       await expect(page.locator('form.lform [name="age"]'), path).toHaveCount(0);
     }
