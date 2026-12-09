@@ -183,3 +183,19 @@ describe('10. дата вгорі та звідки заявка (рішення
     expect(text()).toContain('<a href="https://site.test/vakansii/">/vakansii/</a>');
   });
 });
+
+describe('11. документи для роботи (форма на вакансії, 2026-12-09)', () => {
+  const text = () => JSON.parse(tgCalls()[0][1].body).text;
+  test('біометрія / віза потрапляють у повідомлення', async () => {
+    await call({ ...GOOD, docs: 'biometric' });
+    expect(text()).toContain('🪪 Документи: Біометрія');
+    fetchMock.mockClear();
+    await call({ ...GOOD, docs: 'visa' });
+    expect(text()).toContain('🪪 Документи: Віза');
+  });
+  test('без відповіді — рядка немає; невідоме значення → 400', async () => {
+    await call(GOOD);
+    expect(text()).not.toContain('Документи');
+    expect((await call({ ...GOOD, docs: 'passport' })).status).toBe(400);
+  });
+});

@@ -4,6 +4,7 @@
 const CONTACT = { call: 'Дзвінок', telegram: 'Telegram', viber: 'Viber' };
 const INTEREST = { work: 'Робота', work_visa: 'Робота й віза', visa: 'Лише віза', other: 'Інше' };
 const LANG = { uk: 'UA', ru: 'RU' };
+const DOCS = { biometric: 'Біометрія', visa: 'Віза' };
 const FORM = { header: 'кнопка в шапці', hero: 'головний екран', inline: 'форма на сторінці', vacancy: 'сторінка вакансії', dock: 'нижня панель', menu: 'меню', cta: 'блок «Готові поїхати?»', 'jobs-empty': 'порожній список вакансій' };
 const MAX_BODY = 8000;
 
@@ -14,11 +15,12 @@ const str = (v) => (typeof v === 'string' ? v.trim() : '');
 function validate(b) {
   const d = {
     name: str(b.name), phone: str(b.phone), contact: str(b.contact) || 'call', interest: str(b.interest) || 'work',
-    vacancy: str(b.vacancy), source: str(b.source).slice(0, 60), form: FORM[b.form] ? b.form : '', lang: LANG[b.lang] ? b.lang : 'uk', page: str(b.page).slice(0, 200),
+    vacancy: str(b.vacancy), source: str(b.source).slice(0, 60), form: FORM[b.form] ? b.form : '', docs: str(b.docs), lang: LANG[b.lang] ? b.lang : 'uk', page: str(b.page).slice(0, 200),
   };
   const digits = d.phone.replace(/\D/g, '');
   if (!/^[+\d\s()\-]+$/.test(d.phone) || digits.length < 10 || digits.length > 15) return null;
   if (!CONTACT[d.contact] || !INTEREST[d.interest]) return null;
+  if (d.docs && !DOCS[d.docs]) return null;
   if (d.name.length > 80 || d.vacancy.length > 200) return null;
   return d;
 }
@@ -50,6 +52,7 @@ function message(d, origin) {
     `📞 ${phone}`,
     `💬 Зручно: <b>${CONTACT[d.contact]}</b>`,
   ];
+  if (d.docs) lines.push(`🪪 Документи: ${DOCS[d.docs]}`);
   if (d.vacancy) lines.push(`📌 Вакансія: <a href="${esc(pageUrl)}">${esc(d.vacancy)}</a>`);
   lines.push('', `📍 ${where.join(' · ')}`, `🌐 <a href="${esc(pageUrl)}">${esc(d.page || '/')}</a> · ${LANG[d.lang]}`);
   const kb = [];

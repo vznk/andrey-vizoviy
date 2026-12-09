@@ -24,7 +24,7 @@ for (const path of ALL) {
   test(`${path}: на телефоні 390×844 звернення видно на першому екрані`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page, path);
-    await expect(page.locator('header [data-lead]').first(), 'кнопка «Залишити заявку» в шапці').toBeInViewport();
+    await expect(page.locator('header [data-lead]'), 'у шапці кнопки заявки немає (рішення 2026-12-09)').toHaveCount(0);
     const visible = await page.evaluate(() => {
       const inView = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight; };
       const dock = document.querySelector('#dock');

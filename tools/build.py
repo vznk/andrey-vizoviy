@@ -112,7 +112,7 @@ def header(L, t, page):
     return f'''<div class="topbar"><header class="wrap top">
     {logo}
     <nav class="nav" aria-label="{t["nav_label"]}">{nav}</nav>
-    <div class="hright"><nav class="lang" aria-label="{t["lang_label"]}">{lang}</nav><button class="btn btn--navy hcta" type="button" data-lead="header">{t["lead_btn"]}</button><button class="burger" type="button" aria-label="{t["menu"]}" aria-expanded="false" aria-controls="menu">{i("menu")}</button></div>
+    <div class="hright"><nav class="lang" aria-label="{t["lang_label"]}">{lang}</nav><button class="burger" type="button" aria-label="{t["menu"]}" aria-expanded="false" aria-controls="menu">{i("menu")}</button></div>
   </header></div>
   <div class="menu" id="menu" hidden>
     <div class="menu__top">{logo}<button class="x" type="button" aria-label="{t["close"]}">{i("close")}</button></div>

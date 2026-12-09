@@ -31,9 +31,9 @@ test.describe('форма заявки', () => {
     await page.setViewportSize({ width: 390, height: 844 });
   });
 
-  test('кнопка в шапці відкриває форму з потрібними полями', async ({ page }) => {
+  test('кнопка першого екрана відкриває форму з потрібними полями', async ({ page }) => {
     await page.goto('/');
-    await page.locator('header [data-lead]').first().click();
+    await page.locator('[data-lead="hero"]').click();
     const dlg = page.locator('#lead');
     await expect(dlg).toBeVisible();
     for (const n of ['name', 'phone']) await expect(dlg.locator(`[name="${n}"]`)).toBeVisible();
@@ -55,7 +55,7 @@ test.describe('форма заявки', () => {
   test('без телефону заявка не надсилається', async ({ page }) => {
     const sent = await mockLead(page);
     await page.goto('/');
-    await page.locator('header [data-lead]').first().click();
+    await page.locator('[data-lead="hero"]').click();
     await page.locator('#lead [name="name"]').fill('Олена');
     await page.locator('#lead [type="submit"]').click();
     await expect(page.locator('#lead [name="phone"]')).toHaveAttribute('aria-invalid', 'true');
@@ -66,7 +66,7 @@ test.describe('форма заявки', () => {
     test(`успішна заявка, спосіб «${method}»: дані пішли, подяка з обраним способом`, async ({ page }) => {
       const sent = await mockLead(page);
       await page.goto('/');
-      await page.locator('header [data-lead]').first().click();
+      await page.locator('[data-lead="hero"]').click();
       const f = page.locator('#lead');
       await f.locator('[name="name"]').fill('Олена');
       await f.locator('[name="phone"]').fill('+380 67 123 45 67');
@@ -87,7 +87,7 @@ test.describe('форма заявки', () => {
   test('помилка сервера: повідомлення і запасні способи зв’язку', async ({ page }) => {
     await mockLead(page, 500);
     await page.goto('/');
-    await page.locator('header [data-lead]').first().click();
+    await page.locator('[data-lead="hero"]').click();
     await page.locator('#lead [name="name"]').fill('Олена');
     await page.locator('#lead [name="phone"]').fill('+380671234567');
     await page.locator('#lead [type="submit"]').click();
@@ -107,7 +107,7 @@ test.describe('форма заявки', () => {
   test('російська версія форми надсилає lang=ru', async ({ page }) => {
     const sent = await mockLead(page);
     await page.goto('/ru/');
-    await page.locator('header [data-lead]').first().click();
+    await page.locator('[data-lead="hero"]').click();
     await page.locator('#lead [name="name"]').fill('Олена');
     await page.locator('#lead [name="phone"]').fill('+380671234567');
     await page.locator('#lead [type="submit"]').click();
@@ -206,7 +206,7 @@ test.describe('захист від спаму (етап 2, крок 1)', () => {
       await expect(hp).toHaveAttribute('tabindex', '-1');
       await expect(hp).toHaveAttribute('autocomplete', 'off');
     }
-    await page.locator('header [data-lead]').first().click();
+    await page.locator('[data-lead="hero"]').click();
     await page.locator('#lead [name="name"]').fill('Олена');
     await page.locator('#lead [name="phone"]').fill('+380671234567');
     await page.locator('#lead [type="submit"]').click();
@@ -227,11 +227,11 @@ test.describe('звідки заявка (рішення 2026-12-09)', () => {
     await expect(page.locator(`${root} .lead__ok`)).toBeVisible();
     return sent;
   }
-  test('utm_source з посилання зберігається на весь візит; кнопка шапки → form=header', async ({ page }) => {
+  test('utm_source з посилання зберігається на весь візит; кнопка блоку «Готові поїхати?» → form=cta', async ({ page }) => {
     await page.goto('/?utm_source=instagram_bio');
     await page.goto('/pro-nas/');
-    const sent = await sendFrom(page, () => page.locator('header [data-lead]').first().click());
-    expect(sent).toMatchObject({ source: 'instagram_bio', form: 'header' });
+    const sent = await sendFrom(page, () => page.locator('#contacts [data-lead="cta"]').click());
+    expect(sent).toMatchObject({ source: 'instagram_bio', form: 'cta' });
   });
   test('вбудована форма → form=inline; прямий захід → «Прямий захід»', async ({ page }) => {
     await page.goto('/');
@@ -268,15 +268,12 @@ test.describe('оформлення вакансій (UI/UX)', () => {
     await page.locator('[data-vfilter="all"]').click();
     expect(await page.locator('.vac:visible').count()).toBe(all);
   });
-  test('телефон: кнопки заявки й дзвінка одразу під ставкою; ПК: бічна картка, без дубля', async ({ page }) => {
+  test('під ставкою немає кнопок заявки й дзвінка; на ПК бічна картка (рішення 2026-12-09)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/vakansii/sklad-hermes-konin-zaganski/');
-    await expect(page.locator('.vcta [data-lead]')).toBeVisible();
-    await expect(page.locator('.vcta a[href^="tel:"]')).toBeVisible();
-    const y = await page.locator('.vcta').evaluate((e) => e.getBoundingClientRect().top + scrollY);
-    expect(y, 'у межах перших двох екранів').toBeLessThan(844 * 2);
+    await expect(page.locator('.vcta')).toHaveCount(0);
+    await expect(page.locator('#dock [data-lead]')).toBeVisible();
     await page.setViewportSize({ width: 1440, height: 900 });
-    await expect(page.locator('.vcta')).toBeHidden();
     await expect(page.locator('.apply')).toBeVisible();
   });
   test('нижня панель на сторінці вакансії відкриває форму з назвою вакансії', async ({ page }) => {

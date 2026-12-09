@@ -17,7 +17,7 @@ test.describe('аудит UI/UX', () => {
     test(`п.1: після відправки (${status}) форма зникає, результат на екрані й у фокусі`, async ({ page }) => {
       await mockLead(page, status);
       await page.goto('/');
-      await page.locator('header [data-lead]').first().click();
+      await page.locator('[data-lead="hero"]').click();
       await fillAndSend(page, '#lead');
       await expect(page.locator('#lead form')).toBeHidden();
       await expect(page.locator(`#lead ${box}`)).toBeInViewport();
@@ -33,7 +33,7 @@ test.describe('аудит UI/UX', () => {
     await expect(page.locator('#lead-inline .lead__ok')).toBeInViewport();
   });
 
-  for (const [name, open, box] of [['п.2: вікно форми', 'header [data-lead]', '#lead'], ['п.3: меню', '.burger', '#menu']]) {
+  for (const [name, open, box] of [['п.2: вікно форми', '[data-lead="hero"]', '#lead'], ['п.3: меню', '.burger', '#menu']]) {
     test(`${name}: Tab не виводить фокус назовні`, async ({ page }) => {
       await page.goto('/');
       await page.locator(open).first().click();
@@ -107,7 +107,7 @@ test.describe('аудит UI/UX', () => {
     let sent = 0;
     await page.route('**/api/lead', (r) => { sent++; r.fulfill({ status: 200, body: '{}' }); });
     await page.goto('/');
-    await page.locator('header [data-lead]').first().click();
+    await page.locator('[data-lead="hero"]').click();
     await page.locator('#lead [name="phone"]').fill('abc+38 (096) 2517686zzz');
     await page.locator('#lead [type="submit"]').click();
     await expect(page.locator('#lead [name="phone"]')).toHaveAttribute('aria-invalid', 'true');
@@ -158,7 +158,7 @@ test.describe('форма: поля й сторінка «Вакансії» (20
 
 test('швидкий перехід у «Телефон» одразу після відкриття форми: курсор не стрибає в «Ім’я»', async ({ page }) => {
   await page.goto('/');
-  await page.locator('header [data-lead]').first().click();
+  await page.locator('[data-lead="hero"]').click();
   await page.locator('#lead [name="phone"]').focus();
   await page.waitForTimeout(200);
   expect(await page.evaluate(() => document.activeElement.name)).toBe('phone');

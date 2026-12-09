@@ -38,13 +38,10 @@ describe('картка', () => {
 });
 
 describe('сторінка вакансії', () => {
-  test('4. кнопки заявки й дзвінка одразу під ставкою (до таблиці умов)', async () => {
+  test('4. під ставкою немає кнопок заявки й дзвінка (рішення 2026-12-09)', async () => {
     const b = R.detail(await load(), 'uk', [], 'https://x', TODAY).body;
-    const cta = b.indexOf('class="vcta"'), facts = b.indexOf('class="facts"');
-    expect(cta).toBeGreaterThan(b.indexOf('class="vpay"'));
-    expect(cta).toBeLessThan(facts);
-    expect(b.slice(cta, facts)).toContain('data-lead="vacancy" data-vacancy="Склад HERMES"');
-    expect(b.slice(cta, facts)).toContain('href="tel:');
+    expect(b).not.toContain('class="vcta"');
+    expect((b.match(/data-lead="vacancy"/g) || []).length).toBe(1);
   });
   test('5. назва вакансії доступна всій сторінці (для нижньої панелі)', async () => {
     expect(R.detail(await load(), 'uk', [], 'https://x', TODAY).body).toContain('data-page-vacancy="Склад HERMES"');

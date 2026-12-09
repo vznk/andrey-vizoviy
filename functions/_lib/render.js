@@ -194,8 +194,7 @@ export function detail(v, L, others, origin, today) {
   const body = `<div hidden data-page-vacancy="${esc(title)}"></div><section class="phead vacpage"><div class="wrap">${crumbs}
 <div class="vgrid"><div>${photo}
   <div class="vhead"><div class="tags">${headTags(v, L, today)}${tags(v, L)}${age}</div><h1>${esc(title)}</h1><p class="vcity">${ico('pin')} ${esc(city)}${region ? ', ' + esc(region) : ''}</p>${sub}
-    <div class="vpay">${pay.text} ${l.zl} <small>${l.per}</small></div>${rates}${bonus}
-    <div class="vcta"><button class="btn btn--navy" type="button" data-lead="vacancy" data-vacancy="${esc(title)}">${esc(l.apply)}</button><a class="btn" href="tel:${SITE.phone}">${ico('phone')} ${esc(l.call)}</a></div></div>
+    <div class="vpay">${pay.text} ${l.zl} <small>${l.per}</small></div>${rates}${bonus}</div>
   <h2 class="sr-only">${esc(l.short)}</h2><div class="vstats">${stats}</div>
   <div class="vbody">${blocks}</div>
 </div>
