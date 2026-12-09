@@ -1,0 +1,140 @@
+{
+ "title": "Документы на рабочую визу в Польшу по почте: список 2026",
+ "desc": "Список документов на рабочую визу в Польшу для подачи по почте без присутствия: анкета, фото, паспорта, страховка, приглашение. Как отправить через Meest.",
+ "ogimg": "https://andriy-vizoviy.com.ua/img/dokumenty/og-ru.jpg",
+ "ld": {
+  "@context": "https://schema.org",
+  "@graph": [
+   {
+    "@type": "Article",
+    "@id": "https://andriy-vizoviy.com.ua/ru/dokumenty-na-rabochuyu-vizu/#article",
+    "headline": "Документы на рабочую визу в Польшу для украинцев: список для подачи по почте",
+    "description": "Список документов на рабочую визу в Польшу для подачи по почте без присутствия: анкета, фото, паспорта, страховка, приглашение. Как отправить через Meest.",
+    "inLanguage": "ru",
+    "mainEntityOfPage": "https://andriy-vizoviy.com.ua/ru/dokumenty-na-rabochuyu-vizu/",
+    "datePublished": "2026-12-05",
+    "dateModified": "2026-12-05",
+    "image": [
+     "https://andriy-vizoviy.com.ua/img/dokumenty/og-ru.jpg",
+     "https://andriy-vizoviy.com.ua/img/dokumenty/checklist-ru.jpg"
+    ],
+    "author": {
+     "@type": "Person",
+     "@id": "https://andriy-vizoviy.com.ua/#person",
+     "name": "Андрій Візовий",
+     "url": "https://andriy-vizoviy.com.ua/"
+    },
+    "publisher": {
+     "@type": "Organization",
+     "@id": "https://andriy-vizoviy.com.ua/#organization",
+     "name": "Andriy Vizoviy",
+     "url": "https://andriy-vizoviy.com.ua/",
+     "logo": {
+      "@type": "ImageObject",
+      "url": "https://andriy-vizoviy.com.ua/img/icon-512.png"
+     }
+    }
+   },
+   {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Главная",
+      "item": "https://andriy-vizoviy.com.ua/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Документы на рабочую визу",
+      "item": "https://andriy-vizoviy.com.ua/ru/dokumenty-na-rabochuyu-vizu/"
+     }
+    ]
+   },
+   {
+    "@type": "FAQPage",
+    "@id": "https://andriy-vizoviy.com.ua/ru/dokumenty-na-rabochuyu-vizu/#faq",
+    "inLanguage": "ru",
+    "isPartOf": {
+     "@id": "https://andriy-vizoviy.com.ua/ru/dokumenty-na-rabochuyu-vizu/#article"
+    },
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "Можно ли получить рабочую визу в Польшу без присутствия?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Да. Граждане Украины с приглашением на работу могут подать документы на визу D по почте через TLScontact во Львове. Исключение — жители Львовской и Волынской областей."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Сколько фото нужно для подачи по почте?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Две цветные фотографии 3,5 × 4,5 см на белом фоне, не старше 6 месяцев."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Нужно ли отправлять второй загранпаспорт?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Да, если у вас два загранпаспорта, отправляют оба. Отдельно подписывают заявление о наличии или отсутствии второго паспорта."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Нужна ли видеоверификация, если подаю по почте?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Да. Её проходят при регистрации в TLScontact, ещё до выбора способа подачи."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Сколько ждать согласования подачи по почте?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "В стандартных случаях консул согласовывает заявку на следующий рабочий день. После этого приходит письмо на почту."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Нужно ли вкладывать оплату сервисного сбора?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Нет. Сервисный сбор оплачивают при регистрации анкеты. Наличные в конверт не кладут."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Какая страховка нужна для рабочей визы?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Медицинская страховка с покрытием от 30 000 евро на весь срок пребывания. Визовый центр должен иметь возможность проверить полис, поэтому перед покупкой уточните, какой примут."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Кто оплачивает доставку документов?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Если подаёте через нас, вы оплачиваете доставку дважды: когда отправляете нам документы любой удобной службой и когда получаете готовый паспорт. Возврат из визового центра к нам входит в стоимость. Если подаёте самостоятельно, в визовый центр документы отправляют только через Meest."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Что делать, если попросят дополнительные документы?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Визовый центр или консульство напишет на почту. Отправьте то, что просят, в указанный срок."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "crumb": "Документы на рабочую визу"
+}

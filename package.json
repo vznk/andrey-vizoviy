@@ -1,0 +1,13 @@
+{
+  "name": "andriy-vizoviy-site",
+  "private": true,
+  "description": "Сайт andriy-vizoviy.com.ua: збірка сторінок і автотести",
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "serve": "python3 -m http.server 8790",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.55.0"
+  }
+}

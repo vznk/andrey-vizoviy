@@ -1,0 +1,129 @@
+// Форма заявки (етап 1) і події аналітики (критерій 8)
+const { test, expect } = require('@playwright/test');
+const { ALL } = require('./pages');
+
+// Підміняємо gtag і umami, щоб бачити, які події надсилає сторінка
+// GA: сайт сам оголошує gtag(), що складає події в window.dataLayer, тому читаємо їх звідти.
+// Umami підміняємо, бо його скрипт на localhost не працює.
+async function spyAnalytics(page) {
+  await page.addInitScript(() => {
+    window.__umami = [];
+    window.umami = { track: (name, params) => window.__umami.push({ name, params }) };
+  });
+}
+const events = (page) => page.evaluate(() => [
+  ...(window.dataLayer || []).filter((a) => a[0] === 'event').map((a) => ({ name: a[1], params: a[2], to: 'ga' })),
+  ...window.__umami.map((e) => ({ ...e, to: 'umami' })),
+]);
+
+async function mockLead(page, status = 200) {
+  const sent = [];
+  await page.route('**/api/lead', async (route) => {
+    sent.push(JSON.parse(route.request().postData() || '{}'));
+    await route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ ok: status === 200 }) });
+  });
+  return sent;
+}
+
+test.describe('форма заявки', () => {
+  test.beforeEach(async ({ page }) => {
+    await spyAnalytics(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+  });
+
+  test('кнопка в шапці відкриває форму з потрібними полями', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('header [data-lead]').first().click();
+    const dlg = page.locator('#lead');
+    await expect(dlg).toBeVisible();
+    for (const n of ['name', 'age', 'phone']) await expect(dlg.locator(`[name="${n}"]`)).toBeVisible();
+    const methods = await dlg.locator('[name="contact"]').evaluateAll((els) => els.map((e) => e.value));
+    expect(methods, 'порядок: дзвінок, Telegram, Viber').toEqual(['call', 'telegram', 'viber']);
+    await expect(dlg.locator('[name="contact"][value="call"]')).toBeChecked();
+    const interest = await dlg.locator('[name="interest"]').evaluateAll((els) => els.map((e) => e.value));
+    expect(interest).toEqual(['work', 'work_visa', 'visa', 'other']);
+    await expect(dlg.locator('[name="age"]')).not.toHaveAttribute('required', /.*/);
+    expect((await events(page)).some((e) => e.name === 'lead_form_open')).toBe(true);
+  });
+
+  test('«Підібрати вакансію» на першому екрані теж відкриває форму', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.hero [data-lead]').click();
+    await expect(page.locator('#lead')).toBeVisible();
+  });
+
+  test('без телефону заявка не надсилається', async ({ page }) => {
+    const sent = await mockLead(page);
+    await page.goto('/');
+    await page.locator('header [data-lead]').first().click();
+    await page.locator('#lead [name="name"]').fill('Олена');
+    await page.locator('#lead [type="submit"]').click();
+    await expect(page.locator('#lead [name="phone"]')).toHaveAttribute('aria-invalid', 'true');
+    expect(sent).toEqual([]);
+  });
+
+  for (const [method, text] of [['call', /зателефонує вам на \+380 67 123 45 67/], ['telegram', /напише вам у Telegram/], ['viber', /напише вам у Viber/]]) {
+    test(`успішна заявка, спосіб «${method}»: дані пішли, подяка з обраним способом`, async ({ page }) => {
+      const sent = await mockLead(page);
+      await page.goto('/');
+      await page.locator('header [data-lead]').first().click();
+      const f = page.locator('#lead');
+      await f.locator('[name="name"]').fill('Олена');
+      await f.locator('[name="age"]').fill('34');
+      await f.locator('[name="phone"]').fill('+380 67 123 45 67');
+      await f.locator(`label:has([name="contact"][value="${method}"])`).click();
+      await f.locator('label:has([name="interest"][value="work_visa"])').click();
+      await f.locator('[type="submit"]').click();
+      await expect(f.locator('.lead__ok')).toBeVisible();
+      await expect(f.locator('.lead__ok')).toContainText('Дякуємо, Олено');
+      await expect(f.locator('.lead__ok')).toContainText(text);
+      await expect(f.locator('.lead__ok a[href*="t.me/"]')).toBeVisible();
+      expect(sent).toHaveLength(1);
+      expect(sent[0]).toMatchObject({ name: 'Олена', age: '34', phone: '+380 67 123 45 67', contact: method, interest: 'work_visa', lang: 'uk', page: '/' });
+      expect((await events(page)).some((e) => e.name === 'generate_lead' && e.params.contact === method)).toBe(true);
+    });
+  }
+
+  test('помилка сервера: повідомлення і запасні способи зв’язку', async ({ page }) => {
+    await mockLead(page, 500);
+    await page.goto('/');
+    await page.locator('header [data-lead]').first().click();
+    await page.locator('#lead [name="name"]').fill('Олена');
+    await page.locator('#lead [name="phone"]').fill('+380671234567');
+    await page.locator('#lead [type="submit"]').click();
+    await expect(page.locator('#lead .lead__err')).toBeVisible();
+    await expect(page.locator('#lead .lead__err a[href^="tel:"]')).toBeVisible();
+  });
+
+  test('вбудована форма на головній після «Як це працює»', async ({ page }) => {
+    await page.goto('/');
+    const order = await page.evaluate(() => {
+      const steps = document.querySelector('#steps'), form = document.querySelector('#lead-inline');
+      return steps && form ? steps.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING : 0;
+    });
+    expect(order, 'форма йде після кроків').toBeTruthy();
+  });
+
+  test('російська версія форми надсилає lang=ru', async ({ page }) => {
+    const sent = await mockLead(page);
+    await page.goto('/ru/');
+    await page.locator('header [data-lead]').first().click();
+    await page.locator('#lead [name="name"]').fill('Олена');
+    await page.locator('#lead [name="phone"]').fill('+380671234567');
+    await page.locator('#lead [type="submit"]').click();
+    await expect(page.locator('#lead .lead__ok')).toBeVisible();
+    expect(sent[0].lang).toBe('ru');
+  });
+});
+
+test('кліки по контактах дають події в GA і Umami на кожній сторінці', async ({ page }) => {
+  await spyAnalytics(page);
+  for (const path of ALL) {
+    await page.goto(path);
+    await page.evaluate(() => document.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); }));
+    const tel = page.locator('a[href="tel:+380962517686"]:visible').first();
+    await tel.click();
+    const ev = await events(page);
+    expect(ev.filter((e) => e.name === 'phone_call').map((e) => e.to).sort(), path).toEqual(['ga', 'umami']);
+  }
+});

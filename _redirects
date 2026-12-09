@@ -1,0 +1,7 @@
+# Cloudflare Pages: службові файли репозиторію не віддаємо відвідувачам
+/tools/*        /404.html  404
+/tests/*        /404.html  404
+/package.json   /404.html  404
+/package-lock.json /404.html 404
+/playwright.config.js /404.html 404
+/README.md      /404.html  404

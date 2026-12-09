@@ -1,0 +1,140 @@
+{
+ "title": "Верификация на визу в Польшу для украинцев: инструкция",
+ "desc": "Как пройти видеоверификацию на визу в TLScontact: пошаговая инструкция, чек-лист, QR-код и приложение, что делать, если NFC не считывает паспорт.",
+ "ogimg": "https://andriy-vizoviy.com.ua/img/tlscontact/og-ru.jpg",
+ "ld": {
+  "@context": "https://schema.org",
+  "@graph": [
+   {
+    "@type": "Article",
+    "@id": "https://andriy-vizoviy.com.ua/ru/videoverifikatsiya-na-vizu/#article",
+    "headline": "Видеоверификация на визу в Польшу для украинцев: пошаговая инструкция TLScontact 2026",
+    "description": "Как пройти видеоверификацию на визу в TLScontact: пошаговая инструкция, чек-лист, QR-код и приложение, что делать, если NFC не считывает паспорт.",
+    "inLanguage": "ru",
+    "mainEntityOfPage": "https://andriy-vizoviy.com.ua/ru/videoverifikatsiya-na-vizu/",
+    "datePublished": "2026-12-03",
+    "dateModified": "2026-12-03",
+    "image": [
+     "https://andriy-vizoviy.com.ua/img/tlscontact/og-ru.jpg",
+     "https://andriy-vizoviy.com.ua/img/tlscontact/steps-ru.jpg"
+    ],
+    "author": {
+     "@type": "Person",
+     "@id": "https://andriy-vizoviy.com.ua/#person",
+     "name": "Андрій Візовий",
+     "url": "https://andriy-vizoviy.com.ua/"
+    },
+    "publisher": {
+     "@type": "Organization",
+     "@id": "https://andriy-vizoviy.com.ua/#organization",
+     "name": "Andriy Vizoviy",
+     "url": "https://andriy-vizoviy.com.ua/",
+     "logo": {
+      "@type": "ImageObject",
+      "url": "https://andriy-vizoviy.com.ua/img/icon-512.png"
+     }
+    }
+   },
+   {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Главная",
+      "item": "https://andriy-vizoviy.com.ua/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Видеоверификация на визу",
+      "item": "https://andriy-vizoviy.com.ua/ru/videoverifikatsiya-na-vizu/"
+     }
+    ]
+   },
+   {
+    "@type": "FAQPage",
+    "@id": "https://andriy-vizoviy.com.ua/ru/videoverifikatsiya-na-vizu/#faq",
+    "inLanguage": "ru",
+    "isPartOf": {
+     "@id": "https://andriy-vizoviy.com.ua/ru/videoverifikatsiya-na-vizu/#article"
+    },
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "Будет ли видеозвонок с оператором?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "В описании приложения о звонке не говорится: это проверка лица камерой с подсказками на экране."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Сколько стоит видеоверификация на визу?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Приложение бесплатное. Отдельной платы за видеоверификацию в списке сборов TLScontact по состоянию на 3 декабря 2026 года нет."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Обязательна ли видеоверификация для всех?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Да, для заявителей от 12 лет, которые регистрируются в визовом центре TLScontact во Львове. Без неё нельзя записаться на приём."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Нужна ли видеоверификация ребёнку?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Ребёнку до 12 лет она в приложении не нужна. Один из родителей или опекун должен обратиться в TLScontact, чтобы организовать проверку во время личного визита."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Может ли кто-то пройти видеоверификацию вместо меня?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Нет. TLScontact требует делать это самостоятельно, и система сравнивает ваше лицо с паспортом. Помощник может объяснить шаги и подготовить документы."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Что делать, если в телефоне нет NFC?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Официально нужен смартфон с NFC. Приложение подключается к заявке через QR-код, а не через аккаунт на телефоне. Можно ли взять телефон родственника, в правилах не сказано, поэтому уточните это в TLScontact."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Можно ли изменить паспорт после верификации?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Нет, данные паспорта после успешной проверки изменить нельзя. Если паспорт поменялся, обратитесь в TLScontact до визита."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Сколько длится видеоверификация TLScontact?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Разработчик приложения пишет, что большинство людей завершает её за несколько минут. Добавьте время на загрузку и возможные попытки с NFC."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Заменяет ли верификация визит в визовый центр?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Нет. Она только открывает запись. Документы нужно подать в визовом центре или почтой, если этот способ вам доступен."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "crumb": "Видеоверификация на визу"
+}

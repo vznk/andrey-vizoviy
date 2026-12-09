@@ -1,41 +1,157 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://andriy-vizoviy.com.ua/</loc>
-    <lastmod>2026-12-05</lastmod>
-    <image:image><image:loc>https://andriy-vizoviy.com.ua/img/hero-1125.jpg</image:loc></image:image>
-    <image:image><image:loc>https://andriy-vizoviy.com.ua/img/andriy-750.jpg</image:loc></image:image>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/ru/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/robota-v-polshchi/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/robota-v-polshchi/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/rabota-v-polshe/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/robota-v-polshchi/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/ru/rabota-v-polshe/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/robota-v-polshchi/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/rabota-v-polshe/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/robota-v-polshchi/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/robocha-viza/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/robocha-viza/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/rabochaya-viza/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/robocha-viza/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/ru/rabochaya-viza/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/robocha-viza/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/rabochaya-viza/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/robocha-viza/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/vakansii/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/vakansii/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/vakansii/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/vakansii/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/ru/vakansii/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/vakansii/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/vakansii/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/vakansii/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/vidhuky/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/vidhuky/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/otzyvy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/vidhuky/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/ru/otzyvy/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/vidhuky/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/otzyvy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/vidhuky/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/pro-nas/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/pro-nas/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/o-nas/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/pro-nas/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/ru/o-nas/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/pro-nas/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/o-nas/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/pro-nas/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/kontakty/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/kontakty/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/kontakty/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/kontakty/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/ru/kontakty/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/kontakty/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/kontakty/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/kontakty/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/polityka-konfidentsiinosti/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/polityka-konfidentsiinosti/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/politika-konfidentsialnosti/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/polityka-konfidentsiinosti/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/ru/politika-konfidentsialnosti/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/polityka-konfidentsiinosti/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/politika-konfidentsialnosti/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/polityka-konfidentsiinosti/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/blog/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/blog/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/blog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/blog/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/ru/blog/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/blog/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/blog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/blog/"/>
   </url>
   <url>
     <loc>https://andriy-vizoviy.com.ua/videoveryfikatsiya-na-vizu/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/videoveryfikatsiya-na-vizu/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/videoverifikatsiya-na-vizu/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/videoveryfikatsiya-na-vizu/"/>
-    <image:image><image:loc>https://andriy-vizoviy.com.ua/img/tlscontact/steps-uk.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://andriy-vizoviy.com.ua/ru/videoverifikatsiya-na-vizu/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/videoveryfikatsiya-na-vizu/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/videoverifikatsiya-na-vizu/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/videoveryfikatsiya-na-vizu/"/>
-    <image:image><image:loc>https://andriy-vizoviy.com.ua/img/tlscontact/steps-ru.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://andriy-vizoviy.com.ua/dokumenty-na-robochu-vizu/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/dokumenty-na-robochu-vizu/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/dokumenty-na-rabochuyu-vizu/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/dokumenty-na-robochu-vizu/"/>
-    <image:image><image:loc>https://andriy-vizoviy.com.ua/img/dokumenty/checklist-uk.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://andriy-vizoviy.com.ua/ru/dokumenty-na-rabochuyu-vizu/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/dokumenty-na-robochu-vizu/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/dokumenty-na-rabochuyu-vizu/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/dokumenty-na-robochu-vizu/"/>
-    <image:image><image:loc>https://andriy-vizoviy.com.ua/img/dokumenty/checklist-ru.jpg</image:loc></image:image>
   </url>
 </urlset>
