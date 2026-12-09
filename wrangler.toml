@@ -1,0 +1,14 @@
+# Налаштування Cloudflare Pages для сайту andriy-vizoviy.com.ua.
+# Секрети (TG_BOT_TOKEN, TG_CHAT_ID, ADMIN_TG_IDS, DEEPL_KEY) — у панелі Cloudflare, не тут.
+name = "andriy-vizoviy"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "andriy-vizoviy"
+database_id = "a2187fc4-90a0-4927-aabe-68aab4e8c677"
+
+[[kv_namespaces]]
+binding = "PHOTOS"
+id = "b02727b470fd48f4a38dc2c6e4329f58"
