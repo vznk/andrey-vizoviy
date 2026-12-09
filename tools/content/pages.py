@@ -411,7 +411,8 @@ def vac_section(B, L, sid='vacancies', head=True):
     На головній без активних вакансій увесь блок між мітками VAC_SECTION прибирається."""
     l = VL[L]
     top = f'<h2 class="sr-only">{l["jobs_h"]}</h2>' if not head else f'<div class="head"><div><span class="label">{l["jobs_label"]}</span><h2>{l["jobs_h"]}</h2></div><a class="more" href="{P("jobs", L)}">{l["all_jobs"]} {B.i("arrow")}</a></div>'
-    sec = f'<section class="sec vacs" id="{sid}"><div class="wrap">{top}<div class="grid"><!--VACANCIES--></div></div></section>'
+    filters = '' if head else '<!--VAC_FILTERS-->'
+    sec = f'<section class="sec vacs" id="{sid}"><div class="wrap">{top}{filters}<div class="grid"><!--VACANCIES--></div></div></section>'
     return f'<!--VAC_SECTION-->{sec}<!--/VAC_SECTION-->' if head else sec
 
 

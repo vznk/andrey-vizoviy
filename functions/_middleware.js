@@ -1,7 +1,7 @@
 // 1) Службові файли репозиторію не віддаємо (на Cloudflare Pages `_redirects` з кодом 404 не працює).
 // 2) У списки вакансій і sitemap підставляємо активні вакансії з бази.
 import { publicList } from './_lib/vacancies.js';
-import { cardHtml, sitemapXml } from './_lib/render.js';
+import { cardHtml, sitemapXml, filtersHtml, itemListLd, listSeo } from './_lib/render.js';
 import { todayKyiv } from './_lib/http.js';
 import { ensureSchema } from './_lib/schema.js';
 
@@ -38,8 +38,16 @@ export async function onRequest({ request, next, env = {} }) {
     out = text.replace('<!--VACANCIES-->', sitemapXml(list, 'https://andriy-vizoviy.com.ua'));
   } else if (list.length) {
     // На головній лише 3 найсвіжіші (як у макеті), решта — на сторінці «Вакансії».
-    const shown = /<!--VAC_SECTION-->/.test(text) ? list.slice(0, 3) : list;
-    out = text.replace('<!--VACANCIES-->', shown.map((v) => cardHtml(v, L)).join('')).replace(/<!--\/?VAC_SECTION-->/g, '');
+    const isHome = /<!--VAC_SECTION-->/.test(text);
+    const today = todayKyiv();
+    const shown = isHome ? list.slice(0, 3) : list;
+    out = text.replace('<!--VACANCIES-->', shown.map((v) => cardHtml(v, L, today)).join('')).replace(/<!--\/?VAC_SECTION-->/g, '');
+    if (!isHome) {
+      const seo = listSeo(list, L);
+      out = out.replace('<!--VAC_FILTERS-->', filtersHtml(list, L))
+        .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*(")/g, (m, a, b) => a + seo.desc.replace(/"/g, '&quot;') + b)
+        .replace('</head>', `<script type="application/ld+json">${JSON.stringify(itemListLd(list, L, 'https://andriy-vizoviy.com.ua')).replace(/</g, '\\u003c')}</script>\n</head>`);
+    }
   } else if (/<!--VAC_SECTION-->/.test(text)) {
     out = text.replace(/<!--VAC_SECTION-->[\s\S]*?<!--\/VAC_SECTION-->/, '');
   } else {

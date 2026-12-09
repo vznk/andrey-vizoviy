@@ -162,6 +162,28 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .vgal { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .vgal button { padding: 0; border: 0; background: none; border-radius: 14px; overflow: hidden; cursor: zoom-in; }
 .vgal img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; height: auto; }
+/* Картка вакансії: клікабельна вся */
+.vac { position: relative; transition: box-shadow .2s, transform .2s; }
+.vac h3 a { color: inherit; }
+.vac__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
+.vac__link:focus-visible { outline: none; }
+.vac:has(.vac__link:focus-visible) { outline: 3px solid var(--teal); outline-offset: 3px; }
+@media (hover: hover) { .vac:hover { box-shadow: 0 14px 34px rgba(11,24,48,.12); transform: translateY(-2px); } .vac:hover .vac__more { gap: 10px; } }
+.vac__pay { color: var(--navy); }
+.tag--start { background: #e3f2f5; color: var(--teal); }
+.tag--ok { background: var(--ok-bg); color: var(--ok); }
+/* Фільтри вакансій */
+.vfilters { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 16px; margin: 0 -2px; scrollbar-width: none; }
+.vfilters::-webkit-scrollbar { display: none; }
+.vfilters button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--field); background: #fff; font: inherit; font-weight: 600; font-size: 15px; color: var(--ink); cursor: pointer; }
+.vfilters button span { color: var(--muted); font-weight: 500; margin-left: 2px; }
+.vfilters button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.vfilters button[aria-pressed="true"] span { color: rgba(255,255,255,.7); }
+.vac[hidden] { display: none; }
+/* Сторінка вакансії: кнопки одразу під ставкою (телефон) */
+.vcta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.vcta .btn { padding: 0 10px; }
+.facts div.wide { grid-column: 1 / -1; }
 .vac-empty { grid-column: 1 / -1; display: grid; gap: 12px; justify-items: start; }
 .vac-empty h3 { font-size: 22px; }
 .vac-empty p { color: var(--ink-2); }
@@ -386,6 +408,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   .hero__grid { grid-template-columns: 1.05fr .95fr; gap: 64px; align-items: center; }
   .serv .grid, .vacs .grid { grid-template-columns: repeat(3, 1fr); }
   .vgrid { grid-template-columns: 1fr 380px; gap: 24px; align-items: start; }
+  .vcta { display: none; }
   .side { position: sticky; top: 104px; }
   #steps .steps { grid-template-columns: repeat(4, 1fr); }
   .revs .grid { grid-template-columns: repeat(3, 1fr); }

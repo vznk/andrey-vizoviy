@@ -49,7 +49,7 @@ describe('5. сторінка вакансії', () => {
     const r = await page(detailUk, '/vakansii/sklad-hermes-konin-zaganski/', 'sklad-hermes-konin-zaganski');
     expect(r.status).toBe(200);
     const h = await r.text();
-    expect(h).toContain('<title>Склад HERMES, Konin Żagański | Вакансія</title>');
+    expect(h).toContain('<title>Склад HERMES, Konin Żagański: 26,3–32,5 зл/год</title>');
     expect(h).toContain('<link rel="canonical" href="https://andriy-vizoviy.com.ua/vakansii/sklad-hermes-konin-zaganski/">');
     expect(h).toContain('hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/vakansii/sklad-hermes-konin-zhaganski/"');
     expect(h).toContain('"@type": "JobPosting"');
@@ -64,7 +64,7 @@ describe('5. сторінка вакансії', () => {
     expect(r.status).toBe(200);
     const h = await r.text();
     expect(h).toContain('<html lang="ru">');
-    expect(h).toContain('| Вакансия</title>');
+    expect(h).toContain('зл/час</title>');
   });
   test('прихована: відкривається за посиланням, але noindex', async () => {
     await add({ status: 'hidden' });

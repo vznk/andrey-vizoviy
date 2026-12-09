@@ -136,8 +136,11 @@
   var modal = document.getElementById('lead');
   var lastFocus = null;
 
+  // На сторінці вакансії будь-яка кнопка заявки (шапка, нижня панель) передає назву вакансії.
+  var pageVac = document.querySelector('[data-page-vacancy]');
   function openLead(source, vacancy) {
     if (!modal) return;
+    if (!vacancy && pageVac) vacancy = pageVac.getAttribute('data-page-vacancy');
     lastFocus = document.activeElement;
     resetForm(modal);
     modal.setAttribute('data-form', source || '');
@@ -267,6 +270,19 @@
       var box = b.closest('[data-lead-box]');
       resetForm(box);
       box.querySelector('[name="phone"]').focus();
+    });
+  });
+
+  // ---------- Фільтри вакансій ----------
+  document.querySelectorAll('.vfilters').forEach(function (bar) {
+    var cards = bar.parentNode.querySelectorAll('.vac');
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-vfilter]');
+      if (!b) return;
+      var f = b.getAttribute('data-vfilter');
+      bar.querySelectorAll('[data-vfilter]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      cards.forEach(function (c) { c.hidden = f !== 'all' && (' ' + c.getAttribute('data-filters') + ' ').indexOf(' ' + f + ' ') < 0; });
+      track('vacancy_filter', { filter: f });
     });
   });
 

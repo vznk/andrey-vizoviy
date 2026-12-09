@@ -1,0 +1,99 @@
+// Оформлення вакансій: UI/UX і SEO (SPEC, критерії 1–10).
+import { describe, test, expect, beforeEach } from 'vitest';
+import { makeD1 } from './d1shim.mjs';
+import { sampleInput } from './fixtures.mjs';
+import * as V from '../../functions/_lib/vacancies.js';
+import * as R from '../../functions/_lib/render.js';
+import { onRequest as mw } from '../../functions/_middleware.js';
+import { readFileSync, existsSync } from 'node:fs';
+
+const TODAY = '2026-12-09';
+let db;
+beforeEach(() => { db = makeD1(); });
+const load = async (over = {}, mut) => { const i = sampleInput(over); if (mut) mut(i); return V.getVacancy(db, await V.createVacancy(db, i, '2026-12-05T10:00:00.000Z'), TODAY); };
+
+describe('картка', () => {
+  test('1. посилання на назві (розтягнуте на картку), «Детальніше» не окреме посилання', async () => {
+    const h = R.cardHtml(await load(), 'uk', TODAY);
+    expect(h).toMatch(/<h3><a class="vac__link" href="\/vakansii\/sklad-hermes-konin-zaganski\/">Склад HERMES<\/a><\/h3>/);
+    expect((h.match(/<a /g) || []).length).toBe(1);
+    expect(h).toContain('class="more vac__more" aria-hidden="true"');
+  });
+  test('2. плашки: найближчий вихід і безкоштовне житло першими', async () => {
+    const h = R.cardHtml(await load(), 'uk', TODAY);
+    const tags = [...h.matchAll(/<span class="tag([^"]*)">([^<]+)<\/span>/g)].map((m) => [m[1].trim(), m[2]]);
+    expect(tags[0]).toEqual(['tag--start', 'Вихід 16 грудня']);
+    expect(tags[1]).toEqual(['tag--ok', 'Житло безкоштовно']);
+    expect(R.cardHtml(await load(), 'ru', TODAY)).toContain('Выход 16 декабря');
+  });
+  test('2. без майбутніх виходів і з платним житлом — цих плашок немає', async () => {
+    const h = R.cardHtml(await load({}, (i) => { i.common.starts = [{ date: '2026-12-01', places: 1 }]; i.common.housing_free = false; i.common.housing_price = 500; }), 'uk', TODAY);
+    expect(h).not.toContain('tag--start');
+    expect(h).not.toContain('tag--ok');
+  });
+  test('7. дані для фільтрів на картці', async () => {
+    const h = R.cardHtml(await load(), 'uk', TODAY);
+    expect(h).toMatch(/data-filters="[^"]*\bfree\b[^"]*\bcouples\b[^"]*\bstudents\b/);
+  });
+});
+
+describe('сторінка вакансії', () => {
+  test('4. кнопки заявки й дзвінка одразу під ставкою (до таблиці умов)', async () => {
+    const b = R.detail(await load(), 'uk', [], 'https://x', TODAY).body;
+    const cta = b.indexOf('class="vcta"'), facts = b.indexOf('class="facts"');
+    expect(cta).toBeGreaterThan(b.indexOf('class="vpay"'));
+    expect(cta).toBeLessThan(facts);
+    expect(b.slice(cta, facts)).toContain('data-lead="vacancy" data-vacancy="Склад HERMES"');
+    expect(b.slice(cta, facts)).toContain('href="tel:');
+  });
+  test('5. назва вакансії доступна всій сторінці (для нижньої панелі)', async () => {
+    expect(R.detail(await load(), 'uk', [], 'https://x', TODAY).body).toContain('data-page-vacancy="Склад HERMES"');
+  });
+  test('6. порожні умови не показуються, «Уточнюйте» немає', async () => {
+    const b = R.detail(await load({}, (i) => { i.uk.visa = ''; i.uk.language = ''; i.uk.min_term = ''; i.common.contract = ''; i.ru = { ...i.ru, visa: '', language: '', min_term: '' }; }), 'uk', [], 'https://x', TODAY).body;
+    expect((b.match(/<dt>/g) || []).length).toBe(4);
+    expect(b).not.toContain('Уточнюйте');
+  });
+  test('6. графік зі змінами — на весь рядок', async () => {
+    expect(R.detail(await load(), 'uk', [], 'https://x', TODAY).body).toMatch(/<div class="wide"><dt>Графік<\/dt>/);
+  });
+  test('8. title: назва, місто, ставка; не довше 60', async () => {
+    const p = R.detail(await load(), 'uk', [], 'https://x', TODAY);
+    expect(p.title).toBe('Склад HERMES, Konin Żagański: 26,3–32,5 зл/год');
+    const long = R.detail(await load({}, (i) => { i.uk.title = 'Склад одягу Pull&Bear, Bershka, Oysho, Stradivarius'; i.uk.city = 'Tarnowa Podgórna'; }), 'uk', [], 'https://x', TODAY);
+    expect(long.title.length).toBeLessThanOrEqual(60);
+    expect(R.detail(await load(), 'ru', [], 'https://x', TODAY).title).toContain('зл/час');
+  });
+  test('9. JobPosting: validThrough за замовчуванням +30 днів від оновлення; повний опис', async () => {
+    const jp = R.detail(await load(), 'uk', [], 'https://x', TODAY).ld['@graph'].find((x) => x['@type'] === 'JobPosting');
+    expect(jp.validThrough).toBe('2027-01-04');
+    for (const s of ['Студенти до 26 років', '32,5', '8 год, 5–6 днів', 'Житло', 'Безкоштовний доїзд', 'Робочий одяг', 'Робота зі сканером', 'Вік 18–55']) expect(jp.description).toContain(s);
+    expect(jp.directApply).toBe(false);
+  });
+});
+
+describe('10. сторінка «Вакансії»: ItemList і опис', () => {
+  const root = new URL('../../', import.meta.url);
+  const ASSETS = (p) => { const f = p.endsWith('/') ? `.${p}index.html` : `.${p}`; return existsSync(new URL(f, root)) ? new Response(readFileSync(new URL(f, root), 'utf8'), { headers: { 'Content-Type': 'text/html; charset=utf-8' } }) : new Response('nf', { status: 404 }); };
+  const get = (path) => mw({ request: new Request('https://andriy-vizoviy.com.ua' + path), env: { DB: db }, data: {}, next: async () => ASSETS(path) });
+  test('ItemList з активними вакансіями, опис з кількістю й містами', async () => {
+    await load(); await load({}, (i) => { i.uk.title = 'Оператор'; i.uk.city = 'Згожелець'; });
+    const h = await (await get('/vakansii/')).text();
+    const lists = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).filter((x) => x['@type'] === 'ItemList');
+    expect(lists).toHaveLength(1);
+    expect(lists[0].itemListElement).toHaveLength(2);
+    expect(lists[0].itemListElement[0].url).toMatch(/^https:\/\/andriy-vizoviy\.com\.ua\/vakansii\//);
+    const desc = h.match(/<meta name="description" content="([^"]+)"/)[1];
+    expect(desc).toMatch(/^2 актуальні вакансії/);
+    expect(desc).toContain('Konin Żagański');
+    expect(desc.length).toBeLessThanOrEqual(160);
+  });
+  test('7. фільтри лише ті, під які є вакансії', async () => {
+    await load({}, (i) => { i.common.couples = false; i.common.perks = []; });
+    const h = await (await get('/vakansii/')).text();
+    expect(h).toContain('data-vfilter="all"');
+    expect(h).toContain('data-vfilter="free"');
+    expect(h).not.toContain('data-vfilter="couples"');
+    expect(h).not.toContain('data-vfilter="no_experience"');
+  });
+});

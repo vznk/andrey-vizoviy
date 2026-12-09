@@ -141,7 +141,7 @@ test.describe('вакансії з бази', () => {
         await expect(c.locator('h3')).not.toBeEmpty();
         await expect(c.locator('.vac__pay')).toContainText(/\d/);
         expect(await c.locator('.vac__meta > span').count(), 'місто, графік, житло').toBe(3);
-        await expect(c.locator('a.vac__more')).toHaveAttribute('href', /\/vakansii\/[a-z0-9-]+\/$/);
+        await expect(c.locator('h3 a.vac__link')).toHaveAttribute('href', /\/vakansii\/[a-z0-9-]+\/$/);
       }
       await expect(page.locator('.tag--demo')).toHaveCount(0);
       expect(await page.content()).not.toContain('Прихована вакансія');
@@ -155,7 +155,7 @@ test.describe('вакансії з бази', () => {
       const sent = await mockLead(page);
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(lang === 'uk' ? '/vakansii/' : '/ru/vakansii/');
-      const href = await page.locator('.vac a.vac__more').first().getAttribute('href');
+      const href = await page.locator('.vac h3 a').first().getAttribute('href');
       const res = await page.goto(href);
       expect(res.status()).toBe(200);
       await expect(page.locator('link[href="/css/site.css"]')).toHaveCount(1);
@@ -163,7 +163,10 @@ test.describe('вакансії з бази', () => {
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('.vpay')).toContainText(/\d/);
-      expect(await page.locator('.facts dt').count(), 'таблиця умов').toBe(8);
+      const nf = await page.locator('.facts dt').count();
+      expect(nf, 'таблиця умов без порожніх').toBeGreaterThanOrEqual(2);
+      expect(nf).toBeLessThanOrEqual(8);
+      expect(await page.locator('.facts').textContent()).not.toMatch(/Уточнюйте|Уточняйте/);
       expect(await page.locator('.vbody .card').count(), 'обов’язки, вимоги, допомога та ін.').toBeGreaterThanOrEqual(3);
       const ld = await page.locator('script[type="application/ld+json"]').textContent();
       expect(JSON.parse(ld)['@graph'].some((x) => x['@type'] === 'JobPosting')).toBe(true);
@@ -242,5 +245,46 @@ test.describe('звідки заявка (рішення 2026-12-09)', () => {
     const sent = await sendFrom(page, () => page.locator('.apply [data-lead]').click());
     expect(sent).toMatchObject({ source: 'Instagram', form: 'vacancy' });
     await ctx.close();
+  });
+});
+
+test.describe('оформлення вакансій (UI/UX)', () => {
+  test('клік по фото чи будь-якому місцю картки відкриває вакансію', async ({ page }) => {
+    await page.goto('/vakansii/');
+    const card = page.locator('.vac').first();
+    const href = await card.locator('h3 a').getAttribute('href');
+    const box = await card.locator('.vac__pay').boundingBox();
+    await page.mouse.click(box.x + 5, box.y + 5);
+    await expect(page).toHaveURL(new RegExp(href.replace(/\//g, '\\/') + '$'));
+  });
+  test('фільтр «Житло безкоштовно» лишає лише такі вакансії, «Усі» повертає', async ({ page }) => {
+    await page.goto('/vakansii/');
+    const all = await page.locator('.vac:visible').count();
+    await page.locator('[data-vfilter="free"]').click();
+    await expect(page.locator('[data-vfilter="free"]')).toHaveAttribute('aria-pressed', 'true');
+    const shown = page.locator('.vac:visible');
+    expect(await shown.count()).toBeGreaterThan(0);
+    for (const f of await shown.evaluateAll((els) => els.map((e) => e.dataset.filters))) expect(f).toContain('free');
+    await page.locator('[data-vfilter="all"]').click();
+    expect(await page.locator('.vac:visible').count()).toBe(all);
+  });
+  test('телефон: кнопки заявки й дзвінка одразу під ставкою; ПК: бічна картка, без дубля', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/vakansii/sklad-hermes-konin-zaganski/');
+    await expect(page.locator('.vcta [data-lead]')).toBeVisible();
+    await expect(page.locator('.vcta a[href^="tel:"]')).toBeVisible();
+    const y = await page.locator('.vcta').evaluate((e) => e.getBoundingClientRect().top + scrollY);
+    expect(y, 'у межах перших двох екранів').toBeLessThan(844 * 2);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.locator('.vcta')).toBeHidden();
+    await expect(page.locator('.apply')).toBeVisible();
+  });
+  test('нижня панель на сторінці вакансії відкриває форму з назвою вакансії', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/vakansii/sklad-hermes-konin-zaganski/');
+    const title = (await page.locator('h1').textContent()).trim();
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight / 2));
+    await page.locator('#dock [data-lead]').click();
+    await expect(page.locator('#lead [name="vacancy"]')).toHaveValue(title);
   });
 });

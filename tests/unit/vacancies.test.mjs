@@ -90,7 +90,7 @@ describe('2, 6. публічна розмітка', () => {
   test('картка як у макеті: теги, h3, ставка-діапазон, 3 рядки мети, «Детальніше»', async () => {
     const html = R.cardHtml(await load(), 'uk');
     expect(html).toContain('class="card vac"');
-    expect(html).toMatch(/<h3>Склад HERMES<\/h3>/);
+    expect(html).toMatch(/<h3><a class="vac__link" href="[^"]+">Склад HERMES<\/a><\/h3>/);
     expect(html).toMatch(/class="vac__pay">26,3–32,5 зл <small>\/ год нетто<\/small>/);
     expect((html.match(/<span>/g) || []).length).toBeGreaterThanOrEqual(3);
     expect(html).toContain('Житло безкоштовно');
