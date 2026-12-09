@@ -138,13 +138,43 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .vcity { color: var(--muted); font-size: 15px; }
 .vpay { font-size: 36px; margin-top: 18px; }
 .vstud { color: var(--ink-2); margin-top: 4px; }
-.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 22px 0 0; background: var(--line); border-radius: 18px; overflow: hidden; border: 1px solid var(--line); }
-.facts div { background: #fff; padding: 14px 16px; }
-.facts dt { font-size: 13px; color: var(--muted); font-weight: 600; }
-.facts dd { margin: 2px 0 0; font-weight: 700; }
 .vbody { display: grid; gap: 14px; margin-top: 14px; }
+.vbody > .card, .vpair > .card { padding: 22px 20px; }
+/* Коротко про головне */
+.vstats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.vstat { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 16px; display: grid; gap: 2px; align-content: start; min-width: 0; }
+.vstat__ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--bg); color: var(--navy); margin-bottom: 8px; }
+.vstat__ico .ico { width: 22px; height: 22px; }
+.vstat__label { font-size: 13px; color: var(--muted); font-weight: 600; }
+.vstat b { font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; }
+.vstat small { font-size: 13px; color: var(--muted); }
+.vstat--pay { background: var(--navy); border-color: var(--navy); color: #fff; }
+.vstat--pay .vstat__ico { background: rgba(94,227,245,.16); color: var(--cyan); }
+.vstat--pay .vstat__label, .vstat--pay small { color: rgba(255,255,255,.72); }
+.vstat--home .vstat__ico { background: var(--ok-bg); color: var(--ok); }
+.vstat--start .vstat__ico { background: #e3f2f5; color: var(--teal); }
+/* Умови роботи: рядки з іконками */
+.facts { display: grid; gap: 4px; margin: 0; }
+.fact { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
+.fact:first-child { border-top: 0; padding-top: 2px; }
+.fact__ico { width: 44px; height: 44px; border-radius: 14px; background: var(--bg); color: var(--teal); display: grid; place-items: center; }
+.fact__ico .ico { width: 22px; height: 22px; }
+.facts dt { font-size: 13px; color: var(--muted); font-weight: 600; }
+.facts dd { margin: 2px 0 0; font-weight: 700; font-size: 17px; line-height: 1.35; }
+.fact__note { margin-top: 4px; color: var(--ink-2); font-size: 15px; line-height: 1.45; }
+/* Списки з галочками */
+.vlist { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; color: var(--ink); }
+.vlist li { position: relative; padding-left: 32px; line-height: 1.45; }
+.vlist li::before { content: ""; position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 12.5l3 3 7-7' fill='none' stroke='%230a6878' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat; }
+.vlist--ok li::before { background-color: var(--ok-bg); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 12.5l3 3 7-7' fill='none' stroke='%2317623b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.vpair { display: grid; gap: 14px; }
+/* Виходи на роботу */
+.vstarts { display: flex; flex-wrap: wrap; gap: 8px; }
+.vstart { display: inline-flex; align-items: baseline; gap: 6px; padding: 10px 14px; border-radius: 14px; background: #e3f2f5; color: var(--teal); font-size: 15px; }
+.vstart b { color: var(--navy); font-size: 16px; }
+.vbonus { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #fff7e0; color: #6b4a00; font-weight: 600; font-size: 15px; }
+.vbonus .ico { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--gold); }
 .vbody h2 { font-size: 22px; margin-bottom: 12px; }
-.vbody ul { padding-left: 20px; margin: 0; display: grid; gap: 6px; color: var(--ink-2); }
 .apply { display: grid; gap: 10px; }
 .apply b { font-size: 20px; }
 .apply p { color: var(--ink-2); font-size: 15px; }
@@ -158,7 +188,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .vrates li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; background: var(--bg); border-radius: 12px; }
 .vrates span { color: var(--ink-2); }
 .vextra { color: var(--ink-2); }
-.facts dd small { font-weight: 500; color: var(--muted); }
 .vgal { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .vgal button { padding: 0; border: 0; background: none; border-radius: 14px; overflow: hidden; cursor: zoom-in; }
 .vgal img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; height: auto; }
@@ -183,7 +212,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 /* Сторінка вакансії: кнопки одразу під ставкою (телефон) */
 .vcta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
 .vcta .btn { padding: 0 10px; }
-.facts div.wide { grid-column: 1 / -1; }
 .vac-empty { grid-column: 1 / -1; display: grid; gap: 12px; justify-items: start; }
 .vac-empty h3 { font-size: 22px; }
 .vac-empty p { color: var(--ink-2); }
@@ -385,7 +413,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 @media (min-width: 720px) {
   :root { --gutter: 32px; }
   .serv .grid, .blog .grid, .vacs .grid { grid-template-columns: repeat(2, 1fr); }
-  .facts { grid-template-columns: repeat(4, 1fr); }
   #steps .steps { grid-template-columns: repeat(2, 1fr); }
   .revs .grid { grid-template-columns: repeat(2, 1fr); }
   .ctas { display: flex; flex-wrap: wrap; }
@@ -409,6 +436,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   .serv .grid, .vacs .grid { grid-template-columns: repeat(3, 1fr); }
   .vgrid { grid-template-columns: 1fr 380px; gap: 24px; align-items: start; }
   .vcta { display: none; }
+  .vstats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .vpair { grid-template-columns: 1fr 1fr; }
+  .vpair--one { grid-template-columns: 1fr; }
+  .facts { grid-template-columns: 1fr 1fr; column-gap: 28px; }
+  .fact:nth-child(2) { border-top: 0; padding-top: 2px; }
   .side { position: sticky; top: 104px; }
   #steps .steps { grid-template-columns: repeat(4, 1fr); }
   .revs .grid { grid-template-columns: repeat(3, 1fr); }

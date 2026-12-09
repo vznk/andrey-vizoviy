@@ -20,6 +20,7 @@ const L10N = {
     listTail: 'Склади, житло, допомога з візою та доїздом.',
     jd: { rates: 'Ставки нетто', schedule: 'Графік', housing: 'Житло', transport: 'Доїзд', perks: 'Переваги' },
     apply: 'Залишити заявку', call: 'Подзвонити',
+    statPay: 'Ставка', upTo: 'до', from: 'від', terms: 'Умови роботи', short: 'Коротко про головне',
   },
   ru: {
     per: '/ час нетто', zl: 'зл', more: 'Подробнее', jobs: 'Вакансии', page: 'Вакансия',
@@ -38,6 +39,7 @@ const L10N = {
     listTail: 'Склады, жильё, помощь с визой и доставкой.',
     jd: { rates: 'Ставки нетто', schedule: 'График', housing: 'Жильё', transport: 'Доставка', perks: 'Преимущества' },
     apply: 'Оставить заявку', call: 'Позвонить',
+    statPay: 'Ставка', upTo: 'до', from: 'от', terms: 'Условия работы', short: 'Коротко о главном',
   },
 };
 
@@ -143,17 +145,28 @@ export function detail(v, L, others, origin, today) {
   const housing = (c.housing_free ? l.housingFree : l.housing(fmt(c.housing_price))) + (c.housing_people ? `, ${l.people(c.housing_people)}` : '');
   const opt = (f) => esc(tx(v, L, f));
   const shifts = tx(v, L, 'shifts');
+  const note = (t) => (t ? `<p class="fact__note">${esc(t)}</p>` : '');
+  const futureStarts = (c.starts || []).filter((s) => !today || s.date >= today);
+  // Умови: рядки з іконками, порожні не показуємо.
   const facts = [
-    [S.schedule, esc(tx(v, L, 'schedule')) + (shifts ? `<br><small>${esc(shifts)}</small>` : ''), shifts ? 'wide' : ''],
-    [S.housing, esc(housing) + (tx(v, L, 'housing_note') ? `<br><small>${esc(tx(v, L, 'housing_note'))}</small>` : '')],
-    [S.start, ns ? l.startFrom(dateText(ns.date, L)) : ''],
-    [S.transport, opt('transport')],
-    [S.contract, esc(c.contract)],
-    [S.term, opt('min_term')],
-    [S.visa, opt('visa')],
-    [S.language, opt('language')],
-  ].filter((f) => f[1]);
-  const dl = facts.map(([a, b, cls]) => `<div${cls ? ` class="${cls}"` : ''}><dt>${esc(a)}</dt><dd>${b}</dd></div>`).join('');
+    ['clock', S.schedule, esc(tx(v, L, 'schedule')), shifts],
+    ['home', S.housing, esc(housing), tx(v, L, 'housing_note')],
+    ['calendar', S.start, ns ? l.startFrom(dateText(ns.date, L)) : '', ''],
+    ['bus', S.transport, opt('transport'), ''],
+    ['doc', S.contract, esc(c.contract), ''],
+    ['hourglass', S.term, opt('min_term'), ''],
+    ['passport', S.visa, opt('visa'), ''],
+    ['chat', S.language, opt('language'), ''],
+  ].filter((f) => f[2]);
+  const dl = facts.map(([i, a, b, n]) => `<div class="fact"><span class="fact__ico">${ico(i)}</span><div><dt>${esc(a)}</dt><dd>${b}</dd>${note(n)}</div></div>`).join('');
+  // Коротко про головне: 3–4 плитки.
+  const stat = (cls, i, label, value, sub) => `<div class="vstat vstat--${cls}"><span class="vstat__ico">${ico(i)}</span><span class="vstat__label">${esc(label)}</span><b>${esc(value)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+  const stats = [
+    stat('pay', 'wallet', l.statPay, `${l.upTo} ${fmt(pay.max)} ${l.perHour}`, pay.min < pay.max ? `${l.from} ${fmt(pay.min)} ${l.zl}` : ''),
+    stat('home', 'home', S.housing, c.housing_free ? l.housingFree : l.housing(fmt(c.housing_price)), c.housing_people ? l.people(c.housing_people) : ''),
+    ns ? stat('start', 'calendar', S.start, dateText(ns.date, L), ns.places ? l.places(ns.places) : '') : '',
+    stat('time', 'clock', S.schedule, tx(v, L, 'schedule'), ''),
+  ].join('');
   const age = c.age_from || c.age_to ? `<span class="tag">${esc(l.age(c.age_from, c.age_to))}</span>` : '';
   const rates = c.rates.length > 1 || c.rates[0].uk
     ? `<ul class="vrates">${c.rates.map((r) => `<li><span>${esc(rateLabel(r, L))}</span><b>${fmt(r.amount)} ${l.zl}</b></li>`).join('')}</ul>` : '';
@@ -163,18 +176,20 @@ export function detail(v, L, others, origin, today) {
   ].join('');
   const perkItems = c.perks.filter((p) => p !== 'no_experience').map((p) => l.perk[p]);
   if (tx(v, L, 'perks_other')) perkItems.push(tx(v, L, 'perks_other'));
-  const futureStarts = (c.starts || []).filter((s) => !today || s.date >= today);
+  const vlist = (items, ok) => `<ul class="vlist${ok ? ' vlist--ok' : ''}">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  const duties = tx(v, L, 'duties'), reqs = tx(v, L, 'reqs');
+  const dutyCards = [duties.length ? card(S.duties, vlist(duties)) : '', reqs.length ? card(S.reqs, vlist(reqs)) : ''].filter(Boolean);
   const blocks = [
-    tx(v, L, 'duties').length ? card(S.duties, ul(tx(v, L, 'duties'))) : '',
-    tx(v, L, 'reqs').length ? card(S.reqs, ul(tx(v, L, 'reqs'))) : '',
-    perkItems.length ? card(l.perks, ul(perkItems)) : '',
-    futureStarts.length > 1 ? card(l.starts, ul(futureStarts.map((s) => dateText(s.date, L) + (s.places ? ` · ${l.places(s.places)}` : '')))) : '',
+    card(l.terms, `<dl class="facts">${dl}</dl>`),
+    dutyCards.length ? `<div class="vpair${dutyCards.length === 1 ? ' vpair--one' : ''}">${dutyCards.join('')}</div>` : '',
+    perkItems.length ? card(l.perks, vlist(perkItems, true)) : '',
+    futureStarts.length ? card(l.starts, `<div class="vstarts">${futureStarts.map((s) => `<span class="vstart"><b>${dateText(s.date, L)}</b>${s.places ? ' ' + l.places(s.places) : ''}</span>`).join('')}</div>`) : '',
     tx(v, L, 'extra') ? card(l.extra, `<p class="vextra">${esc(tx(v, L, 'extra')).replace(/\n/g, '<br>')}</p>`) : '',
     v.gallery.length ? card(l.photos, `<div class="vgal">${v.gallery.map((k) => `<button type="button" data-full="${imgUrl(k)}"><img src="${imgUrl(k)}" alt="" width="320" height="240" loading="lazy" decoding="async"></button>`).join('')}</div>`) : '',
-    card(S.help, ul(S.help_items)),
+    card(S.help, vlist(S.help_items, true)),
   ].join('');
   const photo = v.photo ? `<img class="vphoto" src="${imgUrl(v.photo)}" alt="${esc(title)}" width="1200" height="750" decoding="async">` : '';
-  const bonus = tx(v, L, 'bonus') ? `<p class="vstud">${l.bonus}: ${esc(tx(v, L, 'bonus'))}</p>` : '';
+  const bonus = tx(v, L, 'bonus') ? `<p class="vbonus">${ico('star')} ${esc(tx(v, L, 'bonus'))}</p>` : '';
   const crumbs = `<nav class="crumbs" aria-label="${esc(T.crumbs)}"><a href="${T.home}">${esc(T.home_label)}</a> / <a href="${SITE.jobs[L]}">${esc(S.jobs_label)}</a> / ${esc(title)}</nav>`;
   const others_ = others.filter((x) => x.id !== v.id).slice(0, 3);
   const similar = others_.length
@@ -183,8 +198,8 @@ export function detail(v, L, others, origin, today) {
 <div class="vgrid"><div>${photo}
   <div class="vhead"><div class="tags">${headTags(v, L, today)}${tags(v, L)}${age}</div><h1>${esc(title)}</h1><p class="vcity">${ico('pin')} ${esc(city)}${region ? ', ' + esc(region) : ''}</p>${sub}
     <div class="vpay">${pay.text} ${l.zl} <small>${l.per}</small></div>${rates}${bonus}
-    <div class="vcta"><button class="btn btn--navy" type="button" data-lead="vacancy" data-vacancy="${esc(title)}">${esc(l.apply)}</button><a class="btn" href="tel:${SITE.phone}">${ico('phone')} ${esc(l.call)}</a></div>
-    <dl class="facts">${dl}</dl></div>
+    <div class="vcta"><button class="btn btn--navy" type="button" data-lead="vacancy" data-vacancy="${esc(title)}">${esc(l.apply)}</button><a class="btn" href="tel:${SITE.phone}">${ico('phone')} ${esc(l.call)}</a></div></div>
+  <h2 class="sr-only">${esc(l.short)}</h2><div class="vstats">${stats}</div>
   <div class="vbody">${blocks}</div>
 </div>
 <aside class="side"><div class="card apply"><b>${esc(S.apply_h)}</b><p>${esc(S.apply_p)}</p>

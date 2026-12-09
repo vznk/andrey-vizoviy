@@ -54,8 +54,8 @@ describe('сторінка вакансії', () => {
     expect((b.match(/<dt>/g) || []).length).toBe(4);
     expect(b).not.toContain('Уточнюйте');
   });
-  test('6. графік зі змінами — на весь рядок', async () => {
-    expect(R.detail(await load(), 'uk', [], 'https://x', TODAY).body).toMatch(/<div class="wide"><dt>Графік<\/dt>/);
+  test('6. зміни — пояснення під графіком', async () => {
+    expect(R.detail(await load(), 'uk', [], 'https://x', TODAY).body).toMatch(/<dt>Графік<\/dt><dd>8 год, 5–6 днів<\/dd><p class="fact__note">6:00–14:00/);
   });
   test('8. title: назва, місто, ставка; не довше 60', async () => {
     const p = R.detail(await load(), 'uk', [], 'https://x', TODAY);
@@ -95,5 +95,31 @@ describe('10. сторінка «Вакансії»: ItemList і опис', () =
     expect(h).toContain('data-vfilter="free"');
     expect(h).not.toContain('data-vfilter="couples"');
     expect(h).not.toContain('data-vfilter="no_experience"');
+  });
+});
+
+describe('сторінка вакансії: нове оформлення (2026-12-09)', () => {
+  test('«Коротко»: 4 плитки — ставка, житло, старт, графік', async () => {
+    const b = R.detail(await load(), 'uk', [], 'https://x', TODAY).body;
+    const tiles = [...b.matchAll(/<div class="vstat vstat--[^"]*">[\s\S]*?<b>([^<]+)<\/b>/g)].map((m) => m[1]);
+    expect(tiles).toEqual(['до 32,5 зл/год', 'Безкоштовно', '16 грудня', '8 год, 5–6 днів']);
+  });
+  test('без майбутніх виходів — 3 плитки', async () => {
+    const b = R.detail(await load({}, (i) => { i.common.starts = []; }), 'uk', [], 'https://x', TODAY).body;
+    expect((b.match(/<div class="vstat vstat--/g) || []).length).toBe(3);
+  });
+  test('кожна умова з іконкою, без таблиці з рамками', async () => {
+    const b = R.detail(await load(), 'uk', [], 'https://x', TODAY).body;
+    expect((b.match(/<span class="fact__ico">/g) || []).length).toBe((b.match(/<dt>/g) || []).length);
+    expect(b).not.toContain('class="wide"');
+  });
+  test('обов’язки й вимоги — списки з галочками, переваги — зелені галочки', async () => {
+    const b = R.detail(await load(), 'uk', [], 'https://x', TODAY).body;
+    expect(b).toMatch(/<ul class="vlist"><li>Робота зі сканером/);
+    expect(b).toMatch(/<ul class="vlist vlist--ok"><li>Робочий одяг безкоштовно/);
+  });
+  test('виходи — плашки з датою й кількістю місць', async () => {
+    const b = R.detail(await load(), 'uk', [], 'https://x', TODAY).body;
+    expect(b).toMatch(/class="vstarts"[\s\S]*<span class="vstart"><b>16 грудня<\/b> 10 місць<\/span>/);
   });
 });
