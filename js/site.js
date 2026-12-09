@@ -94,12 +94,15 @@
   var dock = document.getElementById('dock');
   var anchor = document.querySelector('[data-dock-anchor]');
   var inline = document.querySelector('#lead-inline .lead-card') || document.getElementById('lead-inline');
-  var anchorSeen = !!anchor, formSeen = false, formFocus = false;
-  function dockUpdate() { if (dock) dock.classList.toggle('is-visible', !anchorSeen && !formSeen && !formFocus); }
+  var vacBlock = document.querySelector('#vacancies .grid');
+  var anchorSeen = !!anchor, formSeen = false, formFocus = false, vacSeen = false;
+  function dockUpdate() { if (dock) dock.classList.toggle('is-visible', !anchorSeen && !formSeen && !formFocus && !vacSeen); }
   if (dock) {
     if ('IntersectionObserver' in window) {
       if (anchor) new IntersectionObserver(function (en) { anchorSeen = en[0].isIntersecting; dockUpdate(); }, { rootMargin: '-64px 0px -74px 0px' }).observe(anchor);
       if (inline) new IntersectionObserver(function (en) { formSeen = en[0].isIntersecting; dockUpdate(); }, { rootMargin: '-64px 0px -74px 0px' }).observe(inline);
+      // Над блоком вакансій панель не показуємо: вона закривала б картки.
+      if (vacBlock) new IntersectionObserver(function (en) { vacSeen = en[0].isIntersecting; dockUpdate(); }, { rootMargin: '-64px 0px -74px 0px' }).observe(vacBlock);
     } else { anchorSeen = false; }
     if (inline) {
       inline.addEventListener('focusin', function () { formFocus = true; dockUpdate(); });

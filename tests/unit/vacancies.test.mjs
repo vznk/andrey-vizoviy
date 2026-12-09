@@ -159,3 +159,9 @@ test('адреса сторінки не змінюється при редаг�
   expect(after.slug_ru).toBe(before.slug_ru);
   expect(after.uk.city).toBe('Конін-Жаганський');
 });
+
+test('одночасне створення двох вакансій з однаковою назвою: обидві зберігаються з різними адресами', async () => {
+  const ids = await Promise.all([V.createVacancy(db, sampleInput(), NOW), V.createVacancy(db, sampleInput(), NOW), V.createVacancy(db, sampleInput(), NOW)]);
+  const slugs = await Promise.all(ids.map(async (id) => (await V.getVacancy(db, id)).slug_uk));
+  expect(new Set(slugs).size).toBe(3);
+});

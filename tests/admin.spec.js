@@ -13,6 +13,7 @@ async function createVia(page, title, extra = async () => {}) {
   await page.locator('[name="rate.amount"]').first().fill('30');
   await page.locator('[name="uk.schedule"]').fill('8 год, 5 днів');
   await page.locator('[name="common.housing_free"]').check();
+  await page.locator('details.adm-more summary').click();  // «Партнер» тепер у «Ще умови» (аудит UI/UX, п.11)
   await page.locator('[name="partner"]').fill('Секрет Партнер ТОВ');
   await extra();
   await page.locator('#save').click();
@@ -64,6 +65,7 @@ test.describe('адмінка', () => {
     await page.locator('[name="uk.title"]').fill('Автотест Редагування 2');
     await page.locator('#save').click();
     await expect(page.locator('.toast')).toContainText('Збережено');
+    await page.locator('#more').click();
     await page.locator('#copy').click();
     await expect(page.locator('[name="uk.title"]')).toHaveValue('Автотест Редагування 2 (копія)');
     await expect(page.locator('[name="status"][value="hidden"]')).toBeChecked();
@@ -77,6 +79,7 @@ test.describe('адмінка', () => {
     expect([404, 200]).toContain(pub.status());
     for (const vid of [id, copyId]) {
       await page.goto(`/admin/#/edit/${vid}`);
+      await page.locator('#more').click();
       await page.locator('#delete').click();
       await page.locator('#confirm-yes').click();
       await expect(page.locator('.toast')).toContainText('Видалено');
@@ -99,12 +102,6 @@ test.describe('адмінка', () => {
     expect(await page.locator('select[name="common.sphere"] option').count()).toBe(6);
   });
 
-  test('переклад без ключа DeepL: кнопка неактивна з поясненням', async ({ page }) => {
-    await signIn(page);
-    await page.goto('/admin/#/new');
-    await expect(page.locator('#translate')).toBeDisabled();
-    await expect(page.locator('#translate-hint')).toContainText('DeepL');
-  });
 
   for (const route of ['/admin/', '/admin/#/new']) {
     test(`${route} на 390 px: без горизонтальної прокрутки, кнопки й поля від 44 px`, async ({ page }) => {
@@ -118,4 +115,133 @@ test.describe('адмінка', () => {
       expect(small).toEqual([]);
     });
   }
+});
+
+test.describe('адмінка: виправлення за аудитом UI/UX (2026-12-10)', () => {
+  test.beforeEach(async ({ page }) => page.setViewportSize({ width: 390, height: 844 }));
+
+  test('1. «Назад» браузера з незбереженими змінами питає підтвердження', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/');
+    await page.goto('/admin/#/new');
+    await page.locator('[name="uk.title"]').fill('Незбережена');
+    await page.goBack();
+    await expect(page.locator('#confirm')).toBeVisible();
+    await page.locator('#confirm-no').click();
+    await expect(page.locator('[name="uk.title"]')).toHaveValue('Незбережена');
+  });
+  test('1. чернетка: після перезавантаження пропонує відновити', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/#/new');
+    await page.locator('[name="uk.title"]').fill('Чернетка вакансії');
+    await page.waitForTimeout(800);
+    await page.reload();
+    await page.locator('#draft-restore').click();
+    await expect(page.locator('[name="uk.title"]')).toHaveValue('Чернетка вакансії');
+  });
+  test('2–3. вхід: під час очікування лише кнопка бота; помилка червона з role=alert', async ({ page }) => {
+    await page.route('**/api/admin/login/check**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"expired"}' }));
+    await page.goto('/admin/');
+    await page.locator('#login-btn').click();
+    await expect(page.locator('#login-err')).toBeVisible();
+    await expect(page.locator('#login-err')).toHaveAttribute('role', 'alert');
+    expect(await page.locator('#login-err').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(180, 35, 24)');
+  });
+  test('2. вхід: кнопка «Увійти» ховається, поки чекаємо бота', async ({ page }) => {
+    await page.route('**/api/admin/login/check**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"pending"}' }));
+    await page.goto('/admin/');
+    await page.locator('#login-btn').click();
+    await expect(page.locator('#tg-link')).toBeVisible();
+    await expect(page.locator('#login-btn')).toBeHidden();
+  });
+  test('4–6. панель в один ряд, «Видалити» в меню «⋯», тост угорі, панель ховається, коли відкрита клавіатура', async ({ page }) => {
+    await signIn(page);
+    const id = await createVia(page, 'Автотест Панель');
+    const bar = page.locator('.adm-bar');
+    expect(await bar.evaluate((e) => e.getBoundingClientRect().height)).toBeLessThanOrEqual(80);
+    await expect(page.locator('#delete')).toBeHidden();
+    await page.locator('#more').click();
+    await expect(page.locator('#delete')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.locator('#save').click();
+    const t = await page.locator('.toast').boundingBox();
+    expect(t.y, 'тост угорі').toBeLessThan(200);
+    await page.locator('[name="uk.title"]').focus();
+    await expect(bar, 'без клавіатури панель на місці').toBeVisible();
+    await page.setViewportSize({ width: 390, height: 480 });  // імітуємо відкриту екранну клавіатуру
+    await expect(bar).toBeHidden();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.request.delete(`/api/admin/vacancies/${id}`, { headers: { Origin: BASE } });
+  });
+  test('7. поля не жирні, підказки світлі й тонкі', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/#/new');
+    const w = await page.locator('[name="uk.title"]').evaluate((e) => [getComputedStyle(e).fontWeight, getComputedStyle(e, '::placeholder').fontWeight]);
+    expect(Number(w[0])).toBeLessThanOrEqual(500);
+    expect(Number(w[1])).toBeLessThanOrEqual(400);
+  });
+  test('8. помилки: червона рамка, фокус на першому полі, перелік у тості', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/#/new');
+    await page.locator('#save').click();
+    await expect(page.locator('[name="uk.title"]')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('[name="uk.title"]')).toBeFocused();
+    await expect(page.locator('.toast')).toContainText('Не заповнено');
+    await page.locator('[name="uk.title"]').fill('x');
+    await expect(page.locator('[name="uk.title"]')).not.toHaveAttribute('aria-invalid', 'true');
+  });
+  test('10–11. ставка: «Нетто, зл/год» і «Кому ця ставка»; рідкісні поля під «Ще умови»', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/#/new');
+    await expect(page.locator('[data-rate] label').first()).toContainText('Нетто, зл/год');
+    await expect(page.locator('[data-rate]').first()).toContainText('Кому ця ставка');
+    const more = page.locator('details.adm-more');
+    await expect(more).toHaveCount(1);
+    expect(await more.evaluate((d) => d.open)).toBe(false);
+    await expect(more.locator('[name="uk.region"]')).toHaveCount(1);
+  });
+  test('12. вимкнений переклад виглядає вимкненим, підказка зрозуміла', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/#/new');
+    expect(Number(await page.locator('#translate').evaluate((e) => getComputedStyle(e).opacity))).toBeLessThan(1);
+    await expect(page.locator('#translate-hint')).toContainText('Автопереклад поки вимкнено');
+  });
+  test('13. підтвердження закривається Esc і тапом по фону', async ({ page }) => {
+    await signIn(page);
+    const id = await createVia(page, 'Автотест Діалог');
+    await page.locator('#more').click();
+    await page.locator('#delete').click();
+    await expect(page.locator('#confirm')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#confirm')).toBeHidden();
+    await page.locator('#more').click();
+    await page.locator('#delete').click();
+    await page.mouse.click(10, 10);
+    await expect(page.locator('#confirm')).toBeHidden();
+    await page.request.delete(`/api/admin/vacancies/${id}`, { headers: { Origin: BASE } });
+  });
+  test('14. фото: підписи блоків', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/#/new');
+    await expect(page.locator('#photo-box')).toContainText('Головне фото');
+    await expect(page.locator('#gallery-box')).toContainText('Житло та умови');
+  });
+  test('15. список: заглушка фото в квадраті, фільтри переносяться', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/');
+    await expect(page.locator('.adm-item').first()).toBeVisible();
+    expect(await page.locator('.adm-chips').evaluate((e) => getComputedStyle(e).flexWrap)).toBe('wrap');
+    const ph = page.locator('span.adm-thumb').first();
+    if (await ph.count()) expect(await ph.evaluate((e) => getComputedStyle(e).display)).toBe('grid');
+  });
+  test('9. вакансія з минулою «Актуальна до»: пояснення в списку', async ({ page }) => {
+    await signIn(page);
+    const { sampleInput } = await import('./unit/fixtures.mjs');
+    const v = sampleInput({ valid_until: '2020-01-01' }); v.uk = { ...v.uk, title: 'Автотест Прострочена' };
+    const r = await page.request.post('/api/admin/vacancies', { data: v, headers: { Origin: BASE } });
+    const { id } = await r.json();
+    await page.goto('/admin/');
+    await expect(page.locator('.adm-item', { hasText: 'Автотест Прострочена' }).locator('.adm-expired')).toContainText('Актуальна до');
+    await page.request.delete(`/api/admin/vacancies/${id}`, { headers: { Origin: BASE } });
+  });
 });

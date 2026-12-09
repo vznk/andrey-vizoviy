@@ -538,3 +538,42 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .vphoto-wrap { position: relative; margin-bottom: 16px; }
 .vphoto-wrap .vphoto { margin-bottom: 0; }
 .vphoto-wrap .vac__chip { left: 18px; bottom: 18px; font-size: 16px; padding: 8px 14px; }
+
+/* ---------- Головна, правки 2026-12-10 ---------- */
+/* Телефон: фото Андрія одразу на першому екрані */
+@media (max-width: 719px) {
+  .hero { padding-top: 16px; }
+  .hero__grid { gap: 18px; }
+  .hero .photo { order: -1; aspect-ratio: 4 / 3; }
+  .hero .photo img { object-position: 55% 18%; }
+  .hero .badge { left: 12px; bottom: 12px; padding: 8px 12px; font-size: 13px; }
+}
+/* Стрічка складів */
+.brands { margin-top: 32px; text-align: center; }
+.brands__label { color: var(--muted); font-weight: 600; margin: 0 0 14px; }
+.brands__viewport { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.brands__track { list-style: none; margin: 0; padding: 6px 0; display: flex; align-items: center; gap: 48px; width: max-content; animation: brands-run 32s linear infinite; }
+.brands__viewport:hover .brands__track { animation-play-state: paused; }
+.brands__item { flex: none; display: flex; align-items: center; height: 40px; }
+.brands__item img { height: 26px; width: auto; filter: grayscale(1); opacity: .7; transition: filter .2s, opacity .2s; }
+.brands__item:hover img { filter: none; opacity: 1; }
+.brands__word { font-weight: 800; font-size: 22px; letter-spacing: -.02em; color: #6f7888; white-space: nowrap; }
+@keyframes brands-run { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .brands__track { animation: none !important; flex-wrap: wrap; justify-content: center; width: auto; gap: 18px 36px; }
+  .brands__track > [aria-hidden="true"] { display: none; }
+  .brands__viewport { -webkit-mask-image: none; mask-image: none; }
+}
+/* Плашка міста на фото — менша */
+.vac__chip { left: 10px; bottom: 10px; padding: 4px 9px; border-radius: 8px; font-size: 12px; gap: 4px; }
+.vac__chip .ico { width: 12px; height: 12px; }
+.vphoto-wrap .vac__chip { left: 14px; bottom: 14px; font-size: 14px; padding: 6px 11px; }
+/* Вакансії на головній: компактніші картки */
+#vacancies .vac { padding: 18px; gap: 10px; }
+#vacancies .vac__media { margin: -18px -18px 0; aspect-ratio: 2 / 1; }
+#vacancies .tags .tag:not(.tag--start):not(.tag--ok) { display: none; }
+#vacancies .vac h3 { font-size: 18px; }
+#vacancies .vac__pay { font-size: 22px; }
+#vacancies .vac__meta { gap: 4px 12px; font-size: 13px; }
+#vacancies .vac__more { display: none; }
+@media (max-width: 719px) { #vacancies .swipe-hint { margin: 2px 0 0; } }

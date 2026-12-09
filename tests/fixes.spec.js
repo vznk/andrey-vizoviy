@@ -214,3 +214,56 @@ test.describe('головна на телефоні: заголовки й ва�
     await expect(page.locator('#vacancies .swipe-hint')).toContainText('Листайте в сторону');
   });
 });
+
+test('форма «Не знаєте, з чого почати?» без блоку «Що вас цікавить»; у вікні заявки він є (рішення 2026-12-10)', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#lead-inline fieldset.f-interest')).toHaveCount(0);
+  await expect(page.locator('#lead-inline')).not.toContainText('Що вас цікавить');
+  await expect(page.locator('#lead fieldset.f-interest')).toHaveCount(1);
+});
+
+for (const path of ['/robota-v-polshchi/', '/robocha-viza/', '/ru/rabota-v-polshe/', '/ru/rabochaya-viza/']) {
+  test(`${path}: без блоку «Готові поїхати?» (рішення 2026-12-10)`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator('#contacts')).toHaveCount(0);
+  });
+}
+
+test.describe('головна: правки 2026-12-10 (фото, стрічка складів, вакансії)', () => {
+  test('телефон: фото Андрія видно одразу на першому екрані', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const b = await page.locator('.hero .photo img').boundingBox();
+    expect(b.y, 'фото вгорі').toBeLessThan(220);
+    expect(b.y + b.height, 'фото вміщається на першому екрані').toBeLessThanOrEqual(844);
+    const h1 = await page.locator('.hero h1').boundingBox();
+    expect(h1.y, 'заголовок теж на першому екрані').toBeLessThan(844);
+  });
+  test('стрічка складів: підпис, 5 назв, плавний рух; без руху при «зменшити анімацію»', async ({ page }) => {
+    await page.goto('/');
+    const m = page.locator('.brands');
+    await expect(m).toContainText('Наші люди працюють на складах');
+    for (const n of ['Amazon', 'Temu', 'Shein', 'Spedimex', 'Inter Cars']) await expect(m.locator('.brands__item', { hasText: n }).first()).toBeVisible();
+    expect(await m.locator('.brands__track').evaluate((e) => getComputedStyle(e).animationName)).not.toBe('none');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload();
+    expect(await page.locator('.brands__track').evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
+  });
+  test('телефон: підказка «Гортайте вбік…» під картками; картки нижчі; без «Детальніше» і тегів «для кого»', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const after = await page.evaluate(() => { const g = document.querySelector('#vacancies .grid'), h = document.querySelector('#vacancies .swipe-hint'); return !!(g.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING); });
+    expect(after).toBe(true);
+    const card = page.locator('#vacancies .vac').first();
+    expect((await card.boundingBox()).height).toBeLessThanOrEqual(470);
+    await expect(card.locator('.vac__more')).toBeHidden();
+    expect(await card.locator('.tags .tag:not(.tag--start):not(.tag--ok)').evaluateAll((els) => els.filter((e) => e.getClientRects().length).length)).toBe(0);
+  });
+  test('телефон: нижня панель ховається, поки на екрані блок вакансій', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.locator('#vacancies .grid').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await expect(page.locator('#dock')).not.toHaveClass(/is-visible/);
+  });
+});

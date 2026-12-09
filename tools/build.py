@@ -143,9 +143,16 @@ def dock(t, shown=False):
   </div>'''
 
 
-def lead_form(t, uid):
+def lead_form(t, uid, interest=True):
     """Поля заявки. uid розрізняє форму у вікні та вбудовану (різні id полів)."""
     c, n = t['contact'], t['interest']
+    # «Що вас цікавить» — лише у вікні заявки; у формі «Не знаєте, з чого почати?» його немає (рішення 2026-12-10)
+    interest_block = f'''<fieldset class="f-interest"><legend>{t["f_interest"]}</legend><div class="seg seg--4">
+        <label><input type="radio" name="interest" value="work" checked>{n[0]}</label>
+        <label><input type="radio" name="interest" value="work_visa">{n[1]}</label>
+        <label><input type="radio" name="interest" value="visa">{n[2]}</label>
+        <label><input type="radio" name="interest" value="other">{n[3]}</label>
+      </div></fieldset>''' if interest else ''
     return f'''<form class="lform" novalidate>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="row">
@@ -165,12 +172,7 @@ def lead_form(t, uid):
         <label><input type="radio" name="docs" value="biometric">{t["docs"][0]}</label>
         <label><input type="radio" name="docs" value="visa">{t["docs"][1]}</label>
       </div></fieldset>
-      <fieldset class="f-interest"><legend>{t["f_interest"]}</legend><div class="seg seg--4">
-        <label><input type="radio" name="interest" value="work" checked>{n[0]}</label>
-        <label><input type="radio" name="interest" value="work_visa">{n[1]}</label>
-        <label><input type="radio" name="interest" value="visa">{n[2]}</label>
-        <label><input type="radio" name="interest" value="other">{n[3]}</label>
-      </div></fieldset>
+      {interest_block}
       <input type="hidden" name="vacancy" value="">
       <button class="btn btn--navy" type="submit">{t["send"]} {i("arrow")}</button>
       <p class="legal">{t["agree"]}</p>
@@ -204,7 +206,7 @@ def lead_section(t, sid='lead-inline'):
     ticks = ''.join(f'<li>{i("check")}<span>{x}</span></li>' for x in t['lead_ticks'])
     return f'''<section class="sec" id="{sid}"><div class="wrap"><div class="lead-card" data-lead-box>
       <div class="lead-card__text"><span class="label">{t["lead_label"]}</span><h2>{t["lead_h"]}</h2><p>{t["lead_p"]}</p><ul class="checks">{ticks}</ul></div>
-      <div>{lead_form(t, sid)}</div>
+      <div>{lead_form(t, sid, interest=False)}</div>
     </div></div></section>'''
 
 

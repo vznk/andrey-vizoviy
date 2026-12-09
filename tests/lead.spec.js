@@ -155,7 +155,7 @@ test.describe('вакансії з бази', () => {
       const sent = await mockLead(page);
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(lang === 'uk' ? '/vakansii/' : '/ru/vakansii/');
-      const href = await page.locator('.vac h3 a').first().getAttribute('href');
+      const href = await page.locator('.vac h3 a[href*="sklad-hermes"]').getAttribute('href');
       const res = await page.goto(href);
       expect(res.status()).toBe(200);
       await expect(page.locator('link[href="/css/site.css"]')).toHaveCount(1);
@@ -164,8 +164,8 @@ test.describe('вакансії з бази', () => {
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('.vpay')).toContainText(/\d/);
       const nf = await page.locator('.facts dt').count();
-      expect(nf, 'таблиця умов без порожніх').toBeGreaterThanOrEqual(2);
-      expect(nf).toBeLessThanOrEqual(8);
+      expect(nf, 'умови без повторів плиток (рішення 2026-12-09)').toBeGreaterThanOrEqual(1);
+      expect(nf).toBeLessThanOrEqual(7);
       expect(await page.locator('.facts').textContent()).not.toMatch(/Уточнюйте|Уточняйте/);
       expect(await page.locator('.vbody .card').count(), 'обов’язки, вимоги, допомога та ін.').toBeGreaterThanOrEqual(3);
       const ld = await page.locator('script[type="application/ld+json"]').textContent();

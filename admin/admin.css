@@ -63,7 +63,7 @@ body.adm { background: var(--bg); padding-bottom: calc(96px + env(safe-area-inse
 .adm-add { justify-self: start; }
 .err { color: #b42318; font-size: 14px; font-weight: 600; }
 .err[hidden] { display: none; }
-.adm-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 4px; position: sticky; top: 64px; z-index: 10; }
+.adm-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
 .adm-tabs button { min-height: 44px; border: 0; border-radius: 10px; background: none; font: inherit; font-weight: 700; cursor: pointer; }
 .adm-tabs button[aria-selected="true"] { background: var(--navy); color: #fff; }
 .adm-form[data-lang="uk"] .only-ru, .adm-form[data-lang="ru"] .only-uk { display: none !important; }
@@ -84,7 +84,7 @@ body.adm { background: var(--bg); padding-bottom: calc(96px + env(safe-area-inse
 .adm-bar .btn { min-height: 48px; padding: 0 14px; }
 .adm-bar a.btn[hidden], .adm-bar button[hidden] { display: none; }
 
-.toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; background: var(--navy); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 600; max-width: calc(100% - 32px); box-shadow: 0 10px 30px rgba(11,24,48,.25); }
+.toast { position: fixed; left: 50%; top: calc(70px + env(safe-area-inset-top)); bottom: auto; transform: translateX(-50%); z-index: 60; background: var(--navy); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 600; max-width: calc(100% - 32px); box-shadow: 0 10px 30px rgba(11,24,48,.25); }
 .toast[hidden] { display: none; }
 .toast--err { background: #b42318; }
 
@@ -97,3 +97,33 @@ body.adm { background: var(--bg); padding-bottom: calc(96px + env(safe-area-inse
   .adm-item { grid-template-columns: minmax(0, 1fr) 190px; align-items: center; }
   .adm-modal { place-items: center; }
 }
+
+/* ---------- Виправлення за аудитом UI/UX (2026-12-10) ---------- */
+body.adm [hidden] { display: none !important; }
+.adm-login .err { color: #b42318; font-weight: 700; }
+body.adm .adm-form input, body.adm .adm-form textarea, body.adm .adm-form select, body.adm #q { font-weight: 500; }
+.adm-form ::placeholder, #q::placeholder { font-weight: 400; color: #8a93a3; }
+.adm-form [aria-invalid="true"] { border-color: #b42318 !important; box-shadow: 0 0 0 3px rgba(180,35,24,.15); }
+.adm-form label.f:has([aria-invalid="true"]) { color: #b42318; }
+.adm-bar .adm-wrap { flex-wrap: nowrap; align-items: center; }
+.adm-bar #save { flex: 1 1 auto; }
+.adm-menu { position: relative; }
+.adm-more-btn { width: 48px; padding: 0 !important; font-size: 22px; }
+.adm-menu__list { position: absolute; right: 0; bottom: calc(100% + 8px); display: grid; gap: 8px; min-width: 190px; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 14px 40px rgba(11,24,48,.18); }
+/* Панель ховається лише коли відкрита екранна клавіатура (видима висота помітно менша) */
+body.adm.kb-open .adm-bar { display: none; }
+body.adm.kb-open { padding-bottom: 0; }
+.btn:disabled, .btn[disabled] { opacity: .5; cursor: not-allowed; }
+.adm-more { border: 1px solid var(--line); background: #fff; border-radius: 18px; padding: 0 16px; }
+.adm-more summary { min-height: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-weight: 800; font-size: 18px; cursor: pointer; }
+.adm-more summary small { font-weight: 500; font-size: 13px; color: var(--muted); }
+.adm-more__in { display: grid; gap: 12px; padding: 4px 0 16px; }
+.adm-sub { font-weight: 700; margin: 4px 0 6px; }
+.adm-sub small { font-weight: 500; color: var(--muted); font-size: 13px; }
+.adm-file:focus-within { outline: 2px solid var(--teal); outline-offset: 2px; }
+.adm-expired { grid-column: 1 / -1; margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff7e0; color: #6b4a00; font-size: 14px; font-weight: 600; }
+.adm-link .adm-thumb { display: grid; place-items: center; font-size: 26px; margin: 0; color: inherit; }
+.adm-chips { flex-wrap: wrap; overflow: visible; }
+.adm-draft { background: #fff7e0; border: 1px solid #f1dca2; border-radius: 16px; padding: 14px; display: grid; gap: 10px; }
+.adm-draft p { margin: 0; font-weight: 600; color: #6b4a00; }
+@media (min-width: 720px) { .adm-tabs { position: sticky; top: 60px; z-index: 10; } }

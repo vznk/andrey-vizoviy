@@ -88,6 +88,21 @@ QUOTE_SRC_RU = {'Віза + склад Spedimex': 'Виза + склад Spedime
 # Розміри прев’ю скрінів відгуків (ширина, висота), щоб місце під них було зарезервоване ще до завантаження
 SHOT_SIZES = [(481, 640), (360, 640), (640, 586), (640, 518), (605, 640), (640, 595), (557, 640), (360, 640), (382, 640), (640, 464), (640, 445), (640, 341)]
 PARTNERS = ['Amazon', 'Temu', 'Shein', 'Spedimex', 'Inter Cars']
+# Логотипи з Wikimedia Commons (public domain, текстові знаки). Для Spedimex та Inter Cars файлів поки немає — назва текстом.
+BRAND_LOGOS = {'Amazon': '/img/brands/amazon.svg', 'Temu': '/img/brands/temu.svg', 'Shein': '/img/brands/shein.svg'}
+
+
+def brands_html(label):
+    """Стрічка «Наші люди працюють на складах»: логотипи плавно рухаються; друга копія — для безшовного кола."""
+    def item(n, hidden=False):
+        logo = BRAND_LOGOS.get(n)
+        inner = f'<img src="{logo}" alt="" width="120" height="32" loading="lazy" decoding="async">' if logo else f'<span class="brands__word">{n}</span>'
+        sr = '' if hidden else f'<span class="sr-only">{n}</span>'
+        return f'<li class="brands__item"{" aria-hidden=\"true\"" if hidden else ""}>{inner}{sr if logo else ""}</li>'
+    first = ''.join(item(n) for n in PARTNERS)
+    second = ''.join(item(n, True) for n in PARTNERS)
+    return (f'<div class="brands"><p class="brands__label">{label}</p><div class="brands__viewport">'
+            f'<ul class="brands__track">{first}{second}{first.replace("<li class=", "<li aria-hidden=\"true\" class=").replace("<span class=\"sr-only\">", "<span hidden>")}{second}</ul></div></div>')
 
 
 def page(key, L, **kw):
@@ -199,7 +214,7 @@ def build_home(B, L):
 </div></section>
 <section class="sec sec--gray serv" id="services"><div class="wrap"><div class="head"><div><span class="label">{x["serv_label"]}</span><h2>{x["serv_h"]}</h2></div></div>
   <div class="grid">{serv}</div>
-  <p class="partners" style="margin-top:28px;color:var(--muted);text-align:center">{x["partners"]}: <b style="color:var(--ink)">{" · ".join(PARTNERS)}</b></p></div></section>
+  {brands_html(x["partners"])}</div></section>
 {vac_section(B, L)}
 <section class="sec sec--gray" id="steps"><div class="wrap"><div class="head"><div><span class="label">{x["steps_label"]}</span><h2>{x["steps_h"]}</h2></div></div><ol class="steps">{steps}</ol></div></section>
 {B.lead_section(t)}
@@ -317,7 +332,7 @@ INNER['privacy'] = {
 }
 
 
-def build_inner(B, L, key, with_form=True):
+def build_inner(B, L, key, with_form=True, with_cta=True):
     t, x = T[L], INNER[key][L]
     pg = page(key, L, title=x['title'], desc=x['desc'], crumb=x['crumb'], h1=x['h1'], lead=x['lead'])
     secs = ''.join(f'<h2>{h}</h2><ul>' + ''.join(f'<li>{li}</li>' for li in items) + '</ul>' for h, items in x['sections'])
@@ -326,7 +341,8 @@ def build_inner(B, L, key, with_form=True):
         body += B.lead_section(t)
     if x['faq']:
         body += B.faq(x['faq'], t['faq_h'])
-    body += B.cta(t)
+    if with_cta:
+        body += B.cta(t)
     return pg, body, B.ld_page(pg, x['faq'] or None)
 
 
@@ -415,10 +431,10 @@ def vac_section(B, L, sid='vacancies', head=True):
     На головній без активних вакансій увесь блок між мітками VAC_SECTION прибирається."""
     l = VL[L]
     top = f'<h2 class="sr-only">{l["jobs_h"]}</h2>' if not head else f'<div class="head"><div><span class="label">{l["jobs_label"]}</span><h2>{l["jobs_h"]}</h2></div><a class="more" href="{P("jobs", L)}">{l["all_jobs"]} {B.i("arrow")}</a></div>'
-    if head:
-        top += f'<p class="swipe-hint">{T[L]["swipe"]}</p>'
+
     filters = '' if head else '<!--VAC_FILTERS-->'
-    sec = f'<section class="sec vacs" id="{sid}"><div class="wrap">{top}{filters}<div class="grid"><!--VACANCIES--></div></div></section>'
+    hint = f'<p class="swipe-hint">{T[L]["swipe"]}</p>' if head else ''
+    sec = f'<section class="sec vacs" id="{sid}"><div class="wrap">{top}{filters}<div class="grid"><!--VACANCIES--></div>{hint}</div></section>'
     return f'<!--VAC_SECTION-->{sec}<!--/VAC_SECTION-->' if head else sec
 
 
@@ -432,8 +448,8 @@ def build_all(B):
     out = []
     for L in ('uk', 'ru'):
         out.append(build_home(B, L))
-        out.append(build_inner(B, L, 'work'))
-        out.append(build_inner(B, L, 'visa'))
+        out.append(build_inner(B, L, 'work', with_cta=False))  # без «Готові поїхати?» (рішення 2026-12-10)
+        out.append(build_inner(B, L, 'visa', with_cta=False))
         out.append(build_jobs(B, L))
         out.append(build_reviews(B, L))
         out.append(build_inner(B, L, 'about', with_form=False))

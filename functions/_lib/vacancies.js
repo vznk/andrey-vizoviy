@@ -119,10 +119,19 @@ export async function createVacancy(db, input, now = new Date().toISOString()) {
   const r = normalize(input);
   if (!r.ok) throw Object.assign(new Error('invalid'), { errors: r.errors });
   const v = r.value;
-  const [su, sr] = await slugs(db, v);
-  const res = await db.prepare('INSERT INTO vacancies (slug_uk, slug_ru, status, partner, valid_until, photo, data, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(su, sr, v.status, v.partner, v.valid_until, v.photo, dataJson(v), now, now).run();
-  return res.meta.last_row_id;
+  // Якщо дві вакансії з однаковою назвою зберігають одночасно, адреса може збігтися: тоді беремо наступний номер.
+  for (let attempt = 0; ; attempt++) {
+    let [su, sr] = await slugs(db, v);
+    if (attempt) { su = `${su}-${attempt + 1}`; sr = `${sr}-${attempt + 1}`; [su, sr] = [await uniqueSlug(db, 'slug_uk', su), await uniqueSlug(db, 'slug_ru', sr)]; }
+    try {
+      const res = await db.prepare('INSERT INTO vacancies (slug_uk, slug_ru, status, partner, valid_until, photo, data, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(su, sr, v.status, v.partner, v.valid_until, v.photo, dataJson(v), now, now).run();
+      return res.meta.last_row_id;
+    } catch (e) {
+      if (attempt < 5 && /UNIQUE/i.test(String(e && e.message))) continue;
+      throw e;
+    }
+  }
 }
 
 export async function updateVacancy(db, id, input, now = new Date().toISOString()) {

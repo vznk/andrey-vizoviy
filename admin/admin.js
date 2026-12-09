@@ -22,25 +22,36 @@
   function today() { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Kyiv' }); }
 
   var toastTimer;
-  function toast(text, isErr) {
+  function toast(text, isErr, sticky) {
     var t = $('.toast');
     t.textContent = text;
     t.classList.toggle('toast--err', !!isErr);
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
+    if (!sticky) toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
   }
 
   function confirmBox(text, yes) {
     return new Promise(function (resolve) {
-      var m = $('#confirm');
+      var m = $('#confirm'), yesB = $('#confirm-yes'), noB = $('#confirm-no');
       $('#confirm-text').textContent = text;
-      $('#confirm-yes').textContent = yes || 'Видалити';
+      yesB.textContent = yes || 'Видалити';
       m.hidden = false;
-      $('#confirm-no').focus();
-      function done(v) { m.hidden = true; $('#confirm-yes').onclick = null; $('#confirm-no').onclick = null; resolve(v); }
-      $('#confirm-yes').onclick = function () { done(true); };
-      $('#confirm-no').onclick = function () { done(false); };
+      noB.focus();
+      function key(e) {
+        if (e.key === 'Escape') { e.preventDefault(); done(false); }
+        else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === noB ? yesB : noB).focus(); }
+      }
+      function outside(e) { if (!e.target.closest('.adm-modal__box')) done(false); }
+      function done(v) {
+        m.hidden = true; yesB.onclick = null; noB.onclick = null;
+        document.removeEventListener('keydown', key, true); m.removeEventListener('click', outside);
+        resolve(v);
+      }
+      yesB.onclick = function () { done(true); };
+      noB.onclick = function () { done(false); };
+      document.addEventListener('keydown', key, true);
+      m.addEventListener('click', outside);
     });
   }
 
@@ -85,8 +96,8 @@
       '<button class="btn btn--navy" type="button" id="login-btn">Увійти через Telegram</button>' +
       '<div id="login-wait" hidden>' +
       '<a class="btn btn--tg" id="tg-link" target="_blank" rel="noopener">Відкрити бота в Telegram</a>' +
-      '<p>У боті натисніть «Старт», потім поверніться сюди. Чекаю підтвердження…</p></div>' +
-      '<p class="err" id="login-err" hidden></p></main>';
+      '<p><b>Крок 2 з 2.</b> Відкрийте бота й натисніть «Старт», потім поверніться сюди. Чекаю підтвердження…</p></div>' +
+      '<p class="err" id="login-err" role="alert" hidden></p></main>';
     $('#login-btn').onclick = startLogin;
   }
 
@@ -175,13 +186,13 @@
     box.innerHTML = '<div class="adm-list" style="padding:0">' + list.map(function (v) {
       var thumb = v.photo ? '<img class="adm-thumb" src="/img/' + esc(v.photo) + '" alt="" width="64" height="64" loading="lazy">' : '<span class="adm-thumb" aria-hidden="true">💼</span>';
       var meta = [v.uk.city, payText(v), nextStart(v)].filter(Boolean).join(' · ');
-      var exp = v.expired ? ' (минула дата «Актуальна до»)' : '';
+      var exp = '';
       return '<div class="adm-item"><a class="adm-link" href="#/edit/' + v.id + '">' + thumb + '<div><b>' + esc(v.uk.title) +
         '<span class="adm-badge adm-badge--' + v.status + '">' + STATUS[v.status] + '</span></b><span>' + esc(meta + exp) + '</span>' +
         (v.partner ? '<span>Партнер: ' + esc(v.partner) + '</span>' : '') + '</div></a>' +
         '<select class="adm-status" data-id="' + v.id + '" aria-label="Статус вакансії ' + esc(v.uk.title) + '">' +
         Object.keys(STATUS).map(function (s) { return '<option value="' + s + '"' + (s === v.stored_status ? ' selected' : '') + '>' + STATUS[s] + '</option>'; }).join('') +
-        '</select></div>';
+        '</select>' + (v.expired ? '<p class="adm-expired">Минула дата «Актуальна до». Змініть її у вакансії, щоб вона знову з’явилася на сайті.</p>' : '') + '</div>';
     }).join('') + '</div>';
     $$('select.adm-status', box).forEach(function (sel) {
       sel.onchange = function () {
@@ -220,9 +231,9 @@
 
   function rateRow(r) {
     return '<div class="adm-rep__row" data-rate>' +
-      '<label class="f">Ставка, зл<input type="number" name="rate.amount" inputmode="decimal" step="0.01" min="0" value="' + esc(r.amount) + '"></label>' +
-      '<label class="f only-uk">Для кого <small>напр. «до 26 років, студенти»</small><input type="text" name="rate.uk" value="' + esc(r.uk) + '"></label>' +
-      '<label class="f only-ru">Для кого <small>RU</small><input type="text" name="rate.ru" value="' + esc(r.ru) + '"></label>' +
+      '<label class="f">Нетто, зл/год<input type="number" name="rate.amount" inputmode="decimal" step="0.01" min="0" value="' + esc(r.amount) + '" placeholder="27,5"></label>' +
+      '<label class="f only-uk">Кому ця ставка<input type="text" name="rate.uk" value="' + esc(r.uk) + '" placeholder="Напр.: студенти до 26 років"></label>' +
+      '<label class="f only-ru">Кому ця ставка <small>RU</small><input type="text" name="rate.ru" value="' + esc(r.ru) + '"></label>' +
       '<button class="adm-x" type="button" data-del aria-label="Прибрати ставку">×</button></div>';
   }
   function startRow(s) {
@@ -236,13 +247,13 @@
   }
   function photoBlock() {
     var v = state.vacancy;
-    return '<div class="adm-photo"><div id="photo-preview">' + (v.photo ? '<img src="/img/' + esc(v.photo) + '" alt="Головне фото">' : '') + '</div>' +
+    return '<p class="adm-sub">Головне фото <small>картка вакансії на сайті</small></p><div class="adm-photo"><div id="photo-preview">' + (v.photo ? '<img src="/img/' + esc(v.photo) + '" alt="Головне фото">' : '') + '</div>' +
       '<div class="adm-row"><span class="btn adm-file">' + (v.photo ? 'Замінити фото' : 'Додати головне фото') + '<input type="file" id="photo-input" accept="image/*" aria-label="Головне фото"></span>' +
       (v.photo ? '<button class="btn" type="button" id="photo-del">Прибрати</button>' : '') + '</div></div>';
   }
   function galleryBlock() {
     var g = state.vacancy.gallery;
-    return '<div class="adm-gal" id="gal">' + g.map(function (k, i) {
+    return '<p class="adm-sub">Житло та умови <small>галерея на сторінці вакансії</small></p><div class="adm-gal" id="gal">' + g.map(function (k, i) {
       return '<div><img src="/img/' + esc(k) + '" alt="Фото ' + (i + 1) + '"><button class="adm-x" type="button" data-gal-del="' + i + '" aria-label="Прибрати фото ' + (i + 1) + '">×</button></div>';
     }).join('') + '</div>' +
       (g.length < 8 ? '<span class="btn adm-file adm-add">+ Фото житла чи умов<input type="file" id="gallery-input" accept="image/*" multiple aria-label="Фото житла чи умов"></span>' : '') +
@@ -256,48 +267,39 @@
     app.innerHTML = topBar(isNew ? 'Нова вакансія' : x.uk.title, true) +
       '<form class="adm-wrap adm-form" id="vform" data-lang="uk" novalidate>' +
       '<div class="adm-tabs" role="tablist"><button type="button" role="tab" data-tab="uk" aria-selected="true">Українською</button><button type="button" role="tab" data-tab="ru" aria-selected="false">Російською</button></div>' +
-      '<div class="adm-tr"><button class="btn" type="button" id="translate"' + (state.me && state.me.translate ? '' : ' disabled') + '>Перекласти UA → RU</button>' +
-      '<p class="adm-hint" id="translate-hint">' + (state.me && state.me.translate ? 'Заповнить російські поля перекладом. Перевірте їх на вкладці «Російською».' : 'Переклад ще не підключено: потрібен ключ DeepL у налаштуваннях Cloudflare. Поки можна заповнити RU вручну або лишити порожнім (тоді покажеться українською).') + '</p></div>' +
+      '<div id="draft-box"></div>' +
+      '<div class="adm-tr only-ru"><button class="btn" type="button" id="translate"' + (state.me && state.me.translate ? '' : ' disabled') + '>Перекласти UA → RU</button>' +
+      '<p class="adm-hint" id="translate-hint">' + (state.me && state.me.translate ? 'Заповнить російські поля перекладом з української. Перевірте їх перед збереженням.' : 'Автопереклад поки вимкнено. Російську можна не заповнювати: на сайті покажеться українська.') + '</p></div>' +
 
       '<fieldset><legend>Основне</legend>' +
-      txt('title', 'Назва вакансії', { req: true, err: 'title', ph: 'Працівник складу (комплектація)' }) +
-      txt('city', 'Місто роботи', { req: true, err: 'city', ph: 'Вроцлав' }) +
+      txt('title', 'Назва вакансії', { req: true, err: 'title', ph: 'Напр.: Працівник складу (комплектація)' }) +
+      txt('city', 'Місто роботи', { req: true, err: 'city', ph: 'Напр.: Вроцлав' }) +
       '<label class="f">Сфера <small>для фільтра на сайті</small><select name="common.sphere">' + SPHERES.map(function (o) { return '<option value="' + o[0] + '"' + ((c.sphere || 'warehouse') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
-      txt('region', 'Воєводство', { ph: 'Нижньосілезьке воєводство' }) +
-      txt('near', 'Орієнтир, відстань', { ph: '90 км від Вроцлава' }) +
-      txt('living', 'Місце проживання', { hint: 'якщо інше, ніж місто роботи' }) +
       '</fieldset>' +
 
       '<fieldset><legend>Оплата</legend><div class="adm-rep" id="rates">' + c.rates.map(rateRow).join('') + '</div>' +
       '<p class="err" data-for="rates" hidden></p>' +
       '<button class="btn btn--sm adm-add" type="button" id="add-rate">+ Додати ставку</button>' +
-      txt('bonus', 'Премії', { ph: 'до 1000 зл на місяць' }) + '</fieldset>' +
+      txt('bonus', 'Премії', { ph: 'Напр.: до 1000 зл на місяць' }) + '</fieldset>' +
 
-      '<fieldset><legend>Графік</legend>' + txt('schedule', 'Графік', { req: true, err: 'schedule', ph: '10–12 год, 5–6 днів' }) +
-      txt('shifts', 'Зміни', { ph: '6:00–14:00, 14:00–22:00, 22:00–6:00' }) + '</fieldset>' +
+      '<fieldset><legend>Графік</legend>' + txt('schedule', 'Графік', { req: true, err: 'schedule', ph: 'Напр.: 10–12 год, 5–6 днів' }) + '</fieldset>' +
+
+      '<fieldset><legend>Житло</legend>' + chk('common.housing_free', 'Безкоштовно', c.housing_free) +
+      '<div class="adm-row"><label class="f">Ціна, зл/міс<input type="number" name="common.housing_price" inputmode="decimal" value="' + esc(c.housing_price == null ? '' : c.housing_price) + '"' + (c.housing_free ? ' disabled' : '') + '></label>' +
+      '<label class="f">Осіб у кімнаті<input type="text" name="common.housing_people" value="' + esc(c.housing_people) + '" placeholder="Напр.: 2–4"></label></div>' +
+      '<p class="err" data-for="housing" hidden></p>' + txt('housing_note', 'Примітка', { ph: 'Напр.: сімейні пари живуть окремо' }) + '</fieldset>' +
 
       '<fieldset><legend>Для кого</legend><div class="adm-checks">' + chk('common.men', 'Чоловіки', c.men) + chk('common.women', 'Жінки', c.women) + chk('common.couples', 'Пари', c.couples) + '</div>' +
       '<div class="adm-row"><label class="f">Вік від<input type="number" name="common.age_from" inputmode="numeric" value="' + esc(c.age_from == null ? '' : c.age_from) + '"></label>' +
       '<label class="f">Вік до<input type="number" name="common.age_to" inputmode="numeric" value="' + esc(c.age_to == null ? '' : c.age_to) + '"></label></div></fieldset>' +
 
-      '<fieldset><legend>Житло</legend>' + chk('common.housing_free', 'Безкоштовно', c.housing_free) +
-      '<div class="adm-row"><label class="f">Ціна, зл/міс<input type="number" name="common.housing_price" inputmode="decimal" value="' + esc(c.housing_price == null ? '' : c.housing_price) + '"' + (c.housing_free ? ' disabled' : '') + '></label>' +
-      '<label class="f">Осіб у кімнаті<input type="text" name="common.housing_people" value="' + esc(c.housing_people) + '" placeholder="2–4"></label></div>' +
-      '<p class="err" data-for="housing" hidden></p>' + txt('housing_note', 'Примітка', { ph: 'Сімейні пари живуть окремо' }) + '</fieldset>' +
-
-      '<fieldset><legend>Доїзд і переваги</legend>' + txt('transport', 'Доїзд', { ph: 'Безкоштовний автобус роботодавця' }) +
+      '<fieldset><legend>Доїзд і переваги</legend>' + txt('transport', 'Доїзд', { ph: 'Напр.: безкоштовний автобус роботодавця' }) +
       '<div class="adm-checks">' + PERKS.map(function (p) { return chk('perk.' + p[0], p[1], c.perks.indexOf(p[0]) > -1); }).join('') + '</div>' +
-      txt('perks_other', 'Інші переваги', { ph: 'Фрукти щочетверга' }) + '</fieldset>' +
-
-      '<fieldset><legend>Умови</legend>' +
-      '<label class="f">Договір<input type="text" name="common.contract" list="contracts" value="' + esc(c.contract) + '"></label>' +
-      '<datalist id="contracts"><option value="Umowa zlecenie"><option value="Umowa o pracę"><option value="Umowa tymczasowa"></datalist>' +
-      txt('min_term', 'Мінімальний строк', { ph: 'від 1 місяця' }) + txt('visa', 'Віза / документи', { ph: 'Робоча віза D або біометрія' }) + txt('language', 'Мова', { ph: 'Не потрібна' }) + '</fieldset>' +
+      txt('perks_other', 'Інші переваги', { ph: 'Напр.: фрукти щочетверга' }) + '</fieldset>' +
 
       '<fieldset><legend>Обов’язки і вимоги</legend>' +
       txt('duties', 'Обов’язки', { area: true, hint: 'кожен пункт з нового рядка' }) +
-      txt('reqs', 'Вимоги', { area: true, hint: 'кожен пункт з нового рядка' }) +
-      txt('extra', 'Додатково', { area: true, rows: 5, hint: 'виплата зарплати, їдальня тощо' }) + '</fieldset>' +
+      txt('reqs', 'Вимоги', { area: true, hint: 'кожен пункт з нового рядка' }) + '</fieldset>' +
 
       '<fieldset><legend>Виходи на роботу</legend><div class="adm-rep" id="starts">' + c.starts.map(startRow).join('') + '</div>' +
       '<button class="btn btn--sm adm-add" type="button" id="add-start">+ Додати дату</button>' +
@@ -305,8 +307,18 @@
 
       '<fieldset><legend>Фото</legend><div id="photo-box">' + photoBlock() + '</div><div id="gallery-box">' + galleryBlock() + '</div></fieldset>' +
 
-      '<fieldset><legend>Партнер</legend><label class="f">Партнер (роботодавець) <small>бачите лише ви, на сайті не показується</small>' +
-      '<input type="text" name="partner" value="' + esc(x.partner) + '"></label></fieldset>' +
+      '<details class="adm-more"' + (x.uk.region || x.uk.near || x.uk.living || x.uk.shifts || x.uk.extra || x.partner ? ' open' : '') + '><summary>Ще умови <small>необов’язково: воєводство, зміни, договір, партнер…</small></summary><div class="adm-more__in">' +
+      txt('region', 'Воєводство', { ph: 'Напр.: Нижньосілезьке воєводство' }) +
+      txt('near', 'Орієнтир, відстань', { ph: 'Напр.: 90 км від Вроцлава' }) +
+      txt('living', 'Місце проживання', { hint: 'якщо інше, ніж місто роботи' }) +
+      txt('shifts', 'Зміни', { ph: 'Напр.: 6:00–14:00, 14:00–22:00' }) +
+      '<label class="f">Договір<input type="text" name="common.contract" list="contracts" value="' + esc(c.contract) + '"></label>' +
+      '<datalist id="contracts"><option value="Umowa zlecenie"><option value="Umowa o pracę"><option value="Umowa tymczasowa"></datalist>' +
+      txt('min_term', 'Мінімальний строк', { ph: 'Напр.: від 1 місяця' }) + txt('visa', 'Віза / документи', { ph: 'Напр.: робоча віза D або біометрія' }) + txt('language', 'Мова', { ph: 'Напр.: не потрібна' }) +
+      txt('extra', 'Додатково', { area: true, rows: 5, hint: 'виплата зарплати, їдальня тощо' }) +
+      '<label class="f">Партнер (роботодавець) <small>бачите лише ви, на сайті не показується</small>' +
+      '<input type="text" name="partner" value="' + esc(x.partner) + '"></label>' +
+      '</div></details>' +
 
       '<fieldset><legend>Публікація</legend><div class="adm-radio">' + Object.keys(STATUS).map(function (s) {
         var hint = { active: 'на сайті й у пошуку', hidden: 'лише за прямим посиланням', inactive: 'знята з сайту' }[s];
@@ -317,16 +329,28 @@
 
       '<div class="adm-bar"><div class="adm-wrap">' +
       '<button class="btn btn--navy" type="button" id="save">Зберегти</button>' +
-      '<a class="btn" id="preview" target="_blank" rel="noopener"' + (isNew ? ' hidden' : ' href="/vakansii/' + esc(x.slug_uk) + '/"') + '>Переглянути</a>' +
-      '<button class="btn" type="button" id="copy"' + (isNew ? ' hidden' : '') + '>Копіювати</button>' +
-      '<button class="btn btn--danger" type="button" id="delete"' + (isNew ? ' hidden' : '') + '>Видалити</button>' +
+      (isNew ? '' : '<a class="btn" id="preview" target="_blank" rel="noopener" href="/vakansii/' + esc(x.slug_uk) + '/">Переглянути</a>' +
+        '<div class="adm-menu"><button class="btn adm-more-btn" type="button" id="more" aria-haspopup="menu" aria-expanded="false" aria-label="Ще дії">⋯</button>' +
+        '<div class="adm-menu__list" role="menu" hidden><button class="btn" type="button" role="menuitem" id="copy">Копіювати</button>' +
+        '<button class="btn btn--danger" type="button" role="menuitem" id="delete">Видалити</button></div></div>') +
       '</div></div>';
     bindForm();
   }
 
   function bindForm() {
     var f = $('#vform');
-    f.addEventListener('input', function () { state.dirty = true; });
+    f.addEventListener('input', function (e) {
+      state.dirty = true;
+      saveDraftSoon();
+      var t = e.target;
+      if (t.getAttribute && t.getAttribute('aria-invalid') === 'true') {
+        t.removeAttribute('aria-invalid');
+        var er = t.getAttribute('data-err') && $('.err[data-for="' + t.getAttribute('data-err') + '"]');
+        if (er) er.hidden = true;
+      }
+    });
+    f.addEventListener('change', function () { state.dirty = true; saveDraftSoon(); });
+    showDraftOffer();
     $$('[data-tab]').forEach(function (b) {
       b.onclick = function () {
         f.setAttribute('data-lang', b.getAttribute('data-tab'));
@@ -346,12 +370,20 @@
     bindPhotos();
     $('#save').onclick = save;
     $('#translate').onclick = translate;
-    $('#copy').onclick = copy;
-    $('#delete').onclick = del;
+    var more = $('#more');
+    if (more) {
+      var list = $('.adm-menu__list');
+      var closeMenu = function () { list.hidden = true; more.setAttribute('aria-expanded', 'false'); };
+      more.onclick = function (e) { e.stopPropagation(); list.hidden = !list.hidden; more.setAttribute('aria-expanded', String(!list.hidden)); if (!list.hidden) $('#copy').focus(); };
+      document.addEventListener('click', function (e) { if (!e.target.closest('.adm-menu')) closeMenu(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !list.hidden) { closeMenu(); more.focus(); } });
+      $('#copy').onclick = function () { closeMenu(); copy(); };
+      $('#delete').onclick = function () { closeMenu(); del(); };
+    }
     $('#back').onclick = function (e) {
       if (!state.dirty) return;
       e.preventDefault();
-      confirmBox('Є незбережені зміни. Вийти без збереження?', 'Вийти').then(function (y) { if (y) { state.dirty = false; location.hash = '#/'; } });
+      confirmBox('Є незбережені зміни. Вийти без збереження?', 'Вийти').then(function (y) { if (y) { state.dirty = false; clearDraft(); location.hash = '#/'; } });
     };
   }
 
@@ -366,8 +398,8 @@
     var gi = $('#gallery-input');
     if (gi) gi.onchange = function () {
       var files = Array.prototype.slice.call(gi.files, 0, 8 - state.vacancy.gallery.length);
-      files.reduce(function (p, file) {
-        return p.then(function () { return uploadImage(file).then(function (key) { state.vacancy.gallery.push(key); }); });
+      files.reduce(function (p, file, i) {
+        return p.then(function () { return uploadImage(file, 'Завантажую ' + (i + 1) + ' з ' + files.length + '…').then(function (key) { state.vacancy.gallery.push(key); }); });
       }, Promise.resolve()).then(function () { state.dirty = true; $('#gallery-box').innerHTML = galleryBlock(); bindPhotos(); }).catch(function () { $('#gallery-box').innerHTML = galleryBlock(); bindPhotos(); });
     };
     $$('[data-gal-del]').forEach(function (b) {
@@ -376,8 +408,9 @@
   }
 
   // Стискаємо фото в браузері: до 1600 px по довшій стороні, webp (або jpeg, якщо браузер не вміє webp).
-  function uploadImage(file) {
-    toast('Завантажую фото…');
+  function uploadImage(file, label) {
+    toast(label || 'Завантажую фото…', false, true);
+    $$('.adm-file input').forEach(function (i) { i.disabled = true; });
     return new Promise(function (resolve, reject) {
       var img = new Image();
       var url = URL.createObjectURL(file);
@@ -398,7 +431,8 @@
       img.src = url;
       function send(blob) {
         api('POST', '/api/admin/upload', undefined, blob).then(function (r) {
-          if (!r.ok) { toast(r.status === 413 ? 'Фото завелике' : 'Не вдалося завантажити фото', true); return reject(new Error('upload')); }
+          if (!r.ok) { $$('.adm-file input').forEach(function (i) { i.disabled = false; }); toast(r.status === 413 ? 'Фото завелике' : 'Не вдалося завантажити фото', true); return reject(new Error('upload')); }
+          $$('.adm-file input').forEach(function (i) { i.disabled = false; });
           toast('Фото додано');
           resolve(r.data.key);
         }).catch(reject);
@@ -439,20 +473,56 @@
     };
   }
 
+  var ERR_FIELD = { title: 'uk.title', city: 'uk.city', schedule: 'uk.schedule', rates: 'rate.amount', housing: 'common.housing_price' };
+  var ERR_NAME = { title: 'назва', city: 'місто', rates: 'ставка', schedule: 'графік', housing: 'житло' };
   function showErrors(errors) {
     $$('.err[data-for]').forEach(function (e) { e.hidden = true; e.textContent = ''; });
-    var first = null;
-    Object.keys(errors || {}).forEach(function (k) {
+    $$('#vform [aria-invalid]').forEach(function (e) { e.removeAttribute('aria-invalid'); });
+    var first = null, names = [];
+    ['title', 'city', 'rates', 'schedule', 'housing'].forEach(function (k) {
+      if (!errors || !errors[k]) return;
       var e = $('.err[data-for="' + k + '"]');
-      if (!e) return;
-      e.textContent = errors[k]; e.hidden = false;
-      first = first || e;
+      if (e) { e.textContent = errors[k]; e.hidden = false; e.id = 'err-' + k; }
+      var fld = $('#vform [name="' + ERR_FIELD[k] + '"]');
+      if (k === 'housing' && fld && fld.disabled) fld = $('#vform [name="common.housing_free"]');
+      if (fld) { fld.setAttribute('aria-invalid', 'true'); fld.setAttribute('aria-describedby', 'err-' + k); fld.setAttribute('data-err', k); first = first || fld; }
+      names.push(ERR_NAME[k]);
     });
     if (first) {
       $('#vform').setAttribute('data-lang', 'uk');
       $$('[data-tab]').forEach(function (x) { x.setAttribute('aria-selected', String(x.getAttribute('data-tab') === 'uk')); });
+      first.focus({ preventScroll: true });
       first.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
+    return names;
+  }
+
+  // ---------- Чернетка: зберігаємо на телефоні, щоб не втратити заповнене ----------
+  var draftTimer;
+  function draftKey() { return 'adm-draft:' + (state.vacancy && state.vacancy.id ? state.vacancy.id : 'new'); }
+  function saveDraftSoon() {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(function () {
+      try { localStorage.setItem(draftKey(), JSON.stringify({ at: Date.now(), data: collect() })); } catch (e) {}
+    }, 400);
+  }
+  function clearDraft() { clearTimeout(draftTimer); try { localStorage.removeItem(draftKey()); } catch (e) {} }
+  function showDraftOffer() {
+    var raw; try { raw = localStorage.getItem(draftKey()); } catch (e) {}
+    if (!raw) return;
+    var d; try { d = JSON.parse(raw); } catch (e) { return; }
+    var box = $('#draft-box');
+    var when = new Date(d.at).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    box.innerHTML = '<div class="adm-draft" role="status"><p>Є незбережена чернетка від ' + esc(when) + '.</p>' +
+      '<div class="adm-row"><button class="btn btn--navy btn--sm" type="button" id="draft-restore">Відновити</button><button class="btn btn--sm" type="button" id="draft-drop">Видалити чернетку</button></div></div>';
+    $('#draft-restore').onclick = function () {
+      var v = state.vacancy, merged = Object.assign({}, v, d.data, { id: v.id, slug_uk: v.slug_uk, slug_ru: v.slug_ru, stored_status: d.data.status });
+      renderForm(merged);
+      $('#draft-box').innerHTML = '';
+      state.dirty = true;
+      toast('Чернетку відновлено. Не забудьте зберегти.');
+    };
+    $('#draft-drop').onclick = function () { clearDraft(); box.innerHTML = ''; };
   }
 
   function save() {
@@ -460,9 +530,10 @@
     var btn = $('#save'); btn.disabled = true;
     api(id ? 'PUT' : 'POST', id ? '/api/admin/vacancies/' + id : '/api/admin/vacancies', body).then(function (r) {
       btn.disabled = false;
-      if (r.status === 400 && r.data.errors) { showErrors(r.data.errors); return toast('Перевірте позначені поля', true); }
+      if (r.status === 400 && r.data.errors) { var names = showErrors(r.data.errors); return toast('Не заповнено: ' + names.join(', '), true); }
       if (!r.ok) return toast('Не вдалося зберегти', true);
       state.dirty = false;
+      clearDraft();
       toast('Збережено');
       var nid = id || r.data.id;
       if (!id) { location.hash = '#/edit/' + nid; return; }
@@ -473,6 +544,10 @@
 
   function translate() {
     var body = collect();
+    var filled = Object.keys(body.ru).some(function (k) { var v = body.ru[k]; return Array.isArray(v) ? v.length : v; });
+    if (filled && !translate.ok) {
+      return confirmBox('Російські поля вже заповнені. Замінити їх перекладом?', 'Замінити').then(function (y) { if (y) { translate.ok = true; translate(); translate.ok = false; } });
+    }
     var b = $('#translate'); b.disabled = true; b.textContent = 'Перекладаю…';
     api('POST', '/api/admin/translate', { uk: body.uk, rates: body.common.rates }).then(function (r) {
       b.disabled = false; b.textContent = 'Перекласти UA → RU';
@@ -509,6 +584,7 @@
       api('DELETE', '/api/admin/vacancies/' + state.vacancy.id).then(function (r) {
         if (!r.ok) return toast('Не вдалося видалити', true);
         state.dirty = false;
+        clearDraft();
         location.hash = '#/';
         toast('Видалено');
       }).catch(function () {});
@@ -540,7 +616,32 @@
     }).catch(function () {});
   }
 
-  window.addEventListener('hashchange', route);
-  window.addEventListener('beforeunload', function (e) { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
+  // «Назад» браузера чи свайп: якщо у формі є незбережені зміни — питаємо (чернетка й так зберігається на телефоні).
+  var curHash = location.hash || '#/';
+  // Екранна клавіатура: видима висота помітно менша за звичну → ховаємо нижню панель, щоб не забирала місце.
+  var fullH = window.innerHeight;
+  function kbCheck() {
+    var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    var a = document.activeElement;
+    var typing = a && a.closest && a.closest('.adm-form') && a.matches('input, textarea');
+    if (!typing) fullH = Math.max(fullH, h);
+    document.body.classList.toggle('kb-open', !!typing && h < fullH * 0.75);
+  }
+  (window.visualViewport || window).addEventListener('resize', kbCheck);
+  document.addEventListener('focusin', kbCheck);
+  document.addEventListener('focusout', function () { setTimeout(kbCheck, 50); });
+
+  window.addEventListener('hashchange', function () {
+    var next = location.hash || '#/';
+    if (state.dirty && /^#\/(new|edit\/\d+)$/.test(curHash) && next !== curHash) {
+      history.replaceState(null, '', curHash);
+      confirmBox('Є незбережені зміни. Вийти без збереження? Чернетка лишиться на цьому телефоні.', 'Вийти').then(function (y) {
+        if (y) { state.dirty = false; curHash = next; location.hash = next; }
+      });
+      return;
+    }
+    curHash = next;
+    route();
+  });
   boot();
 })();
