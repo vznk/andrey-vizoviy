@@ -26,18 +26,31 @@ function kyivTime(date = new Date()) {
   return new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(date);
 }
 
-function message(d) {
+// Номер без пробілів у міжнародному форматі: Telegram сам робить його клікабельним.
+function normPhone(p) {
+  const d = p.replace(/\D/g, '');
+  if (d.startsWith('380')) return '+' + d;
+  if (d.length === 10 && d.startsWith('0')) return '+38' + d;
+  return '+' + d;
+}
+
+const ICON = { work: '💼', work_visa: '💼🛂', visa: '🛂', other: '❓' };
+
+function message(d, origin) {
+  const phone = normPhone(d.phone);
+  const pageUrl = origin + (d.page || '/');
   const lines = [
-    '🆕 <b>Заявка з сайту</b>',
+    `🔥 <b>Нова заявка</b> · ${ICON[d.interest]} <b>${INTEREST[d.interest]}</b>`,
     '',
-    `👤 ${d.name ? esc(d.name) : '<i>без імені</i>'}`,
-    `📞 ${esc(d.phone)}`,
-    `💬 Зв’язок: <b>${CONTACT[d.contact]}</b>`,
-    `🎯 Цікавить: ${INTEREST[d.interest]}`,
+    `👤 <b>${d.name ? esc(d.name) : 'Без імені'}</b>`,
+    `📞 ${phone}`,
+    `💬 Зручно: <b>${CONTACT[d.contact]}</b>`,
   ];
-  if (d.vacancy) lines.push(`💼 Вакансія: ${esc(d.vacancy)}`);
-  lines.push('', `🌐 ${LANG[d.lang]} · ${esc(d.page || '/')}`, `🕒 ${kyivTime()}`);
-  return lines.join('\n');
+  if (d.vacancy) lines.push(`📌 Вакансія: <a href="${esc(pageUrl)}">${esc(d.vacancy)}</a>`);
+  lines.push('', `<i>${LANG[d.lang]} · ${esc(d.page || '/')} · ${kyivTime()}</i>`);
+  const kb = [];
+  if (d.contact === 'telegram') kb.push([{ text: '✈️ Написати в Telegram', url: `https://t.me/${phone}` }]);
+  return { text: lines.join('\n'), keyboard: kb };
 }
 
 async function turnstileOk(secret, token, ip) {
@@ -73,11 +86,15 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, error: 'captcha' }, 403);
   }
 
+  const m = message(d, new URL(request.url).origin);
   try {
     const r = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: env.TG_CHAT_ID, text: message(d), parse_mode: 'HTML', disable_web_page_preview: true }),
+      body: JSON.stringify({
+        chat_id: env.TG_CHAT_ID, text: m.text, parse_mode: 'HTML', link_preview_options: { is_disabled: true },
+        ...(m.keyboard.length ? { reply_markup: { inline_keyboard: m.keyboard } } : {}),
+      }),
     });
     const res = await r.json().catch(() => ({}));
     if (!r.ok || !res.ok) {

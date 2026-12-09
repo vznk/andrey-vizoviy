@@ -36,7 +36,7 @@ describe('1. правильна заявка', () => {
     const msg = JSON.parse(init.body);
     expect(msg.chat_id).toBe('-1001');
     expect(msg.parse_mode).toBe('HTML');
-    for (const s of ['Олена', '+380 67 123 45 67', 'Telegram', 'Робота й віза', 'Працівник складу', 'UA', '/vakansii/']) expect(msg.text).toContain(s);
+    for (const s of ['Олена', 'Telegram', 'Робота й віза', 'Працівник складу', 'UA', '/vakansii/']) expect(msg.text).toContain(s);
     expect(msg.text).toMatch(/\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}/);
   });
   test('без вакансії рядка «Вакансія» немає; спосіб «Дзвінок» підписаний', async () => {
@@ -116,4 +116,33 @@ test('7. немає налаштувань бота → 500', async () => {
   const r = await call(GOOD, {});
   expect(r.status).toBe(500);
   expect(tgCalls()).toHaveLength(0);
+});
+
+describe('9. вигляд заявки в Telegram (рішення 2026-12-09)', () => {
+  const sendBody = () => JSON.parse(tgCalls()[0][1].body);
+  for (const [input, norm] of [['+380 67 123 45 67', '+380671234567'], ['067 123 45 67', '+380671234567'], ['380671234567', '+380671234567'], ['+48 512 345 678', '+48512345678']]) {
+    test(`номер ${input} → ${norm} без пробілів (Telegram робить його клікабельним)`, async () => {
+      await call({ ...GOOD, phone: input });
+      expect(sendBody().text).toContain(norm);
+    });
+  }
+  test('спосіб Telegram → кнопка «Написати в Telegram» з номером', async () => {
+    await call(GOOD);
+    const btn = sendBody().reply_markup.inline_keyboard.flat().find((b) => b.url.startsWith('https://t.me/'));
+    expect(btn.url).toBe('https://t.me/+380671234567');
+    expect(btn.text).toContain('Telegram');
+  });
+  test('спосіб Дзвінок → без кнопки Telegram', async () => {
+    await call({ ...GOOD, contact: 'call' });
+    const kb = sendBody().reply_markup?.inline_keyboard?.flat() || [];
+    expect(kb.some((b) => b.url.startsWith('https://t.me/'))).toBe(false);
+  });
+  test('вакансія — посилання на сторінку, з якої прийшла заявка', async () => {
+    await call({ ...GOOD, page: '/vakansii/pratsivnyk-skladu-komplektatsiia/' });
+    expect(sendBody().text).toContain('<a href="https://site.test/vakansii/pratsivnyk-skladu-komplektatsiia/">Працівник складу</a>');
+  });
+  test('заголовок показує, що цікавить людину', async () => {
+    await call(GOOD);
+    expect(sendBody().text.split('\n')[0]).toContain('Робота й віза');
+  });
 });
