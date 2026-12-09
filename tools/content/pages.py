@@ -6,6 +6,8 @@
 import json
 import os
 
+from content.vacancies import VACANCIES, LABELS as VL
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Пари адрес: однаковий ключ = та сама сторінка двома мовами
@@ -48,6 +50,7 @@ T['uk'] = dict(
     lead_ticks=['Без зобов’язань, просто консультація', 'Відповідаємо особисто, без ботів', 'Ваші дані не передаємо третім особам'],
     cta_h='Готові поїхати?', cta_p='Зателефонуйте або напишіть у зручний месенджер, і я підберу вакансію та підкажу, як оформити візу.',
     faq_h='Часті запитання',
+    vacancy_label='Вакансія',
 )
 T['ru'] = dict(
     home='/ru/', home_label='Главная', crumbs='Навигация', nav_label='Меню', lang_label='Язык', menu='Меню', close='Закрыть', call='Позвонить',
@@ -72,6 +75,7 @@ T['ru'] = dict(
     lead_ticks=['Без обязательств, просто консультация', 'Отвечаем лично, без ботов', 'Ваши данные не передаём третьим лицам'],
     cta_h='Готовы ехать?', cta_p='Позвоните или напишите в удобный мессенджер, и я подберу вакансию и подскажу, как оформить визу.',
     faq_h='Частые вопросы',
+    vacancy_label='Вакансия',
 )
 
 QUOTES = json.load(open(os.path.join(HERE, 'quotes.json'), encoding='utf-8'))
@@ -192,7 +196,8 @@ def build_home(B, L):
 <section class="sec sec--gray serv" id="services"><div class="wrap"><div class="head"><div><span class="label">{x["serv_label"]}</span><h2>{x["serv_h"]}</h2></div></div>
   <div class="grid">{serv}</div>
   <p class="partners" style="margin-top:28px;color:var(--muted);text-align:center">{x["partners"]}: <b style="color:var(--ink)">{" · ".join(PARTNERS)}</b></p></div></section>
-<section class="sec" id="steps"><div class="wrap"><div class="head"><div><span class="label">{x["steps_label"]}</span><h2>{x["steps_h"]}</h2></div></div><ol class="steps">{steps}</ol></div></section>
+{vac_section(B, L)}
+<section class="sec sec--gray" id="steps"><div class="wrap"><div class="head"><div><span class="label">{x["steps_label"]}</span><h2>{x["steps_h"]}</h2></div></div><ol class="steps">{steps}</ol></div></section>
 {B.lead_section(t)}
 <section class="sec sec--gray revs" id="reviews"><div class="wrap"><div class="head"><div><span class="label">{x["rev_label"]}</span><h2>{x["rev_h"]}</h2></div><a class="more" href="{P("reviews", L)}">{x["all_rev"]} {B.i("arrow")}</a></div>
   <div class="grid">{quotes_html(B, L, 3)}</div>
@@ -401,13 +406,70 @@ def build_guide(B, L, key):
     return pg, body, meta['ld']
 
 
+def vac_path(v, L):
+    return f"/vakansii/{v['slug']}/" if L == 'uk' else f"/ru/vakansii/{v['slug_ru']}/"
+
+
+def vac_card(B, L, v):
+    d, l = v[L], VL[L]
+    tags = f'<span class="tag tag--demo">{l["demo"]}</span>' + ''.join(f'<span class="tag">{x}</span>' for x in d['tags'])
+    return f'''<article class="card vac"><div class="tags">{tags}</div><h3>{d["title"]}</h3>
+  <div class="vac__pay">{d["pay"]} зл <small>{l["per"]}</small></div>
+  <div class="vac__meta"><span>{B.i("pin")} {d["city"]}</span><span>{B.i("clock")} {d["schedule"]}</span><span>{B.i("home")} {d["housing_short"]}</span></div>
+  <a class="more vac__more" href="{vac_path(v, L)}">{l["more"]} {B.i("arrow")}</a></article>'''
+
+
+def vac_section(B, L, sid='vacancies', head=True):
+    l = VL[L]
+    cards = ''.join(vac_card(B, L, v) for v in VACANCIES)
+    top = f'<div class="head"><div><span class="label">{l["jobs_label"]}</span><h2>{l["jobs_h"]}</h2></div><a class="more" href="{P("jobs", L)}">{l["all_jobs"]} {B.i("arrow")}</a></div>' if head else ''
+    return f'<section class="sec vacs" id="{sid}"><div class="wrap">{top}<div class="grid">{cards}</div></div></section>'
+
+
+def build_vacancy(B, L, v):
+    t, d, l = T[L], v[L], VL[L]
+    other = [x for x in VACANCIES if x is not v]
+    pg = dict(key='vac', lang=L, path=vac_path(v, L), pair=vac_path(v, 'ru' if L == 'uk' else 'uk'), noindex=True,
+              title=f'{d["title"]}, {d["city"]} | Вакансія' if L == 'uk' else f'{d["title"]}, {d["city"]} | Вакансия',
+              desc=f'{d["title"]} у місті {d["city"]}: {d["pay"]} зл/год нетто, {d["schedule"]}, житло {d["housing"]}.' if L == 'uk'
+              else f'{d["title"]} в городе {d["city"]}: {d["pay"]} зл/час нетто, {d["schedule"]}, жильё {d["housing"]}.', crumb=d['title'])
+    tags = f'<span class="tag tag--demo">{l["demo"]}</span>' + ''.join(f'<span class="tag">{x}</span>' for x in d['tags'])
+    facts = [(l['schedule'], d['schedule']), (l['contract'], d['contract']), (l['housing'], d['housing']), (l['transport'], d['transport']),
+             (l['start'], d['start']), (l['term'], d['term']), (l['visa'], d['visa']), (l['language'], d['language'])]
+    dl = ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in facts)
+    ul = lambda items: '<ul>' + ''.join(f'<li>{x}</li>' for x in items) + '</ul>'
+    student = f'<p class="vstud">{d["student"]}</p>' if d['student'] else ''
+    crumbs = f'<nav class="crumbs" aria-label="{t["crumbs"]}"><a href="{t["home"]}">{t["home_label"]}</a> / <a href="{P("jobs", L)}">{l["jobs_label"]}</a> / {d["title"]}</nav>'
+    body = f'''<section class="phead vacpage"><div class="wrap">{crumbs}<p class="note">{l["demo_note"]}</p>
+<div class="vgrid"><div>
+  <div class="vhead"><div class="tags">{tags}</div><h1>{d["title"]}</h1><p class="vcity">{B.i("pin")} {d["city"]}, {d["region"]}</p>
+    <div class="vpay">{d["pay"]} зл <small>{l["per"]}</small></div>{student}
+    <dl class="facts">{dl}</dl></div>
+  <div class="vbody"><div class="card"><h2>{l["duties"]}</h2>{ul(d["duties"])}</div><div class="card"><h2>{l["reqs"]}</h2>{ul(d["reqs"])}</div><div class="card"><h2>{l["help"]}</h2>{ul(l["help_items"])}</div></div>
+</div>
+<aside class="side"><div class="card apply"><b>{l["apply_h"]}</b><p>{l["apply_p"]}</p>
+  <button class="btn btn--navy" type="button" data-lead="vacancy" data-vacancy="{d["title"]}">{t["lead_btn"]}</button>
+  <a class="btn" href="tel:{B.PHONE}">{B.i("phone")} {l["call"]}</a>
+  <div class="msg"><a class="btn btn--tg" href="{B.TG_CHAT}" target="_blank" rel="noopener">{B.i("tg")} Telegram</a><a class="btn btn--viber" href="{B.VIBER}">{B.i("viber")} Viber</a></div>
+  <p class="upd">{l["updated"]}</p></div></aside>
+</div></div></section>
+<section class="sec vacs" style="padding-top:24px"><div class="wrap"><div class="head"><div><span class="label">{l["similar_label"]}</span><h2>{l["similar"]}</h2></div></div><div class="grid">{''.join(vac_card(B, L, x) for x in other)}</div></div></section>''' + B.cta(t)
+    return pg, body, B.ld_page(pg)
+
+
+def build_jobs(B, L):
+    pg, body, ld = build_inner(B, L, 'jobs')
+    head_end = body.index('</section>') + len('</section>')
+    return pg, body[:head_end] + vac_section(B, L, 'list', head=False) + body[head_end:], ld
+
+
 def build_all(B):
     out = []
     for L in ('uk', 'ru'):
         out.append(build_home(B, L))
         out.append(build_inner(B, L, 'work'))
         out.append(build_inner(B, L, 'visa'))
-        out.append(build_inner(B, L, 'jobs'))
+        out.append(build_jobs(B, L))
         out.append(build_reviews(B, L))
         out.append(build_inner(B, L, 'about', with_form=False))
         out.append(build_contacts(B, L))
@@ -415,6 +477,8 @@ def build_all(B):
         out.append(build_blog(B, L))
         out.append(build_guide(B, L, 'g_verify'))
         out.append(build_guide(B, L, 'g_docs'))
+        for v in VACANCIES:
+            out.append(build_vacancy(B, L, v))
     return out
 
 

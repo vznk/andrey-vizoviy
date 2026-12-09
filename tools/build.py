@@ -45,6 +45,8 @@ ICONS = {
     'case': '<rect x="3" y="7" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     'menu': '<path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     'close': '<path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+    'clock': '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    'home': '<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
     'pin': '<path fill="none" stroke="currentColor" stroke-width="2" d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/>',
 }
 
@@ -177,7 +179,7 @@ def modal(t):
     return f'''<div class="modal" id="lead" data-lead-box role="dialog" aria-modal="true" aria-labelledby="lead-title" hidden>
     <div class="modal__shade"></div>
     <div class="modal__box"><div class="modal__grab"></div>
-      <div class="modal__head"><div><h2 id="lead-title">{t["modal_h"]}</h2><p>{t["modal_p"]}</p></div><button class="x" type="button" aria-label="{t["close"]}">{i("close")}</button></div>
+      <div class="modal__head"><div><h2 id="lead-title">{t["modal_h"]}</h2><p>{t["modal_p"]}</p><p class="lead__vac" data-label="{t["vacancy_label"]}" hidden></p></div><button class="x" type="button" aria-label="{t["close"]}">{i("close")}</button></div>
       {lead_form(t, "m")}
     </div>
   </div>'''
@@ -226,7 +228,7 @@ def layout(page, body, ld):
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{page["title"]}</title>
   <meta name="description" content="{page["desc"]}">
-  <meta name="theme-color" content="#0b1830">
+  <meta name="theme-color" content="#0b1830">{chr(10) + '  <meta name="robots" content="noindex, follow">' if page.get('noindex') else ''}
   <link rel="canonical" href="{url}">
   <link rel="alternate" hreflang="uk" href="{ORIGIN + ua}">
   <link rel="alternate" hreflang="ru" href="{ORIGIN + ru}">
@@ -321,7 +323,7 @@ def main():
     # Карта сайту: кожна сторінка з парою іншою мовою
     urls = []
     for page, _ in built:
-        if page['lang'] != 'uk':
+        if page['lang'] != 'uk' or page.get('noindex'):
             continue
         ua, ru = ORIGIN + page['path'], ORIGIN + page['pair']
         for loc in (ua, ru):
@@ -336,7 +338,7 @@ def main():
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
         'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + '\n'.join(urls) + '\n</urlset>\n')
 
-    open('llms.txt', 'w', encoding='utf-8').write(C.llms(ORIGIN, [p for p, _ in built if p['lang'] == 'uk']))
+    open('llms.txt', 'w', encoding='utf-8').write(C.llms(ORIGIN, [p for p, _ in built if p['lang'] == 'uk' and not p.get('noindex')]))
     for page, out in built:
         print(f'{out:48} {len(page["title"]):3} {len(page["desc"]):4}  {page["title"]}')
 

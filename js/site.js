@@ -102,6 +102,8 @@
     resetForm(modal);
     var v = modal.querySelector('[name="vacancy"]');
     if (v) v.value = vacancy || '';
+    var vl = modal.querySelector('.lead__vac');
+    if (vl) { vl.hidden = !vacancy; vl.textContent = vacancy ? vl.getAttribute('data-label') + ': ' + vacancy : ''; }
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
     setTimeout(function () { modal.querySelector('[name="name"]').focus(); }, 50);
