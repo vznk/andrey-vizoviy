@@ -5,9 +5,11 @@
   "scripts": {
     "build": "python3 tools/build.py",
     "serve": "python3 -m http.server 8790",
-    "test": "playwright test"
+    "test": "vitest run && playwright test",
+    "test:unit": "vitest run"
   },
   "devDependencies": {
-    "@playwright/test": "1.55.0"
+    "@playwright/test": "1.55.0",
+    "vitest": "3.2.7"
   }
 }

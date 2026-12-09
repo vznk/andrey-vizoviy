@@ -179,3 +179,24 @@ test.describe('тестові вакансії (до етапу 2)', () => {
     });
   }
 });
+
+test.describe('захист від спаму (етап 2, крок 1)', () => {
+  test('у формах є приховане поле-пастка, людина його не бачить, заявка передає його порожнім', async ({ page }) => {
+    let sent = null;
+    await page.route('**/api/lead', (r) => { sent = JSON.parse(r.request().postData()); r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
+    await page.goto('/');
+    for (const f of ['#lead', '#lead-inline']) {
+      const hp = page.locator(`${f} [name="website"]`);
+      await expect(hp).toHaveCount(1);
+      await expect(hp).toBeHidden();
+      await expect(hp).toHaveAttribute('tabindex', '-1');
+      await expect(hp).toHaveAttribute('autocomplete', 'off');
+    }
+    await page.locator('header [data-lead]').first().click();
+    await page.locator('#lead [name="name"]').fill('Олена');
+    await page.locator('#lead [name="phone"]').fill('+380671234567');
+    await page.locator('#lead [type="submit"]').click();
+    await expect(page.locator('#lead .lead__ok')).toBeVisible();
+    expect(sent).toMatchObject({ website: '' });
+  });
+});

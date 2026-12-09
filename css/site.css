@@ -167,6 +167,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .lead-card .checks { border: 0; padding: 0; margin-top: 22px; }
 .lform { display: grid; gap: 16px; }
 .lform[hidden] { display: none; }
+.lform .hp { position: absolute; left: -9999px; width: 1px; height: 1px; visibility: hidden; }
 .lform label.f { display: grid; gap: 6px; font-size: 14px; font-weight: 700; }
 .lform input[type="text"], .lform input[type="tel"],   width: 100%; min-width: 0; height: 54px; padding: 0 16px; border: 1.5px solid var(--field); border-radius: 14px; background: #fff; font-size: 17px; font-weight: 500;
 }

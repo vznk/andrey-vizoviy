@@ -141,6 +141,7 @@ def lead_form(t, uid):
     """Поля заявки. uid розрізняє форму у вікні та вбудовану (різні id полів)."""
     c, n = t['contact'], t['interest']
     return f'''<form class="lform" novalidate>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="row">
         <label class="f" for="{uid}-name">{t["f_name"]}<input id="{uid}-name" type="text" name="name" autocomplete="given-name" placeholder="{t["f_name_ph"]}"></label>
         <label class="f" for="{uid}-phone">{t["f_phone"]}<input id="{uid}-phone" type="tel" name="phone" autocomplete="tel" placeholder="+380" required aria-describedby="{uid}-perr"></label>

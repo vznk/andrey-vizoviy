@@ -3,6 +3,7 @@ const { defineConfig } = require('@playwright/test');
 
 module.exports = defineConfig({
   testDir: 'tests',
+  testIgnore: 'unit/**',
   timeout: 60_000,
   fullyParallel: true,
   workers: 4,
