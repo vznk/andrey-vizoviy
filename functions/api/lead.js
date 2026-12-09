@@ -80,8 +80,15 @@ export async function onRequestPost({ request, env }) {
       body: JSON.stringify({ chat_id: env.TG_CHAT_ID, text: message(d), parse_mode: 'HTML', disable_web_page_preview: true }),
     });
     const res = await r.json().catch(() => ({}));
-    if (!r.ok || !res.ok) return json({ ok: false, error: 'telegram' }, 502);
-  } catch { return json({ ok: false, error: 'telegram' }, 502); }
+    if (!r.ok || !res.ok) {
+      // У журнал Cloudflare (без токена): код і опис помилки Telegram, напр. «chat not found».
+      console.error('telegram_error', r.status, res.error_code, res.description);
+      return json({ ok: false, error: 'telegram' }, 502);
+    }
+  } catch (e) {
+    console.error('telegram_fetch', String(e));
+    return json({ ok: false, error: 'telegram' }, 502);
+  }
 
   return json({ ok: true });
 }
