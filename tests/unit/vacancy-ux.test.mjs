@@ -150,3 +150,22 @@ describe('сфера вакансії', () => {
     expect(h).toContain('data-city="Konin Żagański"');
   });
 });
+
+describe('обкладинки без написів: місто поверх фото виводиться кодом (рішення 2026-12-10)', () => {
+  test('картка з фото: плашка з містом поверх зображення', async () => {
+    const h = R.cardHtml(await load({ photo: 'v/abc.webp' }), 'uk', TODAY);
+    expect(h).toMatch(/<div class="vac__media"><img class="vac__img" src="\/img\/v\/abc\.webp"[^>]*><span class="vac__chip">[\s\S]*Konin Żagański<\/span><\/div>/);
+  });
+  test('картка без фото: фон, намальований кодом, з іконкою й містом', async () => {
+    const h = R.cardHtml(await load(), 'uk', TODAY);
+    expect(h).toMatch(/<div class="vac__media vac__media--ph"><span class="vac__phico">[\s\S]*<\/span><span class="vac__chip">[\s\S]*Konin Żagański<\/span><\/div>/);
+    expect(h).not.toContain('<img');
+  });
+  test('RU картка: місто російською', async () => {
+    expect(R.cardHtml(await load({ photo: 'v/abc.webp' }), 'ru', TODAY)).toMatch(/<span class="vac__chip">[\s\S]*Конин-Жаганьски<\/span>/);
+  });
+  test('сторінка вакансії: фото з плашкою міста', async () => {
+    const b = R.detail(await load({ photo: 'v/abc.webp' }), 'uk', [], 'https://x', TODAY).body;
+    expect(b).toMatch(/<div class="vphoto-wrap"><img class="vphoto"[^>]*><span class="vac__chip">[\s\S]*Konin Żagański<\/span><\/div>/);
+  });
+});

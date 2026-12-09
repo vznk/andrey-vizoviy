@@ -253,6 +253,7 @@ test.describe('оформлення вакансій (UI/UX)', () => {
     await page.goto('/vakansii/');
     const card = page.locator('.vac').first();
     const href = await card.locator('h3 a').getAttribute('href');
+    await card.locator('.vac__pay').scrollIntoViewIfNeeded();
     const box = await card.locator('.vac__pay').boundingBox();
     await page.mouse.click(box.x + 5, box.y + 5);
     await expect(page).toHaveURL(new RegExp(href.replace(/\//g, '\\/') + '$'));

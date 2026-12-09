@@ -525,3 +525,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .vf__btns .btn { min-height: 56px; border-radius: 999px; }
 .vf__btns .btn[disabled] { opacity: .5; }
 @media (min-width: 720px) { .vf { align-items: center; } .vf__box { border-radius: 28px; } }
+
+/* Обкладинки вакансій: місто поверх фото — кодом, не на картинці */
+.vac__media { position: relative; margin: -24px -24px 0; border-radius: var(--r) var(--r) 0 0; overflow: hidden; aspect-ratio: 16 / 10; }
+.vac__media .vac__img { margin: 0; width: 100%; height: 100%; border-radius: 0; }
+.vac__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,24,48,0) 55%, rgba(11,24,48,.55) 100%); pointer-events: none; }
+.vac__media--ph { background: radial-gradient(circle at 80% 15%, #1b3567 0, var(--navy) 65%); display: grid; place-items: center; }
+.vac__phico { width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center; background: rgba(94,227,245,.14); color: var(--cyan); }
+.vac__phico .ico { width: 36px; height: 36px; }
+.vac__chip { position: absolute; left: 14px; bottom: 14px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; max-width: calc(100% - 28px); padding: 6px 12px; border-radius: 10px; background: var(--cyan); color: var(--navy); font-weight: 800; font-size: 14px; line-height: 1.2; }
+.vac__chip .ico { width: 15px; height: 15px; flex: none; }
+.vphoto-wrap { position: relative; margin-bottom: 16px; }
+.vphoto-wrap .vphoto { margin-bottom: 0; }
+.vphoto-wrap .vac__chip { left: 18px; bottom: 18px; font-size: 16px; padding: 8px 14px; }

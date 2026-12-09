@@ -105,7 +105,11 @@ function tags(v, L) {
 
 export function cardHtml(v, L, today) {
   const l = L10N[L];
-  const img = v.photo ? `<img class="vac__img" src="${imgUrl(v.photo)}" alt="" width="640" height="400" loading="lazy" decoding="async">` : '';
+  // Обкладинка без написів: місто й іконку виводимо кодом поверх фото (або фону, якщо фото немає).
+  const chip = `<span class="vac__chip">${ico('pin')} ${esc(tx(v, L, 'city'))}</span>`;
+  const img = v.photo
+    ? `<div class="vac__media"><img class="vac__img" src="${imgUrl(v.photo)}" alt="" width="640" height="400" loading="lazy" decoding="async">${chip}</div>`
+    : `<div class="vac__media vac__media--ph"><span class="vac__phico">${ico('case')}</span>${chip}</div>`;
   return `<article class="card vac" data-filters="${filterKeys(v).join(' ')}" data-sphere="${esc(v.common.sphere || 'other')}" data-city="${esc(v.uk.city)}">${img}<div class="tags">${headTags(v, L, today)}${tags(v, L)}</div><h3><a class="vac__link" href="${vacPath(v, L)}">${esc(tx(v, L, 'title'))}</a></h3>
   <div class="vac__pay">${payRange(v).text} ${l.zl} <small>${l.per}</small></div>
   <div class="vac__meta"><span>${ico('pin')} ${esc(tx(v, L, 'city'))}</span><span>${ico('clock')} ${esc(tx(v, L, 'schedule'))}</span><span>${ico('home')} ${esc(housingShort(v, L))}</span></div>
@@ -204,7 +208,7 @@ export function detail(v, L, others, origin, today) {
     v.gallery.length ? card(l.photos, `<div class="vgal">${v.gallery.map((k) => `<button type="button" data-full="${imgUrl(k)}"><img src="${imgUrl(k)}" alt="" width="320" height="240" loading="lazy" decoding="async"></button>`).join('')}</div>`) : '',
     card(S.help, vlist(S.help_items, true)),
   ].join('');
-  const photo = v.photo ? `<img class="vphoto" src="${imgUrl(v.photo)}" alt="${esc(title)}" width="1200" height="750" decoding="async">` : '';
+  const photo = v.photo ? `<div class="vphoto-wrap"><img class="vphoto" src="${imgUrl(v.photo)}" alt="${esc(title)}" width="1200" height="750" decoding="async"><span class="vac__chip">${ico('pin')} ${esc(city)}</span></div>` : '';
   const bonus = tx(v, L, 'bonus') ? `<p class="vbonus">${ico('star')} ${esc(tx(v, L, 'bonus'))}</p>` : '';
   const crumbs = `<nav class="crumbs" aria-label="${esc(T.crumbs)}"><a href="${T.home}">${esc(T.home_label)}</a> / <a href="${SITE.jobs[L]}">${esc(S.jobs_label)}</a> / ${esc(title)}</nav>`;
   const others_ = others.filter((x) => x.id !== v.id).slice(0, 3);
