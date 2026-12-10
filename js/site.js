@@ -49,6 +49,15 @@
     var href = el.tagName === 'A' ? el.getAttribute('href') : '';
     var p = { section: sectionOf(el), button_text: labelOf(el) };
 
+    if (el.classList.contains('vac__link')) {
+      var card = el.closest('.vac'), grid = card && card.parentElement;
+      return track('vacancy_click', {
+        vacancy: labelOf(el), list: el.closest('#list') ? 'jobs' : 'home',
+        position: grid ? [].indexOf.call(grid.querySelectorAll('.vac'), card) + 1 : 0
+      });
+    }
+    if (el.closest('.lang') && href) return track('lang_switch', { to: el.getAttribute('hreflang') || '' });
+
     if (href.indexOf('tel:') === 0) return track(href === 'tel:+380962517686' ? 'phone_call' : 'visa_center_call', p);
     if (href.indexOf('viber://') === 0) return track('viber_chat_click', p);
     if (href.indexOf('invite.viber.com') > -1) return track('viber_group_click', p);
@@ -70,6 +79,7 @@
     burger.setAttribute('aria-expanded', String(open));
     document.body.style.overflow = open ? 'hidden' : '';
     if (open) menu.querySelector('.x').focus(); else burger.focus();
+    if (open) track('menu_open', {});
   }
   // Tab і Shift+Tab ходять по колу всередині відкритого вікна або меню.
   function trapFocus(e, box) {
@@ -178,7 +188,7 @@
       var a = document.activeElement;
       if (!(a && modal.contains(a) && a.matches('input, textarea, select'))) modal.querySelector('[name="name"]').focus();
     }, 50);
-    track('lead_form_open', { source: source || 'page' });
+    track('lead_form_open', { source: source || 'page', vacancy: vacancy || '', form: withDocs ? 'docs' : plain ? 'plain' : 'full' });
   }
 
   function closeLead() {
@@ -264,6 +274,11 @@
     var box = form.closest('[data-lead-box]');
     var phone = form.querySelector('[name="phone"]');
     var phoneErr = form.querySelector('.err-msg');
+    // Перше введення в цю форму: скільки людей почали заповнювати (без самих даних).
+    form.addEventListener('input', function onStart() {
+      form.removeEventListener('input', onStart);
+      track('lead_start', { section: sectionOf(form) });
+    });
     phone.addEventListener('input', function () {
       if (phoneOk(form)) { phone.removeAttribute('aria-invalid'); phoneErr.hidden = true; }
     });
@@ -277,6 +292,7 @@
         phoneErr.textContent = T.phone[cc];
         phoneErr.hidden = false;
         phone.focus();
+        track('lead_invalid', { field: 'phone', section: sectionOf(form) });
         return;
       }
       var fd = new FormData(form);
@@ -309,7 +325,10 @@
           hideModalHead(box);
           form.reset();  // щоб не надіслати ту саму заявку вдруге (п.11)
           showResult(ok);
-          track('generate_lead', { contact: data.contact, interest: data.interest, section: sectionOf(form) });
+          track('generate_lead', {
+            contact: data.contact, interest: data.interest, section: sectionOf(form), vacancy: data.vacancy,
+            docs: data.docs, form: data.form === 'inline' ? 'inline' : 'modal', source: data.source
+          });
         })
         .catch(function () {
           form.hidden = true;
@@ -364,6 +383,7 @@
     var vfClose = function () { vf.hidden = true; document.body.style.overflow = ''; if (vfLast) vfLast.focus(); };
     vfOpen.addEventListener('click', function () {
       vfLast = document.activeElement; vf.hidden = false; document.body.style.overflow = 'hidden'; vfCount();
+      track('filter_open', {});
       // Фокус на заголовок, а не на список: на iPhone фокус на <select> одразу відкриває вибір.
       var title = vf.querySelector('#vf-title');
       title.setAttribute('tabindex', '-1');
@@ -398,6 +418,7 @@
     document.querySelectorAll('[data-full]').forEach(function (b) {
       b.addEventListener('click', function () {
         shotImg.src = b.getAttribute('data-full');
+        track('photo_open', { kind: b.closest('.visas') ? 'visa' : b.closest('.vgal') ? 'vacancy' : 'review' });
         shotImg.alt = b.querySelector('img').alt;
         lightbox.hidden = false;
         document.body.style.overflow = 'hidden';
@@ -410,6 +431,7 @@
       a.addEventListener('click', function (e) {
         e.preventDefault();
         shotImg.src = a.getAttribute('href');
+        track('photo_open', { kind: 'article' });
         var im = a.querySelector('img');
         shotImg.alt = im ? im.alt : '';
         lightbox.hidden = false;
@@ -434,4 +456,25 @@
     }, { rootMargin: '-20% 0px -70% 0px' });
     Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
   }
+  // ---------- Аналітика: перегляд вакансії, FAQ, глибина прокрутки ----------
+  var vacBtn = document.querySelector('[data-lead="vacancy"][data-vacancy]');
+  if (vacBtn) track('vacancy_view', { vacancy: vacBtn.getAttribute('data-vacancy') });
+  // toggle не спливає, тому ловимо на етапі перехоплення.
+  document.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (d.tagName === 'DETAILS' && d.open && d.closest('#faq')) {
+      var q = d.querySelector('summary');
+      track('faq_open', { question: (q ? q.textContent : '').replace(/\s+/g, ' ').trim().slice(0, 80) });
+    }
+  }, true);
+  var depthSent = {};
+  function depthCheck() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    if (max <= 0) return;
+    var pct = (window.scrollY / max) * 100;
+    [50, 90].forEach(function (d) {
+      if (pct >= d && !depthSent[d]) { depthSent[d] = true; track('scroll_depth', { depth: d }); }
+    });
+  }
+  window.addEventListener('scroll', depthCheck, { passive: true });
 })();

@@ -1,11 +1,7 @@
-// POST /api/lead: заявка з форми сайту → повідомлення в Telegram-групу.
+// POST /api/lead: заявка з форми сайту → база (вкладка «Заявки» в адмінці) і повідомлення в Telegram-групу.
 // Секрети Cloudflare: TG_BOT_TOKEN, TG_CHAT_ID; TURNSTILE_SECRET (коли увімкнемо Turnstile).
 
-const CONTACT = { call: 'Дзвінок', telegram: 'Telegram', viber: 'Viber' };
-const INTEREST = { work: 'Робота', work_visa: 'Робота й віза', visa: 'Лише віза', other: 'Інше' };
-const LANG = { uk: 'UA', ru: 'RU' };
-const DOCS = { biometric: 'Біометрія', visa: 'Віза' };
-const FORM = { header: 'кнопка в шапці', hero: 'головний екран', inline: 'форма на сторінці', vacancy: 'сторінка вакансії', dock: 'нижня панель', menu: 'меню', cta: 'блок «Готові поїхати?»', 'jobs-empty': 'порожній список вакансій' };
+import { CONTACT, INTEREST, LANG, DOCS, FORM, saveLead } from '../_lib/leads.js';
 const MAX_BODY = 8000;
 
 const json = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -91,6 +87,11 @@ export async function onRequestPost({ request, env }) {
 
   if (env.TURNSTILE_SECRET && !(await turnstileOk(env.TURNSTILE_SECRET, b.ts, request.headers.get('CF-Connecting-IP')))) {
     return json({ ok: false, error: 'captcha' }, 403);
+  }
+
+  // Спершу в базу: навіть якщо Telegram недоступний, заявка не загубиться.
+  if (env.DB) {
+    try { await saveLead(env.DB, d, normPhone(d.phone)); } catch (e) { console.error('lead_db', String(e)); }
   }
 
   const m = message(d, new URL(request.url).origin);

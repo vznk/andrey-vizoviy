@@ -209,3 +209,36 @@ body.adm:has(.adm-shell) { padding-bottom: calc(150px + env(safe-area-inset-bott
 .adm-chip:has(input:checked) { background: var(--navy); border-color: var(--navy); color: #fff; }
 .adm-chip:has(input:checked)::before { content: "\2713"; margin-right: 6px; font-weight: 800; }
 .adm-chip:has(input:focus-visible) { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+/* Заявки й адміни (SPEC 2026-12-10): 4 вкладки внизу на телефоні. */
+.adm-tabbar { grid-template-columns: repeat(4, 1fr); }
+.adm-tabbar a { font-size: 11.5px; }
+.adm-leads__bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.adm-leads__bar .btn { min-height: 44px; white-space: nowrap; }
+#litems { display: grid; gap: 10px; }
+.adm-lead { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: grid; gap: 8px; }
+.adm-lead__head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.adm-lead__head b { font-size: 17px; overflow-wrap: anywhere; }
+.adm-lead__head time { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.adm-lead__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.adm-lead__row .btn { min-height: 40px; }
+.adm-lead__how { color: var(--muted); font-size: 14px; }
+.adm-lead__meta, .adm-lead__from { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.adm-lead__from { color: var(--muted); font-size: 13px; }
+.adm-lead__edit { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px; }
+.adm-lead__edit label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.adm-lead__edit select, .adm-lead__edit textarea { font: inherit; font-size: 16px; border: 1.5px solid var(--field); border-radius: 10px; padding: 8px 10px; min-height: 44px; background: #fff; color: var(--ink); width: 100%; box-sizing: border-box; }
+.adm-lead__edit textarea { resize: vertical; }
+.adm-lead__del { justify-self: start; background: none; border: 0; padding: 8px 0; min-height: 44px; color: #b42318; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+@media (max-width: 520px) { .adm-lead__edit { grid-template-columns: 1fr; } }
+.adm-admins { display: grid; gap: 12px; }
+#aitems { display: grid; gap: 10px; }
+.adm-admin { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }
+.adm-admin .adm-meta { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.adm-admin small { color: var(--muted); font-weight: 500; }
+.adm-invite { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: grid; gap: 8px; }
+.adm-invite label { font-weight: 700; }
+.adm-invite__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.adm-invite input { font: inherit; font-size: 15px; border: 1.5px solid var(--field); border-radius: 10px; padding: 8px 10px; min-height: 44px; min-width: 0; }
+.adm-invite p { margin: 0; color: var(--muted); font-size: 14px; }
+#open-browser { justify-self: start; }

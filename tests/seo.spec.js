@@ -103,6 +103,8 @@ test('сторінки підключають site.css і site.js з версі�
   const href = vac.match(/href="(\/vakansii\/[^"]+\/)"/)[1];
   const one = await (await page.request.get(href)).text();
   expect(one, 'сторінка вакансії').toContain(`/css/site.css?v=${v('css/site.css')}`);
-  const adm = await (await page.request.get('/admin/')).text();
+  // /admin з 2026-12-10 видно лише «своєму пристрою» (мітка av_dev).
+  const mark = require('node:crypto').createHash('sha256').update('dev:test').digest('hex').slice(0, 32);
+  const adm = await (await page.request.get('/admin/', { headers: { Cookie: 'av_dev=' + mark } })).text();
   expect(adm).toContain(`/admin/admin.js?v=${v('admin/admin.js')}`);
 });

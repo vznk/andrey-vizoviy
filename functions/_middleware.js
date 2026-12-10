@@ -4,6 +4,20 @@ import { publicList } from './_lib/vacancies.js';
 import { cardHtml, sitemapXml, filtersHtml, itemListLd, listSeo } from './_lib/render.js';
 import { todayKyiv } from './_lib/http.js';
 import { ensureSchema } from './_lib/schema.js';
+import { needsSetup, setupBot } from './_lib/bot.js';
+
+// 3) Після оновлення сайту перший запит на основний домен сам вмикає вебхук бота й кнопки «Адмін панель».
+const PROD = 'andriy-vizoviy.com.ua';
+let botChecked = false;
+function botSetup(env, url, waitUntil) {
+  if (botChecked || url.hostname !== PROD || !env.TG_BOT_TOKEN || !env.DB) return;
+  botChecked = true;
+  const job = needsSetup(env, url.origin)
+    .then((need) => (need ? setupBot(env, url.origin) : true))
+    .then((ok) => { if (!ok) botChecked = false; })
+    .catch((e) => { botChecked = false; console.error('tg_setup', String(e)); });
+  if (waitUntil) waitUntil(job);
+}
 
 const BLOCK = [/^\/tools\//, /^\/tests\//, /^\/functions\//, /^\/migrations\//, /^\/node_modules\//, /\/_tpl\//, /^\/package(-lock)?\.json$/, /^\/[\w.-]+\.config\.(js|mjs|cjs)$/, /^\/[\w-]+\.md$/i, /^\/wrangler\.(toml|json)$/];
 const LISTS = { '/': 'uk', '/index.html': 'uk', '/ru/': 'ru', '/ru/index.html': 'ru', '/vakansii/': 'uk', '/vakansii/index.html': 'uk', '/ru/vakansii/': 'ru', '/ru/vakansii/index.html': 'ru' };
@@ -17,12 +31,13 @@ async function activeVacancies(env) {
   try { return await publicList(env.DB, todayKyiv()); } catch (e) { console.error('vacancies_db', String(e)); return []; }
 }
 
-export async function onRequest({ request, next, env = {} }) {
-  const path = new URL(request.url).pathname;
+export async function onRequest({ request, next, env = {}, waitUntil }) {
+  const url = new URL(request.url), path = url.pathname;
   if (BLOCK.some((re) => re.test(path))) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 
   if (env.DB) {
     try { await ensureSchema(env.DB); } catch (e) { console.error('schema', String(e)); }
+    botSetup(env, url, waitUntil);
   }
 
   const L = LISTS[path];

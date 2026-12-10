@@ -6,6 +6,12 @@ async function signIn(page) {
   const r = await page.request.post('/api/admin/login/dev', { data: { token: 'e2e' }, headers: { Origin: BASE } });
   expect(r.ok()).toBe(true);
 }
+// З 2026-12-10 сторінку входу бачить лише «свій пристрій» (мітка після першого входу), інакше 404.
+const { createHash } = require('node:crypto');
+async function own(page) {
+  const mark = createHash('sha256').update('dev:test').digest('hex').slice(0, 32);
+  await page.context().addCookies([{ name: 'av_dev', value: mark, url: BASE }]);
+}
 async function createVia(page, title, extra = async () => {}) {
   await page.request.post('/api/admin/partners', { data: { name: 'Секрет Партнер ТОВ' }, headers: { Origin: BASE } });  // 409, якщо вже є
   await page.goto('/admin/#/new');
@@ -29,6 +35,7 @@ test.describe('адмінка', () => {
   test.beforeEach(async ({ page }) => page.setViewportSize({ width: 390, height: 844 }));
 
   test('без входу: кнопка «Увійти через Telegram» → посилання на бота й очікування; сторінка закрита від пошуку', async ({ page }) => {
+    await own(page);
     await page.goto('/admin/');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await page.locator('#login-btn').click();
@@ -146,6 +153,7 @@ test.describe('адмінка: виправлення за аудитом UI/UX 
   });
   test('2–3. вхід: під час очікування лише кнопка бота; помилка червона з role=alert', async ({ page }) => {
     await page.route('**/api/admin/login/check**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"expired"}' }));
+    await own(page);
     await page.goto('/admin/');
     await page.locator('#login-btn').click();
     await expect(page.locator('#login-err')).toBeVisible();
@@ -154,6 +162,7 @@ test.describe('адмінка: виправлення за аудитом UI/UX 
   });
   test('2. вхід: кнопка «Увійти» ховається, поки чекаємо бота', async ({ page }) => {
     await page.route('**/api/admin/login/check**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"pending"}' }));
+    await own(page);
     await page.goto('/admin/');
     await page.locator('#login-btn').click();
     await expect(page.locator('#tg-link')).toBeVisible();

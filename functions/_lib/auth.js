@@ -1,4 +1,4 @@
-// Вхід в адмінку через Telegram-бота без вебхука: сервер сам читає getUpdates.
+// Вхід в адмінку через Telegram-бота: сесії, адміни, секрети, похідні від токена бота.
 import { getCookie, cookie } from './http.js';
 
 export const SESSION_COOKIE = 'av_s';
@@ -29,15 +29,41 @@ export async function startLogin(env, ip, now = Date.now()) {
   return { code, browser, url: `https://t.me/${botName(env)}?start=login_${code}` };
 }
 
-async function tg(env, method, payload) {
-  const r = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/${method}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  });
-  return r.json().catch(() => ({}));
+export async function tg(env, method, payload) {
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/${method}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+    });
+    return await r.json().catch(() => ({}));
+  } catch { return {}; }
 }
 
-// Забирає нові повідомлення бота й підтверджує запити на вхід від дозволених Telegram ID.
-export async function pollTelegram(env, now = Date.now()) {
+// Адмін: власник (ADMIN_TG_IDS на Cloudflare) або доданий через запрошення.
+export const isOwner = (env, id) => admins(env).includes(String(id));
+export async function isAdmin(env, id) {
+  if (!id) return false;
+  if (isOwner(env, id)) return true;
+  return !!(await env.DB.prepare('SELECT tg_id FROM admins WHERE tg_id = ?').bind(String(id)).first());
+}
+
+// Секрети, похідні від токена бота: нові змінні на Cloudflare не потрібні.
+const derived = async (env, kind, n) => (env.TG_BOT_TOKEN ? (await sha256(kind + ':' + env.TG_BOT_TOKEN)).slice(0, n) : '');
+export const webhookSecret = (env) => derived(env, 'wh', 40);
+export const appKey = (env) => derived(env, 'app', 20);
+export const deviceMark = (env) => derived(env, 'dev', 32);
+export const DEVICE_COOKIE = 'av_dev';
+const DEVICE_AGE = 365 * 24 * 3600;
+
+// Нова сесія + мітка «свій пристрій» (з нею сторінка входу /admin видна; Lax — щоб працювала з посилань).
+export async function createSession(env, id, name, now = Date.now()) {
+  const token = randomToken(32);
+  await env.DB.prepare('INSERT INTO sessions (token_hash, tg_id, name, created_at, expires_at) VALUES (?, ?, ?, ?, ?)')
+    .bind(await sha256(token), String(id), name || '', new Date(now).toISOString(), new Date(now + SESSION_AGE * 1000).toISOString()).run();
+  return [cookie(SESSION_COOKIE, token, SESSION_AGE), `${DEVICE_COOKIE}=${await deviceMark(env)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${DEVICE_AGE}`];
+}
+
+// Без вебхука (до першого налаштування бота) сервер сам забирає оновлення через getUpdates.
+export async function pollTelegram(env, origin, now = Date.now()) {
   const offset = Number(await env.DB.prepare("SELECT value FROM settings WHERE key = 'tg_offset'").first('value')) || 0;
   let data;
   try {
@@ -45,31 +71,18 @@ export async function pollTelegram(env, now = Date.now()) {
     data = await r.json();
   } catch { return; }
   if (!data || !data.ok || !Array.isArray(data.result) || !data.result.length) return;
-  const ok = admins(env);
+  const { handleUpdate } = await import('./bot.js');
   let last = offset - 1;
   for (const u of data.result) {
     last = Math.max(last, u.update_id);
-    const m = u.message;
-    const hit = m && typeof m.text === 'string' && m.text.match(/^\/start login_([A-Za-z0-9_-]{8,64})$/);
-    if (!hit || !m.from) continue;
-    const req = await env.DB.prepare('SELECT * FROM login_requests WHERE code = ?').bind(hit[1]).first();
-    if (!req) { await tg(env, 'sendMessage', { chat_id: m.chat.id, text: '⏱ Посилання для входу застаріло. Відкрийте адмінку й натисніть «Увійти» ще раз.' }); continue; }
-    const id = String(m.from.id);
-    if (ok.includes(id)) {
-      const name = [m.from.first_name, m.from.last_name].filter(Boolean).join(' ');
-      await env.DB.prepare('UPDATE login_requests SET tg_id = ?, name = ?, approved_at = ? WHERE code = ?').bind(id, name, new Date(now).toISOString(), hit[1]).run();
-      await tg(env, 'sendMessage', { chat_id: m.chat.id, text: '✅ Вхід підтверджено. Поверніться до браузера з адмінкою.' });
-    } else {
-      await env.DB.prepare("UPDATE login_requests SET tg_id = ?, approved_at = 'denied' WHERE code = ?").bind(id, hit[1]).run();
-      await tg(env, 'sendMessage', { chat_id: m.chat.id, text: '⛔ Немає доступу до адмінки.' });
-    }
+    await handleUpdate(env, u, origin, now);
   }
   await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('tg_offset', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(String(last + 1)).run();
 }
 
 // Стан запиту на вхід для цього браузера. При успіху створює сесію.
 export async function checkLogin(env, request, code, now = Date.now()) {
-  await pollTelegram(env, now);
+  await pollTelegram(env, new URL(request.url).origin, now);
   const req = code ? await env.DB.prepare('SELECT * FROM login_requests WHERE code = ?').bind(code).first() : null;
   if (!req) return { status: 'expired', http: 404 };
   const browser = getCookie(request, LOGIN_COOKIE);
@@ -81,10 +94,8 @@ export async function checkLogin(env, request, code, now = Date.now()) {
   if (req.approved_at === 'denied') return { status: 'denied', http: 200 };
   if (!req.approved_at) return { status: 'pending', http: 200 };
   await env.DB.prepare('DELETE FROM login_requests WHERE code = ?').bind(code).run();
-  const token = randomToken(32);
-  await env.DB.prepare('INSERT INTO sessions (token_hash, tg_id, name, created_at, expires_at) VALUES (?, ?, ?, ?, ?)')
-    .bind(await sha256(token), req.tg_id, req.name, new Date(now).toISOString(), new Date(now + SESSION_AGE * 1000).toISOString()).run();
-  return { status: 'ok', http: 200, name: req.name, setCookie: [cookie(SESSION_COOKIE, token, SESSION_AGE), cookie(LOGIN_COOKIE, '', 0)] };
+  const set = await createSession(env, req.tg_id, req.name, now);
+  return { status: 'ok', http: 200, name: req.name, setCookie: [...set, cookie(LOGIN_COOKIE, '', 0)] };
 }
 
 export async function sessionUser(env, request, now = Date.now()) {
@@ -93,8 +104,8 @@ export async function sessionUser(env, request, now = Date.now()) {
   const hash = await sha256(token);
   const row = await env.DB.prepare('SELECT * FROM sessions WHERE token_hash = ? AND expires_at > ?').bind(hash, new Date(now).toISOString()).first();
   if (!row) return null;
-  // Telegram ID могли прибрати зі списку доступу — тоді сесія більше не діє.
-  if (!admins(env).includes(row.tg_id)) return null;
+  // Адміна могли видалити — тоді сесія більше не діє.
+  if (!(await isAdmin(env, row.tg_id))) return null;
   return { tg_id: row.tg_id, name: row.name, token_hash: hash };
 }
 

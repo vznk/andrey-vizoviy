@@ -43,6 +43,48 @@ CREATE TABLE IF NOT EXISTS partners (
   updated_at TEXT NOT NULL
 );
 
+-- Адміни, додані через запрошення (власники — у змінній ADMIN_TG_IDS на Cloudflare).
+CREATE TABLE IF NOT EXISTS admins (
+  tg_id TEXT PRIMARY KEY,
+  name TEXT NOT NULL DEFAULT '',
+  added_by TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS invites (
+  code_hash TEXT PRIMARY KEY,
+  created_by TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  used_by TEXT NOT NULL DEFAULT ''
+);
+
+-- Одноразові посилання на вхід у браузері (5 хв).
+CREATE TABLE IF NOT EXISTS login_links (
+  code_hash TEXT PRIMARY KEY,
+  tg_id TEXT NOT NULL,
+  name TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+
+-- Заявки з сайту.
+CREATE TABLE IF NOT EXISTS leads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL,
+  name TEXT NOT NULL DEFAULT '',
+  phone TEXT NOT NULL DEFAULT '',
+  contact TEXT NOT NULL DEFAULT '',
+  interest TEXT NOT NULL DEFAULT '',
+  docs TEXT NOT NULL DEFAULT '',
+  vacancy TEXT NOT NULL DEFAULT '',
+  source TEXT NOT NULL DEFAULT '',
+  form TEXT NOT NULL DEFAULT '',
+  lang TEXT NOT NULL DEFAULT '',
+  page TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'new',
+  note TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL

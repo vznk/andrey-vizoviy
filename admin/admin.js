@@ -1,4 +1,4 @@
-/* Адмінка вакансій Andriy Vizoviy. Без бібліотек: вхід через Telegram-бота, список, форма вакансії. */
+/* Адмінка Andriy Vizoviy. Без бібліотек: вхід через Telegram-бота (або міні-застосунок), вакансії, партнери, заявки, адміни. */
 (function () {
   'use strict';
 
@@ -143,6 +143,8 @@
   var WIDE = window.matchMedia ? window.matchMedia('(min-width: 900px)') : { matches: false };
   var ICO = {
     vac: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+    inbox: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
     ppl: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>',
   };
   function plural(n, one, few, many) {
@@ -156,17 +158,18 @@
       (back ? '' : '<div class="adm-user"><button class="btn btn--sm" type="button" id="logout">Вийти</button></div>') +
       '</div></header>';
   }
+  var TABS = [['vacancies', '#/', ICO.vac, 'Вакансії'], ['partners', '#/partners', ICO.ppl, 'Партнери'], ['leads', '#/leads', ICO.inbox, 'Заявки'], ['admins', '#/admins', ICO.shield, 'Адміни']];
   function shell(tab, title, content) {
-    var isP = tab === 'partners';
+    var isP = tab === 'partners', canAdd = tab === 'vacancies' || isP;
     var newHref = isP ? '#/partner/new' : '#/new', newText = isP ? 'Новий партнер' : 'Нова вакансія';
     var nav = function (cls) {
-      return '<nav class="' + cls + '" aria-label="Розділи">' +
-        '<a href="#/"' + (!isP ? ' aria-current="page"' : '') + '>' + ICO.vac + '<span>Вакансії</span></a>' +
-        '<a href="#/partners"' + (isP ? ' aria-current="page"' : '') + '>' + ICO.ppl + '<span>Партнери</span></a></nav>';
+      return '<nav class="' + cls + '" aria-label="Розділи">' + TABS.map(function (t) {
+        return '<a href="' + t[1] + '"' + (t[0] === tab ? ' aria-current="page"' : '') + '>' + t[2] + '<span>' + t[3] + '</span></a>';
+      }).join('') + '</nav>';
     };
-    app.innerHTML = '<div class="adm-shell"><aside class="adm-side"><a class="btn btn--navy" href="' + newHref + '">+ ' + newText + '</a>' + nav('adm-side__nav') + '</aside>' +
+    app.innerHTML = '<div class="adm-shell"><aside class="adm-side">' + (canAdd ? '<a class="btn btn--navy" href="' + newHref + '">+ ' + newText + '</a>' : '') + nav('adm-side__nav') + '</aside>' +
       '<div class="adm-shell__main">' + topBar(title) + content + '</div></div>' +
-      '<a class="adm-fab" href="' + newHref + '" aria-label="' + newText + '"><span aria-hidden="true">+</span></a>' + nav('adm-tabbar');
+      (canAdd ? '<a class="adm-fab" href="' + newHref + '" aria-label="' + newText + '"><span aria-hidden="true">+</span></a>' : '') + nav('adm-tabbar');
     $('#logout').onclick = function () { logout(false); };
   }
 
@@ -797,6 +800,154 @@
     });
   }
 
+  // ---------- Заявки з сайту (SPEC 2026-12-10) ----------
+  var L_STATUS = [['new', 'Нова'], ['work', 'В роботі'], ['done', 'Оформлено'], ['rejected', 'Відмова']];
+  var L_CONTACT = { call: 'Дзвінок', telegram: 'Telegram', viber: 'Viber' };
+  var L_INTEREST = { work: 'Робота', work_visa: 'Робота й віза', visa: 'Лише віза', other: 'Інше' };
+  var L_DOCS = { biometric: 'Біометрія', visa: 'Віза' };
+  var L_FORM = { header: 'кнопка в шапці', hero: 'головний екран', inline: 'форма на сторінці', vacancy: 'сторінка вакансії', dock: 'нижня панель', menu: 'меню', cta: 'блок «Готові поїхати?»', 'jobs-empty': 'порожній список' };
+  state.leads = []; state.lfilter = 'all'; state.lq = '';
+  function kyivTime(iso) {
+    return new Date(iso).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+  }
+  function renderLeads() {
+    shell('leads', 'Заявки',
+      '<main class="adm-wrap adm-list adm-leads">' +
+      '<div class="adm-tools">' +
+      '<div class="adm-chips" role="group" aria-label="Фільтр заявок">' +
+      [['all', 'Усі'], ['new', 'Нові'], ['work', 'В роботі'], ['done', 'Оформлено'], ['rejected', 'Відмова']].map(function (f) {
+        return '<button type="button" data-lfilter="' + f[0] + '" aria-pressed="' + (state.lfilter === f[0]) + '">' + f[1] + ' <span data-lcount="' + f[0] + '"></span></button>';
+      }).join('') + '</div>' +
+      '<div class="adm-leads__bar"><input id="lq" type="search" placeholder="Пошук: ім’я, телефон, вакансія" aria-label="Пошук заявок" value="' + esc(state.lq) + '">' +
+      '<a class="btn btn--sm" id="csv" href="/api/admin/leads/export" download>Вивантажити CSV</a></div>' +
+      '</div><div id="litems"><p class="adm-loading">Завантаження…</p></div></main>');
+    $$('[data-lfilter]').forEach(function (b) {
+      b.onclick = function () { state.lfilter = b.getAttribute('data-lfilter'); $$('[data-lfilter]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); drawLeads(); };
+    });
+    $('#lq').oninput = function () { state.lq = this.value; drawLeads(); };
+    api('GET', '/api/admin/leads').then(function (r) { state.leads = (r.data && r.data.items) || []; drawLeads(); }).catch(function () {});
+  }
+  function leadMatch(x) {
+    if (state.lfilter !== 'all' && x.status !== state.lfilter) return false;
+    var q = state.lq.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+    if (!q) return true;
+    if ([x.name, x.vacancy, x.note, x.page, x.source].join(' ').toLowerCase().indexOf(q) > -1) return true;
+    return qd.length >= 3 && x.phone.replace(/\D/g, '').indexOf(qd) > -1;
+  }
+  function leadHtml(x) {
+    var digits = x.phone.replace(/\D/g, '');
+    var write = x.contact === 'telegram' ? '<a class="btn btn--sm btn--tg" href="https://t.me/+' + digits + '" target="_blank" rel="noopener">Написати</a>'
+      : x.contact === 'viber' ? '<a class="btn btn--sm btn--viber" href="viber://chat?number=%2B' + digits + '">Написати</a>' : '';
+    var meta = [L_INTEREST[x.interest] || x.interest];
+    if (x.docs) meta.push('Документи: ' + (L_DOCS[x.docs] || x.docs));
+    if (x.vacancy) meta.push('Вакансія: ' + x.vacancy);
+    var from = ['Звідки: ' + (x.source || 'не визначено'), L_FORM[x.form] || x.form, x.page, (x.lang || '').toUpperCase()].filter(Boolean).join(' · ');
+    return '<article class="adm-lead" data-id="' + x.id + '">' +
+      '<div class="adm-lead__head"><b>' + esc(x.name || 'Без імені') + '</b><time>' + esc(kyivTime(x.created_at)) + '</time></div>' +
+      '<div class="adm-lead__row"><a class="btn btn--sm" href="tel:' + esc(x.phone) + '">' + esc(x.phone) + '</a>' + write +
+      '<span class="adm-lead__how">Зручно: ' + esc(L_CONTACT[x.contact] || x.contact) + '</span></div>' +
+      '<p class="adm-lead__meta">' + esc(meta.join(' · ')) + '</p><p class="adm-lead__from">' + esc(from) + '</p>' +
+      '<div class="adm-lead__edit"><label>Статус<select name="status">' + L_STATUS.map(function (st) {
+        return '<option value="' + st[0] + '"' + (x.status === st[0] ? ' selected' : '') + '>' + st[1] + '</option>';
+      }).join('') + '</select></label>' +
+      '<label>Нотатка<textarea name="note" rows="2" maxlength="2000" placeholder="Напр.: передзвонити в понеділок">' + esc(x.note) + '</textarea></label></div>' +
+      '<button class="adm-lead__del" type="button" data-ldel>Видалити заявку</button></article>';
+  }
+  function drawLeads() {
+    var box = $('#litems');
+    if (!box) return;
+    var counts = { all: state.leads.length, new: 0, work: 0, done: 0, rejected: 0 };
+    state.leads.forEach(function (x) { counts[x.status]++; });
+    Object.keys(counts).forEach(function (k) { var e = $('[data-lcount="' + k + '"]'); if (e) e.textContent = counts[k]; });
+    var qs = [];
+    if (state.lfilter !== 'all') qs.push('status=' + state.lfilter);
+    if (state.lq.trim()) qs.push('q=' + encodeURIComponent(state.lq.trim()));
+    $('#csv').href = '/api/admin/leads/export' + (qs.length ? '?' + qs.join('&') : '');
+    var list = state.leads.filter(leadMatch);
+    if (!state.leads.length) { box.innerHTML = '<p class="adm-empty">Заявок ще немає. Нові заявки з сайту з’являтимуться тут і, як і раніше, у Telegram.</p>'; return; }
+    if (!list.length) { box.innerHTML = '<p class="adm-empty">Нічого не знайдено.</p>'; return; }
+    box.innerHTML = list.map(leadHtml).join('');
+    $$('.adm-lead', box).forEach(function (el) {
+      var id = Number(el.getAttribute('data-id'));
+      var lead = state.leads.filter(function (z) { return z.id === id; })[0];
+      var save = function (patch) {
+        return api('PATCH', '/api/admin/leads/' + id, patch).then(function (r) {
+          if (!r.ok) return toast('Не вдалося зберегти', true);
+          Object.keys(patch).forEach(function (k) { lead[k] = patch[k]; });
+          toast('Збережено');
+          if (patch.status) drawLeads();
+        }).catch(function () {});
+      };
+      $('select[name="status"]', el).onchange = function () { save({ status: this.value }); };
+      $('textarea[name="note"]', el).onchange = function () { save({ note: this.value }); };
+      $('[data-ldel]', el).onclick = function () {
+        confirmBox('Видалити заявку «' + (lead.name || lead.phone) + '»? Її не можна буде відновити.').then(function (y) {
+          if (!y) return;
+          api('DELETE', '/api/admin/leads/' + id).then(function () {
+            state.leads = state.leads.filter(function (z) { return z.id !== id; });
+            toast('Заявку видалено'); drawLeads();
+          }).catch(function () {});
+        });
+      };
+    });
+  }
+
+  // ---------- Адміни ----------
+  function renderAdmins() {
+    shell('admins', 'Адміни',
+      '<main class="adm-wrap adm-list adm-admins">' +
+      '<div class="adm-tools"><button class="btn btn--navy" type="button" id="invite">+ Запросити адміна</button></div>' +
+      '<div class="adm-invite" id="invite-box" hidden><label for="invite-url">Посилання-запрошення</label>' +
+      '<div class="adm-invite__row"><input id="invite-url" readonly><button class="btn btn--sm" type="button" id="invite-copy">Копіювати</button></div>' +
+      '<p>Надішліть це посилання людині. Вона відкриє бота, натисне «Старт» — і стане адміном. Посилання одноразове й діє 24 години.</p></div>' +
+      '<div id="aitems"><p class="adm-loading">Завантаження…</p></div>' +
+      (state.tg ? '<button class="btn" type="button" id="open-browser">Відкрити адмінку в браузері</button>' : '') +
+      '</main>');
+    $('#invite').onclick = function () {
+      api('POST', '/api/admin/admins', {}).then(function (r) {
+        if (!r.ok) return toast('Не вдалося створити запрошення', true);
+        $('#invite-box').hidden = false;
+        $('#invite-url').value = r.data.url;
+        $('#invite-url').select();
+      }).catch(function () {});
+    };
+    $('#invite-copy').onclick = function () {
+      var v = $('#invite-url').value;
+      (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { toast('Скопійовано'); }, function () { $('#invite-url').select(); toast('Виділіть і скопіюйте посилання'); });
+    };
+    if ($('#open-browser')) $('#open-browser').onclick = function () {
+      api('POST', '/api/admin/login-link', {}).then(function (r) {
+        if (!r.ok) return toast('Не вдалося створити посилання', true);
+        state.tg.openLink(r.data.url);
+      }).catch(function () {});
+    };
+    drawAdmins();
+  }
+  function drawAdmins() {
+    api('GET', '/api/admin/admins').then(function (r) {
+      var box = $('#aitems');
+      if (!box) return;
+      box.innerHTML = ((r.data && r.data.items) || []).map(function (a) {
+        var sub = a.owner ? 'Власник' : 'Додав(ла): ' + (a.added_by || '—') + (a.created_at ? ', ' + kyivTime(a.created_at) : '');
+        return '<div class="adm-admin"><span class="adm-thumb adm-thumb--p" aria-hidden="true">' + esc((a.name || '?').charAt(0).toUpperCase()) + '</span>' +
+          '<div class="adm-txt"><b>' + esc(a.name || 'Без імені') + (a.me ? ' <small>(це ви)</small>' : '') + '</b><span class="adm-meta">' + esc(sub) + ' · ID ' + esc(a.tg_id) + '</span></div>' +
+          (a.owner || a.me ? '' : '<button class="btn btn--sm" type="button" data-del="' + esc(a.tg_id) + '">Видалити</button>') + '</div>';
+      }).join('');
+      $$('[data-del]', box).forEach(function (b) {
+        b.onclick = function () {
+          var id = b.getAttribute('data-del');
+          confirmBox('Прибрати цього адміна? Він одразу втратить доступ до адмінки.', 'Прибрати').then(function (y) {
+            if (!y) return;
+            api('DELETE', '/api/admin/admins/' + encodeURIComponent(id)).then(function (x) {
+              if (!x.ok) return toast('Не вдалося прибрати адміна', true);
+              toast('Адміна прибрано'); drawAdmins();
+            }).catch(function () {});
+          });
+        };
+      });
+    }).catch(function () {});
+  }
+
   // ---------- Маршрути ----------
   function route() {
     if (!state.me) return;
@@ -805,6 +956,8 @@
     window.scrollTo(0, 0);
     if (h === '#/new') return renderForm(null);
     if (h === '#/partners') return renderPartners();
+    if (h === '#/leads') return renderLeads();
+    if (h === '#/admins') return renderAdmins();
     if (h === '#/partner/new') return renderPartnerForm(null);
     var pm = h.match(/^#\/partner\/(\d+)$/);
     if (pm) {
@@ -824,12 +977,36 @@
     renderList();
   }
 
+  // Міні-застосунок Telegram (кнопка «Адмін панель» у боті): вхід за підписаними даними Telegram, без кнопок.
+  var inTg = /[?&]app=/.test(location.search) || /tgWebApp/.test(location.hash);
+  function tgReady(cb) {
+    if (window.Telegram && window.Telegram.WebApp) return cb(window.Telegram.WebApp);
+    if (!inTg) return cb(null);
+    var sc = document.createElement('script');
+    sc.src = 'https://telegram.org/js/telegram-web-app.js';
+    sc.onload = function () { cb(window.Telegram && window.Telegram.WebApp || null); };
+    sc.onerror = function () { cb(null); };
+    document.head.appendChild(sc);
+  }
+  function loadMe() {
+    return fetch('/api/admin/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; });
+  }
   function boot() {
-    api('GET', '/api/admin/me').then(function (r) {
-      if (!r.ok) return renderLogin();
-      state.me = r.data;
-      route();
-    }).catch(function () {});
+    tgReady(function (wa) {
+      state.tg = wa && wa.initData ? wa : null;
+      if (/^#tgWebApp/.test(location.hash)) { history.replaceState(null, '', location.pathname + location.search + '#/'); curHash = '#/'; }
+      if (state.tg) { try { wa.ready(); if (wa.expand) wa.expand(); } catch (e) { /* старий Telegram */ } }
+      loadMe().then(function (me) {
+        if (me || !state.tg || state.tgTried) return me;
+        state.tgTried = true;
+        return fetch('/api/admin/login/tg', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ initData: state.tg.initData }) })
+          .then(function (r) { return r.ok ? loadMe() : null; }, function () { return null; });
+      }).then(function (me) {
+        if (!me) return renderLogin();
+        state.me = me;
+        route();
+      });
+    });
   }
 
   // «Назад» браузера чи свайп: якщо у формі є незбережені зміни — питаємо (чернетка й так зберігається на телефоні).
