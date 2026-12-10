@@ -106,7 +106,7 @@ def picture(base, sizes, alt, w, h, cls='', eager=False, widths=(480, 750)):
 # ---------------------------------------------------------------- частини макета
 def header(L, t, page):
     other = page['pair']
-    nav = ''.join(f'<a href="{href}"{" aria-current=" + chr(34) + "page" + chr(34) if href == page["path"] else ""}>{label}</a>' for label, href in t['nav'])
+    nav = ''.join(f'<a href="{href}"{" aria-current=" + chr(34) + "page" + chr(34) if href in (page["path"], page.get("nav_active")) else ""}>{label}</a>' for label, href in t['nav'])
     lang = (f'<span>UA</span><a href="{other}" hreflang="ru" lang="ru">RU</a>' if L == 'uk'
             else f'<a href="{other}" hreflang="uk" lang="uk">UA</a><span>RU</span>')
     logo = f'<a class="logo" href="{t["home"]}" aria-label="Andriy Vizoviy"><picture><source type="image/webp" srcset="/img/logo.webp"><img src="/img/logo.png" alt="Andriy Vizoviy" width="290" height="112"></picture></a>'

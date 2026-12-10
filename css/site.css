@@ -604,3 +604,49 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 
 /* Головна: 8 вакансій — 4 колонки на ПК (рішення 2026-12-10). */
 @media (min-width: 1100px) { #vacancies .grid.vac-grid--8 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ---------- Блог: виправлення за аудитом UI/UX (2026-12-10) ---------- */
+/* 1. Стилі кроків з головної не чіпають кроки статті */
+.article .steps b { display: inline; font-size: inherit; margin: 0; }
+.article .steps li li { padding: 0; border: 0; border-radius: 0; background: none; counter-increment: none; margin-bottom: 6px; }
+.article .steps li li::before { content: none; display: none; }
+.article .steps li ul { list-style: disc; padding-left: 22px; margin: 8px 0 12px; }
+.article .steps li ol { padding-left: 22px; margin: 8px 0 12px; }
+/* 2. Ритм тексту */
+.article { font-size: 17px; line-height: 1.6; color: var(--ink-2); }
+.article h1 { font-size: clamp(30px, 5.6vw, 46px); font-weight: 800; color: var(--ink); line-height: 1.15; }
+.article h2 { font-size: clamp(24px, 4.4vw, 30px); margin: 44px 0 14px; line-height: 1.2; color: var(--ink); }
+.article h3 { font-size: 20px; margin: 24px 0 8px; line-height: 1.25; color: var(--ink); }
+.article p { margin-bottom: 14px; }
+.article ul, .article ol { margin: 0 0 16px; }
+.article li { margin-bottom: 8px; }
+.article section { scroll-margin-top: 88px; }
+.article .short { margin-bottom: 8px; }
+/* 6. Пункти змісту від 44 px */
+.toc a { display: flex; align-items: center; min-height: 44px; padding: 6px 0; }
+.lang a, .lang span { min-height: 44px; }
+/* 7. Картки блогу: дата й час читання */
+.post__meta { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+/* 5. Читайте також */
+.guide-more h2 { margin-bottom: 18px; }
+.guide-more__grid { display: grid; gap: 14px; }
+.guide-links { display: grid; gap: 14px; align-content: start; }
+.guide-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 20px; text-decoration: none; color: var(--ink); }
+.guide-link b { font-size: 18px; }
+.guide-link span { grid-column: 1; color: var(--ink-2); font-size: 15px; }
+.guide-link .ico { grid-row: 1 / span 2; grid-column: 2; color: var(--teal); }
+.guide-side { display: none; }
+@media (min-width: 760px) { .guide-more__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* 3–4. ПК: 18 px, зміст справа, липкий і відкритий */
+@media (min-width: 1100px) {
+  .article { font-size: 18px; }
+  .guide { display: grid; grid-template-columns: minmax(0, 760px) 280px; gap: 56px; align-items: start; justify-content: center; }
+  .guide-side { display: block; position: sticky; top: 100px; max-height: calc(100vh - 120px); overflow: auto; }
+  .guide .article > .toc { display: none; }
+  .toc--side { margin: 0; }
+  .toc--side summary { pointer-events: none; }
+  .toc--side summary::after { content: none; }
+  .toc--side ol { padding: 0 16px 14px 34px; font-size: 15px; }
+  .toc--side a[aria-current] { color: var(--teal); font-weight: 700; }
+}
+@media (min-width: 1100px) { .article section > p, .article section > ul, .article section > ol, .article .short p { max-width: 40em; } }

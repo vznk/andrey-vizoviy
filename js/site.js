@@ -387,5 +387,33 @@
       });
     });
     lightbox.addEventListener('click', function (e) { if (e.target === lightbox || e.target.closest('.x')) closeShot(); });
+    // Інфографіка в статтях: збільшуємо тут же, а не відкриваємо голий JPG у новій вкладці.
+    document.querySelectorAll('.article figure a[href$=".jpg"], .article figure a[href$=".webp"], .article figure a[href$=".png"]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        shotImg.src = a.getAttribute('href');
+        var im = a.querySelector('img');
+        shotImg.alt = im ? im.alt : '';
+        lightbox.hidden = false;
+        document.body.style.overflow = 'hidden';
+        lightbox.querySelector('.x').focus();
+      });
+    });
+  }
+
+  // Зміст статті на ПК: підсвічуємо розділ, який зараз читають.
+  var sideLinks = document.querySelectorAll('.toc--side a[href^="#"]');
+  if (sideLinks.length && 'IntersectionObserver' in window) {
+    var byId = {};
+    sideLinks.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        sideLinks.forEach(function (a) { a.removeAttribute('aria-current'); });
+        var a = byId[en.target.id];
+        if (a) a.setAttribute('aria-current', 'true');
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
   }
 })();

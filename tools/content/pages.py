@@ -4,6 +4,7 @@
 цитати клієнтів не редагуємо. Нову сторінку додавайте в PAGES і в tests/pages.js.
 """
 import json
+import re
 import os
 
 from content.vacancies import LABELS as VL
@@ -173,6 +174,15 @@ def guide_meta(key, L):
     return json.load(open(os.path.join(HERE, 'guides', name + '.json'), encoding='utf-8')), open(os.path.join(HERE, 'guides', name + '.html'), encoding='utf-8').read()
 
 
+def guide_info(key, L):
+    """Дата оновлення (як у статті) і час читання для карток блогу."""
+    meta, html = guide_meta(key, L)
+    m = re.search(r'<time datetime="([^"]+)">([^<]+)</time>', html)
+    words = len(re.sub(r'<[^>]+>', ' ', html).split())
+    mins = max(1, round(words / 180))
+    return (m.group(1), m.group(2)) if m else ('', ''), mins
+
+
 def post_cards(B, L, keys=('g_verify', 'g_docs')):
     cards = []
     for key, _, og in GUIDES:
@@ -180,8 +190,29 @@ def post_cards(B, L, keys=('g_verify', 'g_docs')):
             continue
         meta, _ = guide_meta(key, L)
         img = og.format(L=L)
-        cards.append(f'<a class="card post" href="{P(key, L)}"><img src="{img}" alt="" width="1200" height="630" loading="lazy"><div><h3>{meta["title"]}</h3><p>{GUIDE_TEASER[key][L]}</p></div></a>')
+        (iso, human), mins = guide_info(key, L)
+        upd = 'Оновлено' if L == 'uk' else 'Обновлено'
+        rt = f'{mins} хв читання' if L == 'uk' else f'{mins} мин чтения'
+        when = f'{upd} <time datetime="{iso}">{human}</time> · ' if iso else ''
+        cards.append(f'<a class="card post" href="{P(key, L)}"><img src="{img}" alt="" width="1200" height="630" loading="lazy"><div><p class="post__meta">{when}{rt}</p><h3>{meta["title"]}</h3><p>{GUIDE_TEASER[key][L]}</p></div></a>')
     return ''.join(cards)
+
+
+GUIDE_MORE = {
+    'uk': dict(h='Читайте також', visa=('Робоча віза в Польщу', 'Допомога з візою D і подача поштою без присутності.'),
+               jobs=('Вакансії в Польщі', 'Актуальні вакансії на складах і виробництвах з житлом.')),
+    'ru': dict(h='Читайте также', visa=('Рабочая виза в Польшу', 'Помощь с визой D и подача по почте без присутствия.'),
+               jobs=('Вакансии в Польше', 'Актуальные вакансии на складах и производствах с жильём.')),
+}
+
+
+def guide_more(B, L, key):
+    """«Читайте також» наприкінці статті: інші статті + послуги (аудит UI/UX блогу, п.5)."""
+    x = GUIDE_MORE[L]
+    others = tuple(k for k, _, _ in GUIDES if k != key)
+    links = ''.join(f'<a class="card guide-link" href="{P(k, L)}"><b>{x[k][0]}</b><span>{x[k][1]}</span>{B.i("arrow")}</a>' for k in ('visa', 'jobs'))
+    return (f'<section class="sec guide-more"><div class="wrap"><h2>{x["h"]}</h2>'
+            f'<div class="grid guide-more__grid">{post_cards(B, L, others)}<div class="guide-links">{links}</div></div></div></section>')
 
 
 def checks(B, items):
@@ -421,8 +452,15 @@ def build_guide(B, L, key):
     meta, html = guide_meta(key, L)
     og = dict((k, o) for k, _, o in GUIDES)[key].format(L=L)
     pg = page(key, L, title=meta['title'], desc=meta['desc'], crumb=meta['crumb'], og=og, og_type='article')
+    pg['nav_active'] = P('blog', L)  # «Блог» у меню підсвічений на статтях
     crumbs = f'<nav class="crumbs" aria-label="{t["crumbs"]}"><a href="{t["home"]}">{t["home_label"]}</a> / <a href="{P("blog", L)}">{BLOG_TXT[L]["crumb"]}</a> / {meta["crumb"]}</nav>'
-    body = f'<section class="phead" style="padding-bottom:0"><div class="wrap">{crumbs}</div></section><div class="wrap"><article class="article">{html}</article></div>{B.cta(t)}'
+    # Зміст на ПК — справа, відкритий і липкий. Нижня панель — одразу (правило SPEC: звернення на першому екрані).
+    m = re.search(r'<nav class="toc"[\s\S]*?</nav>', html)
+    side = ''
+    if m:
+        side = '<aside class="guide-side">' + m.group(0).replace('<details>', '<details open>', 1).replace('<nav class="toc"', '<nav class="toc toc--side"', 1) + '</aside>'
+    body = (f'<section class="phead" style="padding-bottom:0"><div class="wrap">{crumbs}</div></section>'
+            f'<div class="wrap guide"><article class="article">{html}</article>{side}</div>{guide_more(B, L, key)}{B.cta(t)}')
     return pg, body, meta['ld']
 
 
