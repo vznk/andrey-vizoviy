@@ -683,3 +683,6 @@ html { scrollbar-gutter: stable; }
 }
 @media (min-width: 960px) { .lead-card .lform .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); } }
 @media (min-width: 960px) and (max-width: 1199px) { .lead-card .lform .row { grid-template-columns: minmax(0, 1fr); } }
+/* Код країни: «🇺🇦 +380» не обрізається (2026-12-10) */
+.lform .phone-row select[name="cc"] { padding: 0 28px 0 10px; font-size: 16px; background-position: right 8px center; background-size: 16px; }
+.phone-row { grid-template-columns: 118px minmax(0, 1fr); }

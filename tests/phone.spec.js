@@ -77,6 +77,14 @@ for (const [w, h] of [[1024, 768], [1280, 800], [1440, 900], [1920, 1080], [390,
       expect(Math.abs(cc.height - phone.height)).toBeLessThanOrEqual(1);
       expect(hint.y, `${label}: підказка під полем`).toBeGreaterThanOrEqual(phone.y + phone.height);
       expect(cc.width, `${label}: вибір коду компактний`).toBeLessThanOrEqual(120);
+      // текст «🇺🇦 +380» не обрізаний (скриншот з бойового домену 2026-12-10: «+38(»)
+      const fits = await form.locator('select[name="cc"]').evaluate((sel) => {
+        const cs = getComputedStyle(sel), c = document.createElement('canvas').getContext('2d');
+        c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const text = sel.options[sel.selectedIndex].text;
+        return c.measureText(text).width <= sel.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      });
+      expect(fits, `${label}: «+380» влазить у поле коду`).toBe(true);
       expect(phone.width, `${label}: поле номера ширше за вибір коду`).toBeGreaterThan(cc.width * 1.4);
     };
     const inline = page.locator('#lead-inline form.lform');
