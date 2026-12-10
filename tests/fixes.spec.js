@@ -314,3 +314,32 @@ test.describe('головна на телефоні: перший екран і 
     await expect(page.locator('#reviews .swipe-hint')).toBeHidden();
   });
 });
+
+// Заголовки не рвуться посеред слова на жодній ширині (скриншот замовника 2026-12-10: «Працевлаштуванн / я» на ПК).
+for (const path of ['/', '/ru/', '/robota-v-polshchi/', '/robocha-viza/', '/vakansii/', '/pro-nas/']) {
+  for (const w of [360, 390, 768, 1024, 1180, 1280, 1440, 1920]) {
+    test(`${path} ${w}px: h1/h2 без розриву посеред слова`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const broken = await page.evaluate(() => {
+        const out = [];
+        for (const h of document.querySelectorAll('h1, h2')) {
+          if (!h.getClientRects().length) continue;
+          const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+          let n;
+          while ((n = walker.nextNode())) {
+            const re = /[^\s ]+/g; let m;
+            while ((m = re.exec(n.data))) {
+              const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+              const tops = new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top)));
+              if (tops.size > 1) out.push(m[0]);
+            }
+          }
+        }
+        return out;
+      });
+      expect(broken).toEqual([]);
+    });
+  }
+}

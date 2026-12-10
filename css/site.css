@@ -595,3 +595,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   #reviews .grid > * { flex: 0 0 84%; scroll-snap-align: start; }
 }
 .quote { margin: 0; }
+
+/* Заголовок першого екрана: розмір від ширини колонки, щоб «Працевлаштування» не рвалося на ПК (2026-12-10). */
+@media (min-width: 720px) {
+  .hero__grid > :first-child { container-type: inline-size; }
+  .hero h1 { font-size: clamp(30px, 8.6cqi, 60px); }
+}
