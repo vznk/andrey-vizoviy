@@ -139,19 +139,41 @@
     confirmBox('Вийти з адмінки на всіх телефонах і комп’ютерах?', 'Вийти всюди').then(function (y) { if (y) go(); });
   }
 
-  // ---------- Список ----------
-  function topBar(title, back) {
+  // ---------- Каркас: вкладки внизу (телефон) і бокова панель (ПК ≥ 900 px) ----------
+  var WIDE = window.matchMedia ? window.matchMedia('(min-width: 900px)') : { matches: false };
+  var ICO = {
+    vac: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+    ppl: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>',
+  };
+  function plural(n, one, few, many) {
+    var a = n % 10, b = n % 100;
+    return n + ' ' + (a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 10 || b >= 20) ? few : many);
+  }
+  function topBar(title, back, backText) {
     return '<header class="adm-top"><div class="adm-wrap">' +
-      (back ? '<a class="back" href="#/" id="back">← Вакансії</a>' : '') +
+      (back ? '<a class="back" href="' + back + '" id="back">← ' + esc(backText || 'Вакансії') + '</a>' : '') +
       '<h1>' + esc(title) + '</h1>' +
       (back ? '' : '<div class="adm-user"><button class="btn btn--sm" type="button" id="logout">Вийти</button></div>') +
       '</div></header>';
   }
+  function shell(tab, title, content) {
+    var isP = tab === 'partners';
+    var newHref = isP ? '#/partner/new' : '#/new', newText = isP ? 'Новий партнер' : 'Нова вакансія';
+    var nav = function (cls) {
+      return '<nav class="' + cls + '" aria-label="Розділи">' +
+        '<a href="#/"' + (!isP ? ' aria-current="page"' : '') + '>' + ICO.vac + '<span>Вакансії</span></a>' +
+        '<a href="#/partners"' + (isP ? ' aria-current="page"' : '') + '>' + ICO.ppl + '<span>Партнери</span></a></nav>';
+    };
+    app.innerHTML = '<div class="adm-shell"><aside class="adm-side"><a class="btn btn--navy" href="' + newHref + '">+ ' + newText + '</a>' + nav('adm-side__nav') + '</aside>' +
+      '<div class="adm-shell__main">' + topBar(title) + content + '</div></div>' +
+      '<a class="adm-fab" href="' + newHref + '" aria-label="' + newText + '"><span aria-hidden="true">+</span></a>' + nav('adm-tabbar');
+    $('#logout').onclick = function () { logout(false); };
+  }
 
+  // ---------- Список вакансій (варіант B: перемикач і «⋯») ----------
   function renderList() {
-    app.innerHTML = topBar('Вакансії', false) +
-      '<main class="adm-wrap adm-list">' +
-      '<a class="btn btn--navy" href="#/new" id="new">+ Нова вакансія</a>' +
+    shell('vacancies', 'Вакансії',
+      '<main class="adm-wrap adm-list adm-list--b">' +
       '<div class="adm-tools">' +
       '<div class="adm-chips" role="group" aria-label="Фільтр за статусом">' +
       [['all', 'Усі'], ['active', 'Активні'], ['hidden', 'Приховані'], ['inactive', 'Неактивні']].map(function (f) {
@@ -160,14 +182,29 @@
       '<input id="q" type="search" placeholder="Пошук: назва, місто, партнер" aria-label="Пошук" value="' + esc(state.q) + '">' +
       '</div><div id="items"><p class="adm-loading">Завантаження…</p></div>' +
       '<button class="btn btn--sm" type="button" id="logout-all" style="justify-self:start">Вийти на всіх пристроях</button>' +
-      '</main>';
-    $('#logout').onclick = function () { logout(false); };
+      '</main>');
     $('#logout-all').onclick = function () { logout(true); };
     $$('[data-filter]').forEach(function (b) {
       b.onclick = function () { state.filter = b.getAttribute('data-filter'); $$('[data-filter]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); drawItems(); };
     });
     $('#q').oninput = function () { state.q = this.value; drawItems(); };
     api('GET', '/api/admin/vacancies').then(function (r) { state.items = r.data.items || []; drawItems(); }).catch(function () {});
+  }
+
+  function itemHtml(v) {
+    var thumb = v.photo ? '<img class="adm-thumb" src="/img/' + esc(v.photo) + '" alt="" width="56" height="56" loading="lazy">' : '<span class="adm-thumb" aria-hidden="true">💼</span>';
+    // Телефон — лише місто; ПК — місто · ставка · найближчий виїзд (SPEC 2026-12-10).
+    var meta = WIDE.matches ? [v.uk.city, payText(v), nextStart(v)].filter(Boolean).join(' · ') : v.uk.city;
+    var badge = v.expired ? '<span class="adm-badge adm-badge--expired">Прострочена</span>' : v.status === 'inactive' ? '<span class="adm-badge adm-badge--inactive">' + STATUS.inactive + '</span>' : '';
+    var on = v.status === 'active', locked = v.expired || v.status === 'inactive';
+    var label = locked ? '' : on ? 'На сайті' : 'Прихована';
+    return '<div class="adm-item" data-id="' + v.id + '"><a class="adm-link" href="#/edit/' + v.id + '">' + thumb +
+      '<div class="adm-txt"><b>' + esc(v.uk.title) + '</b><span class="adm-subline">' + badge + '<span class="adm-meta">' + esc(meta) + '</span></span></div></a>' +
+      '<div class="adm-sw">' + (WIDE.matches && label ? '<span class="adm-sw__label">' + label + '</span>' : '') +
+      '<button class="adm-switch" type="button" role="switch" aria-checked="' + on + '" data-sw="' + v.id + '"' + (locked ? ' disabled' : '') +
+      ' aria-label="Показувати на сайті: ' + esc(v.uk.title) + '"></button></div>' +
+      '<button class="adm-dots" type="button" data-dots="' + v.id + '" aria-haspopup="menu" aria-label="Дії: ' + esc(v.uk.title) + '">⋯</button>' +
+      (v.expired ? '<p class="adm-expired">Минула дата «Актуальна до», тому вакансії немає на сайті. <a href="#/edit/' + v.id + '">Змінити дату</a></p>' : '') + '</div>';
   }
 
   function drawItems() {
@@ -182,28 +219,193 @@
       if (!q) return true;
       return [v.uk.title, v.uk.city, v.ru.title, v.ru.city, v.partner].join(' ').toLowerCase().indexOf(q) > -1;
     });
-    if (!list.length) { box.innerHTML = '<p class="adm-empty">' + (state.items.length ? 'Нічого не знайдено.' : 'Вакансій ще немає. Натисніть «Нова вакансія».') + '</p>'; return; }
-    box.innerHTML = '<div class="adm-list" style="padding:0">' + list.map(function (v) {
-      var thumb = v.photo ? '<img class="adm-thumb" src="/img/' + esc(v.photo) + '" alt="" width="64" height="64" loading="lazy">' : '<span class="adm-thumb" aria-hidden="true">💼</span>';
-      var meta = [v.uk.city, payText(v), nextStart(v)].filter(Boolean).join(' · ');
-      var exp = '';
-      return '<div class="adm-item"><a class="adm-link" href="#/edit/' + v.id + '">' + thumb + '<div><b>' + esc(v.uk.title) +
-        '<span class="adm-badge adm-badge--' + v.status + '">' + STATUS[v.status] + '</span></b><span>' + esc(meta + exp) + '</span>' +
-        (v.partner ? '<span>Партнер: ' + esc(v.partner) + '</span>' : '') + '</div></a>' +
-        '<select class="adm-status" data-id="' + v.id + '" aria-label="Статус вакансії ' + esc(v.uk.title) + '">' +
-        Object.keys(STATUS).map(function (s) { return '<option value="' + s + '"' + (s === v.stored_status ? ' selected' : '') + '>' + STATUS[s] + '</option>'; }).join('') +
-        '</select>' + (v.expired ? '<p class="adm-expired">Минула дата «Актуальна до». Змініть її у вакансії, щоб вона знову з’явилася на сайті.</p>' : '') + '</div>';
-    }).join('') + '</div>';
-    $$('select.adm-status', box).forEach(function (sel) {
-      sel.onchange = function () {
-        api('POST', '/api/admin/vacancy-action', { id: Number(sel.getAttribute('data-id')), action: 'status', status: sel.value }).then(function (r) {
-          if (!r.ok) return toast('Не вдалося змінити статус', true);
-          toast('Статус: ' + STATUS[sel.value]);
-          state.items.forEach(function (v) { if (v.id === Number(sel.getAttribute('data-id'))) { v.stored_status = sel.value; v.status = v.expired ? 'inactive' : sel.value; } });
-          drawItems();
-        }).catch(function () {});
+    if (!list.length) { box.innerHTML = '<p class="adm-empty">' + (state.items.length ? 'Нічого не знайдено.' : 'Вакансій ще немає. Натисніть «+».') + '</p>'; return; }
+    box.innerHTML = '<div class="adm-list" style="padding:0">' + list.map(itemHtml).join('') + '</div>';
+    $$('[data-sw]', box).forEach(function (b) {
+      b.onclick = function () {
+        var id = Number(b.getAttribute('data-sw')), next = b.getAttribute('aria-checked') === 'true' ? 'hidden' : 'active';
+        setItemStatus(id, next);
       };
     });
+    $$('[data-dots]', box).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); openPop(b, Number(b.getAttribute('data-dots'))); }; });
+  }
+  if (WIDE.addEventListener) WIDE.addEventListener('change', function () { drawItems(); });
+
+  function setItemStatus(id, status) {
+    return api('POST', '/api/admin/vacancy-action', { id: id, action: 'status', status: status }).then(function (r) {
+      if (!r.ok) return toast('Не вдалося змінити статус', true);
+      toast('Статус: ' + STATUS[status]);
+      state.items.forEach(function (v) { if (v.id === id) { v.stored_status = status; v.status = v.expired ? 'inactive' : status; } });
+      drawItems();
+    }).catch(function () {});
+  }
+
+  // Меню «⋯» картки: одне на сторінку, ставиться під кнопку.
+  function closePop() { var p = $('.adm-pop'); if (p) p.remove(); }
+  function openPop(btn, id) {
+    closePop();
+    var v = state.items.filter(function (x) { return x.id === id; })[0];
+    if (!v) return;
+    var off = (v.stored_status || v.status) === 'inactive';
+    var pop = document.createElement('div');
+    pop.className = 'adm-pop'; pop.setAttribute('role', 'menu');
+    pop.innerHTML = '<a class="btn" role="menuitem" href="#/edit/' + id + '">Редагувати</a>' +
+      '<button class="btn" type="button" role="menuitem" data-act="copy">Копіювати</button>' +
+      (off ? '<button class="btn" type="button" role="menuitem" data-act="on">Повернути на сайт</button>'
+        : '<button class="btn" type="button" role="menuitem" data-act="off">Зняти з сайту</button>') +
+      '<button class="btn adm-pop__danger" type="button" role="menuitem" data-act="delete">Видалити</button>';
+    document.body.appendChild(pop);
+    var r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    var top = r.bottom + 6 + h > window.innerHeight - 8 ? r.top - h - 6 : r.bottom + 6;
+    pop.style.top = Math.max(8, top) + window.scrollY + 'px';
+    pop.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + 'px';
+    pop.querySelector('[role="menuitem"]').focus();
+    pop.onclick = function (e) {
+      var b = e.target.closest('[data-act]');
+      if (!b) return;
+      var act = b.getAttribute('data-act');
+      closePop();
+      if (act === 'off') return setItemStatus(id, 'inactive');
+      if (act === 'on') return setItemStatus(id, 'active');
+      if (act === 'copy') {
+        return api('POST', '/api/admin/vacancy-action', { id: id, action: 'copy' }).then(function (x) {
+          if (!x.ok) return toast('Не вдалося скопіювати', true);
+          toast('Скопійовано. Копія прихована.');
+          renderList();
+        }).catch(function () {});
+      }
+      if (act === 'delete') {
+        confirmBox('Видалити вакансію «' + v.uk.title + '»? Її не можна буде відновити.').then(function (y) {
+          if (!y) return;
+          api('DELETE', '/api/admin/vacancies/' + id).then(function (x) {
+            if (!x.ok) return toast('Не вдалося видалити', true);
+            state.items = state.items.filter(function (z) { return z.id !== id; });
+            drawItems();
+            toast('Видалено');
+          }).catch(function () {});
+        });
+      }
+    };
+  }
+  document.addEventListener('click', function (e) { if (!e.target.closest('.adm-pop')) closePop(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); });
+  window.addEventListener('hashchange', closePop);
+
+  // ---------- Партнери (видно лише в адмінці) ----------
+  function renderPartners() {
+    shell('partners', 'Партнери', '<main class="adm-wrap adm-list adm-list--b"><div id="pitems"><p class="adm-loading">Завантаження…</p></div></main>');
+    api('GET', '/api/admin/partners').then(function (r) {
+      var items = (r.data && r.data.items) || [], box = $('#pitems');
+      if (!box) return;
+      if (!items.length) { box.innerHTML = '<p class="adm-empty">Партнерів ще немає. Натисніть «+».</p>'; return; }
+      box.innerHTML = '<div class="adm-list" style="padding:0">' + items.map(function (p) {
+        var meta = [p.contact, p.phone].filter(Boolean).join(' · ');
+        return '<div class="adm-item adm-item--p"><a class="adm-link" href="#/partner/' + p.id + '"><span class="adm-thumb adm-thumb--p" aria-hidden="true">' + esc(p.name.charAt(0).toUpperCase()) + '</span>' +
+          '<div class="adm-txt"><b>' + esc(p.name) + '</b><span class="adm-subline"><span class="adm-meta">' + esc(meta || 'Контакт не вказано') + '</span></span></div></a>' +
+          '<span class="adm-count">' + (p.vacancies ? plural(p.vacancies, 'вакансія', 'вакансії', 'вакансій') : 'Без вакансій') + '</span></div>';
+      }).join('') + '</div>';
+    }).catch(function () {});
+  }
+
+  function renderPartnerForm(p) {
+    var isNew = !p; p = p || { name: '', contact: '', phone: '', note: '', vacancies: 0 };
+    var f = function (n, label, v, type, ph) {
+      return '<label class="f">' + label + '<input type="' + (type || 'text') + '" name="p.' + n + '" value="' + esc(v) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></label>';
+    };
+    app.innerHTML = topBar(isNew ? 'Новий партнер' : p.name, '#/partners', 'Партнери') +
+      '<form class="adm-wrap adm-form" id="pform" novalidate><fieldset><legend>Партнер</legend>' +
+      '<p class="adm-hint">Бачите лише ви, на сайті не показується.</p>' +
+      f('name', 'Назва *', p.name, 'text', 'Напр.: Inditex Polska') + '<p class="err" data-for="name" hidden></p>' +
+      f('contact', 'Контактна особа', p.contact, 'text', 'Напр.: Марек') +
+      f('phone', 'Телефон', p.phone, 'tel', '+48 …') +
+      '<label class="f">Примітка<textarea name="p.note" rows="4" placeholder="Умови співпраці, коли платять тощо">' + esc(p.note) + '</textarea></label></fieldset>' +
+      (isNew ? '' : '<fieldset><legend>Вакансії</legend><p>' + (p.vacancies ? plural(p.vacancies, 'вакансія', 'вакансії', 'вакансій') + ' з цим партнером.' : 'Вакансій з цим партнером немає.') + '</p>' +
+        '<button class="btn btn--sm" type="button" id="pshow">Показати вакансії</button></fieldset>') +
+      '</form><div class="adm-bar"><div class="adm-wrap"><button class="btn btn--navy" type="button" id="psave">Зберегти</button>' +
+      (isNew ? '' : '<button class="btn adm-pop__danger" type="button" id="pdelete">Видалити</button>') + '</div></div>';
+    var form = $('#pform'), err = $('.err[data-for="name"]', form), nameI = $('[name="p.name"]', form);
+    form.addEventListener('input', function () { err.hidden = true; nameI.removeAttribute('aria-invalid'); });
+    var fail = function (text) { err.textContent = text; err.hidden = false; nameI.setAttribute('aria-invalid', 'true'); nameI.focus(); toast(text, true); };
+    $('#psave').onclick = function () {
+      var body = {}; ['name', 'contact', 'phone', 'note'].forEach(function (k) { body[k] = $('[name="p.' + k + '"]', form).value; });
+      if (!body.name.trim()) return fail('Вкажіть назву партнера');
+      api(isNew ? 'POST' : 'PUT', isNew ? '/api/admin/partners' : '/api/admin/partners/' + p.id, body).then(function (r) {
+        if (r.status === 409) return fail('Партнер з такою назвою вже є');
+        if (r.status === 400) return fail('Вкажіть назву партнера');
+        if (!r.ok) return toast('Не вдалося зберегти', true);
+        toast('Збережено');
+        if (isNew) location.hash = '#/partner/' + r.data.id;
+        else $('.adm-top h1').textContent = body.name.trim();
+      }).catch(function () {});
+    };
+    if (!isNew) {
+      $('#pshow').onclick = function () { state.q = p.name; state.filter = 'all'; location.hash = '#/'; };
+      $('#pdelete').onclick = function () {
+        if (p.vacancies) return toast('Є ' + plural(p.vacancies, 'вакансія', 'вакансії', 'вакансій') + ' з цим партнером. Спершу змініть партнера в них.', true);
+        confirmBox('Видалити партнера «' + p.name + '»?').then(function (y) {
+          if (!y) return;
+          api('DELETE', '/api/admin/partners/' + p.id).then(function (r) {
+            if (r.status === 409) return toast('Є ' + plural(r.data.count, 'вакансія', 'вакансії', 'вакансій') + ' з цим партнером. Спершу змініть партнера в них.', true);
+            if (!r.ok) return toast('Не вдалося видалити', true);
+            location.hash = '#/partners';
+            toast('Видалено');
+          }).catch(function () {});
+        });
+      };
+    }
+  }
+
+  // Партнер у формі вакансії: список партнерів + «+ Новий партнер…» прямо у формі.
+  var CONTRACTS = ['Umowa o pracę', 'Umowa zlecenie'];
+  function partnerField(cur) {
+    return '<label class="f">Партнер (роботодавець) <small>бачите лише ви, на сайті не показується</small>' +
+      '<select name="partner"><option value="">Без партнера</option>' + (cur ? '<option value="' + esc(cur) + '" selected>' + esc(cur) + '</option>' : '') +
+      '<option value="__new">+ Новий партнер…</option></select></label>' +
+      '<div class="adm-pnew" id="partner-new" hidden><label class="f">Назва нового партнера<input type="text" id="partner-new-name" placeholder="Напр.: Inditex Polska"></label>' +
+      '<button class="btn btn--sm" type="button" id="partner-new-add">Додати</button></div>';
+  }
+  function bindPartnerField() {
+    var sel = $('select[name="partner"]'), box = $('#partner-new');
+    if (!sel) return;
+    var prev = sel.value;
+    var fill = function (names, pick) {
+      var cur = pick != null ? pick : sel.value === '__new' ? prev : sel.value;
+      if (cur && names.map(function (n) { return n.toLowerCase(); }).indexOf(cur.toLowerCase()) < 0) names.push(cur);
+      names.sort(function (a, b) { return a.localeCompare(b, 'uk'); });
+      sel.innerHTML = '<option value="">Без партнера</option>' + names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('') +
+        '<option value="__new">+ Новий партнер…</option>';
+      var match = names.filter(function (n) { return n.toLowerCase() === (cur || '').toLowerCase(); })[0];
+      sel.value = match || '';
+      prev = sel.value;
+    };
+    var names = [];
+    api('GET', '/api/admin/partners').then(function (r) {
+      names = ((r.data && r.data.items) || []).map(function (p) { return p.name; });
+      if (sel.value !== '__new') fill(names.slice());
+    }).catch(function () {});
+    sel.addEventListener('change', function () {
+      if (sel.value === '__new') { box.hidden = false; $('#partner-new-name').focus(); return; }
+      box.hidden = true; prev = sel.value;
+    });
+    $('#partner-new-add').onclick = function () {
+      var name = $('#partner-new-name').value.replace(/\s+/g, ' ').trim();
+      if (!name) { toast('Вкажіть назву партнера', true); return $('#partner-new-name').focus(); }
+      api('POST', '/api/admin/partners', { name: name }).then(function (r) {
+        if (!r.ok && r.status !== 409) return toast('Не вдалося додати партнера', true);
+        if (names.indexOf(name) < 0) names.push(name);
+        fill(names.slice(), name);
+        box.hidden = true; $('#partner-new-name').value = '';
+        state.dirty = true; saveDraftSoon();
+        toast(r.status === 409 ? 'Такий партнер уже є — вибрано його' : 'Партнера додано');
+      }).catch(function () {});
+    };
+  }
+  function contractField(cur) {
+    var list = CONTRACTS.slice();
+    if (cur && list.indexOf(cur) < 0) list.push(cur);  // старе інше значення не губиться
+    return '<label class="f">Договір<select name="common.contract">' + list.map(function (o) {
+      return '<option value="' + esc(o) + '"' + (o === (cur || 'Umowa zlecenie') ? ' selected' : '') + '>' + esc(o) + '</option>';
+    }).join('') + '</select></label>';
   }
 
   // ---------- Форма вакансії ----------
@@ -264,7 +466,7 @@
     state.vacancy = v || empty();
     state.dirty = false;
     var x = state.vacancy, c = x.common, isNew = !x.id;
-    app.innerHTML = topBar(isNew ? 'Нова вакансія' : x.uk.title, true) +
+    app.innerHTML = topBar(isNew ? 'Нова вакансія' : x.uk.title, '#/') +
       '<form class="adm-wrap adm-form" id="vform" data-lang="uk" novalidate>' +
       '<div class="adm-tabs" role="tablist"><button type="button" role="tab" data-tab="uk" aria-selected="true">Українською</button><button type="button" role="tab" data-tab="ru" aria-selected="false">Російською</button></div>' +
       '<div id="draft-box"></div>' +
@@ -312,12 +514,10 @@
       txt('near', 'Орієнтир, відстань', { ph: 'Напр.: 90 км від Вроцлава' }) +
       txt('living', 'Місце проживання', { hint: 'якщо інше, ніж місто роботи' }) +
       txt('shifts', 'Зміни', { ph: 'Напр.: 6:00–14:00, 14:00–22:00' }) +
-      '<label class="f">Договір<input type="text" name="common.contract" list="contracts" value="' + esc(c.contract) + '"></label>' +
-      '<datalist id="contracts"><option value="Umowa zlecenie"><option value="Umowa o pracę"><option value="Umowa tymczasowa"></datalist>' +
+      contractField(c.contract) +
       txt('min_term', 'Мінімальний строк', { ph: 'Напр.: від 1 місяця' }) + txt('visa', 'Віза / документи', { ph: 'Напр.: робоча віза D або біометрія' }) + txt('language', 'Мова', { ph: 'Напр.: не потрібна' }) +
       txt('extra', 'Додатково', { area: true, rows: 5, hint: 'виплата зарплати, їдальня тощо' }) +
-      '<label class="f">Партнер (роботодавець) <small>бачите лише ви, на сайті не показується</small>' +
-      '<input type="text" name="partner" value="' + esc(x.partner) + '"></label>' +
+      partnerField(x.partner) +
       '</div></details>' +
 
       '<fieldset><legend>Публікація</legend><div class="adm-radio">' + Object.keys(STATUS).map(function (s) {
@@ -368,6 +568,7 @@
       if (d) { d.parentNode.remove(); state.dirty = true; }
     });
     bindPhotos();
+    bindPartnerField();
     $('#save').onclick = save;
     $('#translate').onclick = translate;
     var more = $('#more');
@@ -455,7 +656,7 @@
     var st = f.querySelector('[name="status"]:checked');
     return {
       status: st ? st.value : 'active',
-      partner: val('partner'), valid_until: val('valid_until'),
+      partner: val('partner') === '__new' ? '' : val('partner'), valid_until: val('valid_until'),
       photo: state.vacancy.photo, gallery: state.vacancy.gallery.slice(),
       common: {
         rates: $$('[data-rate]', f).map(function (row) {
@@ -598,6 +799,16 @@
     var m = h.match(/^#\/edit\/(\d+)$/);
     window.scrollTo(0, 0);
     if (h === '#/new') return renderForm(null);
+    if (h === '#/partners') return renderPartners();
+    if (h === '#/partner/new') return renderPartnerForm(null);
+    var pm = h.match(/^#\/partner\/(\d+)$/);
+    if (pm) {
+      app.innerHTML = '<p class="adm-loading">Завантаження…</p>';
+      return api('GET', '/api/admin/partners/' + pm[1]).then(function (r) {
+        if (!r.ok) { toast('Партнера не знайдено', true); location.hash = '#/partners'; return; }
+        renderPartnerForm(r.data);
+      }).catch(function () {});
+    }
     if (m) {
       app.innerHTML = '<p class="adm-loading">Завантаження…</p>';
       return api('GET', '/api/admin/vacancies/' + m[1]).then(function (r) {

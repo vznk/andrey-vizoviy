@@ -7,6 +7,7 @@ async function signIn(page) {
   expect(r.ok()).toBe(true);
 }
 async function createVia(page, title, extra = async () => {}) {
+  await page.request.post('/api/admin/partners', { data: { name: 'Секрет Партнер ТОВ' }, headers: { Origin: BASE } });  // 409, якщо вже є
   await page.goto('/admin/#/new');
   await page.locator('[name="uk.title"]').fill(title);
   await page.locator('[name="uk.city"]').fill('Вроцлав');
@@ -14,7 +15,8 @@ async function createVia(page, title, extra = async () => {}) {
   await page.locator('[name="uk.schedule"]').fill('8 год, 5 днів');
   await page.locator('[name="common.housing_free"]').check();
   await page.locator('details.adm-more summary').click();  // «Партнер» тепер у «Ще умови» (аудит UI/UX, п.11)
-  await page.locator('[name="partner"]').fill('Секрет Партнер ТОВ');
+  // З 2026-12-10 партнер вибирається зі списку партнерів (SPEC «Адмінка: компактний список…»)
+  await page.locator('select[name="partner"]').selectOption('Секрет Партнер ТОВ');
   await extra();
   await page.locator('#save').click();
   await expect(page.locator('.toast')).toContainText('Збережено');
@@ -73,8 +75,10 @@ test.describe('адмінка', () => {
     expect(copyId).not.toBe(id);
     await page.goto('/admin/');
     const row = page.locator('.adm-item', { hasText: 'Автотест Редагування 2' }).filter({ hasNotText: 'копія' });
-    await row.locator('select.adm-status').selectOption('inactive');
-    await expect(page.locator('.toast')).toContainText('Статус');
+    // З 2026-12-10 статус у списку — перемикач і меню «⋯» (варіант B)
+    await row.locator('.adm-dots').click();
+    await page.locator('.adm-pop [data-act="off"]').click();
+    await expect(page.locator('.toast')).toContainText('Неактивна');
     const pub = await page.request.get('/vakansii/avtotest-redahuvannia-2-vrotslav/', { headers: { Cookie: '' } });
     expect([404, 200]).toContain(pub.status());
     for (const vid of [id, copyId]) {
@@ -230,11 +234,10 @@ test.describe('адмінка: виправлення за аудитом UI/UX 
     await expect(page.locator('#photo-box')).toContainText('Головне фото');
     await expect(page.locator('#gallery-box')).toContainText('Житло та умови');
   });
-  test('15. список: заглушка фото в квадраті, фільтри переносяться', async ({ page }) => {
+  test('15. список: заглушка фото в квадраті (фільтри з 2026-12-10 — в один рядок, див. admin-list.spec)', async ({ page }) => {
     await signIn(page);
     await page.goto('/admin/');
     await expect(page.locator('.adm-item').first()).toBeVisible();
-    expect(await page.locator('.adm-chips').evaluate((e) => getComputedStyle(e).flexWrap)).toBe('wrap');
     const ph = page.locator('span.adm-thumb').first();
     if (await ph.count()) expect(await ph.evaluate((e) => getComputedStyle(e).display)).toBe('grid');
   });
