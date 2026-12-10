@@ -53,7 +53,14 @@ const fmt = (n) => String(n).replace('.', ',');
 
 // Текст поля мовою сторінки; порожнє RU-поле береться з UA.
 const tx = (v, L, f) => (L === 'ru' && v.ru && (Array.isArray(v.ru[f]) ? v.ru[f].length : v.ru[f]) ? v.ru[f] : v.uk[f]);
-const rateLabel = (r, L) => (L === 'ru' && r.ru ? r.ru : r.uk);
+// Підпис ставки: «Чоловіки, пари · примітка». Усі три або жодної галочки — «кому» не пишемо.
+const WHO_T = { uk: { men: 'чоловіки', women: 'жінки', couples: 'пари' }, ru: { men: 'мужчины', women: 'женщины', couples: 'пары' } };
+const rateLabel = (r, L) => {
+  const who = Array.isArray(r.who) && r.who.length && r.who.length < 3 ? r.who.map((w) => WHO_T[L][w]).join(', ') : '';
+  const note = L === 'ru' && r.ru ? r.ru : r.uk;
+  const t = [who, note].filter(Boolean).join(' · ');
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+};
 
 export const vacPath = (v, L) => (L === 'ru' ? `/ru/vakansii/${v.slug_ru}/` : `/vakansii/${v.slug_uk}/`);
 export const imgUrl = (key) => `/img/${key}`;
@@ -188,7 +195,7 @@ export function detail(v, L, others, origin, today) {
     stat('time', 'clock', S.schedule, tx(v, L, 'schedule'), ''),
   ].join('');
   const age = c.age_from || c.age_to ? `<span class="tag">${esc(l.age(c.age_from, c.age_to))}</span>` : '';
-  const rates = c.rates.length > 1 || c.rates[0].uk
+  const rates = c.rates.length > 1 || rateLabel(c.rates[0], L)
     ? `<ul class="vrates">${c.rates.map((r) => `<li><span>${esc(rateLabel(r, L))}</span><b>${fmt(r.amount)} ${l.zl}</b></li>`).join('')}</ul>` : '';
   const sub = [
     tx(v, L, 'near') ? `<p class="vnear">${esc(tx(v, L, 'near'))}</p>` : '',

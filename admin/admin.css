@@ -198,3 +198,14 @@ body.adm:has(.adm-shell) { padding-bottom: calc(150px + env(safe-area-inset-bott
   .adm-chips { margin: 0; padding: 0; }
   .adm-list--b .adm-item { padding: 10px 8px 10px 12px; }
 }
+
+/* Ставка: «Кому» галочками-кнопками (2026-12-10) */
+.adm-rep__row[data-rate] { padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+.adm-who { grid-column: 1 / -1; order: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.adm-who__t { width: 100%; font-weight: 700; font-size: 14px; }
+.adm-who__t small { font-weight: 500; color: var(--muted); font-size: 13px; }
+.adm-chip { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--field); border-radius: 999px; background: #fff; font-weight: 600; font-size: 15px; cursor: pointer; user-select: none; }
+.adm-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.adm-chip:has(input:checked) { background: var(--navy); border-color: var(--navy); color: #fff; }
+.adm-chip:has(input:checked)::before { content: "\2713"; margin-right: 6px; font-weight: 800; }
+.adm-chip:has(input:focus-visible) { outline: 2px solid var(--teal); outline-offset: 2px; }

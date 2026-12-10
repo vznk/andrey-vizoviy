@@ -50,6 +50,9 @@ function lang(o = {}) {
   return r;
 }
 
+// Кому ставка: галочки в адмінці (рішення 2026-12-10). Порожньо — для всіх.
+export const WHO = ['men', 'women', 'couples'];
+
 export function normalize(input = {}) {
   const c = input.common || {};
   const value = {
@@ -59,7 +62,7 @@ export function normalize(input = {}) {
     photo: key(input.photo),
     gallery: Array.isArray(input.gallery) ? input.gallery.map(key).filter(Boolean).slice(0, 8) : [],
     common: {
-      rates: (Array.isArray(c.rates) ? c.rates : []).map((r) => ({ amount: num(r && r.amount), uk: s(r && r.uk), ru: s(r && r.ru) })).filter((r) => r.amount > 0).slice(0, 8),
+      rates: (Array.isArray(c.rates) ? c.rates : []).map((r) => ({ amount: num(r && r.amount), who: WHO.filter((w) => r && Array.isArray(r.who) && r.who.includes(w)), uk: s(r && r.uk), ru: s(r && r.ru) })).filter((r) => r.amount > 0).slice(0, 8),
       men: !!c.men, women: !!c.women, couples: !!c.couples,
       age_from: int(c.age_from), age_to: int(c.age_to),
       housing_free: !!c.housing_free,

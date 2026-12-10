@@ -9,6 +9,7 @@ async function signIn(page) {
 async function createVia(page, title, extra = async () => {}) {
   await page.request.post('/api/admin/partners', { data: { name: 'Секрет Партнер ТОВ' }, headers: { Origin: BASE } });  // 409, якщо вже є
   await page.goto('/admin/#/new');
+  await page.reload();  // якщо форма вже була відкрита (той самий адрес), список партнерів має підтягнутися заново
   await page.locator('[name="uk.title"]').fill(title);
   await page.locator('[name="uk.city"]').fill('Вроцлав');
   await page.locator('[name="rate.amount"]').first().fill('30');
@@ -279,4 +280,30 @@ test.describe('адмінка на телефоні: аудит 2 (2026-12-10)',
     expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(1);
     expect(Math.abs(a.height - b.height)).toBeLessThanOrEqual(1);
   });
+});
+
+test('ставка: галочки «Чоловіки / Жінки / Пари» замість ручного тексту → підпис на сайті (2026-12-10)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page);
+  const id = await createVia(page, 'Автотест Кому ставка', async () => {
+    const row = page.locator('[data-rate]').first();
+    await expect(row.locator('.adm-who')).toContainText('Кому ця ставка');
+    for (const w of ['Чоловіки', 'Жінки', 'Пари']) {
+      const chip = row.locator('label.adm-chip', { hasText: w });
+      await expect(chip).toBeVisible();
+      expect((await chip.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
+    await row.locator('label.adm-chip', { hasText: 'Чоловіки' }).click();
+    await row.locator('label.adm-chip', { hasText: 'Пари' }).click();
+    await row.locator('[name="rate.uk"]').fill('студенти до 26');
+  });
+  const v = await (await page.request.get(`/api/admin/vacancies/${id}`)).json();
+  expect(v.common.rates[0].who).toEqual(['men', 'couples']);
+  await page.reload();
+  await expect(page.locator('[data-rate]').first().locator('input[name="rate.who"][value="men"]')).toBeChecked();
+  await expect(page.locator('[data-rate]').first().locator('input[name="rate.who"][value="women"]')).not.toBeChecked();
+  const href = await page.locator('#preview').getAttribute('href');
+  await page.goto(href);
+  await expect(page.locator('.vrates')).toContainText('Чоловіки, пари · студенти до 26');
+  await page.request.delete(`/api/admin/vacancies/${id}`, { headers: { Origin: BASE } });
 });

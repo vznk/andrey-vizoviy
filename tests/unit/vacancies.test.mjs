@@ -45,7 +45,7 @@ describe('1. дані й slug', () => {
     const r = V.normalize(inp);
     expect(r.ok).toBe(true);
     expect(r.value.uk.duties).toEqual(['Сканер']);
-    expect(r.value.common.rates[0]).toEqual({ amount: 27.5, uk: 'Ставка', ru: '' });
+    expect(r.value.common.rates[0]).toEqual({ amount: 27.5, who: [], uk: 'Ставка', ru: '' });  // who — галочки «кому» (2026-12-10)
   });
   test('копіювання: нова вакансія «(копія)», прихована, новий slug', async () => {
     const id = await V.createVacancy(db, sampleInput(), NOW);

@@ -434,9 +434,14 @@
   function rateRow(r) {
     return '<div class="adm-rep__row" data-rate>' +
       '<label class="f">Нетто, зл/год<input type="number" name="rate.amount" inputmode="decimal" step="0.01" min="0" value="' + esc(r.amount) + '" placeholder="27,5"></label>' +
-      '<label class="f only-uk">Кому ця ставка<input type="text" name="rate.uk" value="' + esc(r.uk) + '" placeholder="Напр.: студенти до 26 років"></label>' +
-      '<label class="f only-ru">Кому ця ставка <small>RU</small><input type="text" name="rate.ru" value="' + esc(r.ru) + '"></label>' +
-      '<button class="adm-x" type="button" data-del aria-label="Прибрати ставку">×</button></div>';
+      '<label class="f only-uk">Примітка <small>необов’язково</small><input type="text" name="rate.uk" value="' + esc(r.uk) + '" placeholder="Напр.: студенти до 26 років"></label>' +
+      '<label class="f only-ru">Примітка <small>RU</small><input type="text" name="rate.ru" value="' + esc(r.ru) + '"></label>' +
+      '<button class="adm-x" type="button" data-del aria-label="Прибрати ставку">×</button>' +
+      // Кому ставка — галочками (2026-12-10). Жодної або всі три — для всіх.
+      '<div class="adm-who" role="group" aria-label="Кому ця ставка"><span class="adm-who__t">Кому ця ставка <small>нічого не вибрано — для всіх</small></span>' +
+      [['men', 'Чоловіки'], ['women', 'Жінки'], ['couples', 'Пари']].map(function (w) {
+        return '<label class="adm-chip"><input type="checkbox" name="rate.who" value="' + w[0] + '"' + ((r.who || []).indexOf(w[0]) > -1 ? ' checked' : '') + '><span>' + w[1] + '</span></label>';
+      }).join('') + '</div></div>';
   }
   function startRow(s) {
     return '<div class="adm-rep__row adm-rep__row--date" data-start>' +
@@ -561,7 +566,7 @@
       var p = f.querySelector('[name="common.housing_price"]');
       p.disabled = this.checked; if (this.checked) p.value = '';
     };
-    $('#add-rate').onclick = function () { $('#rates').insertAdjacentHTML('beforeend', rateRow({ amount: '', uk: '', ru: '' })); };
+    $('#add-rate').onclick = function () { $('#rates').insertAdjacentHTML('beforeend', rateRow({ amount: '', who: [], uk: '', ru: '' })); };
     $('#add-start').onclick = function () { $('#starts').insertAdjacentHTML('beforeend', startRow({ date: '', places: '' })); };
     f.addEventListener('click', function (e) {
       var d = e.target.closest('[data-del]');
@@ -660,7 +665,7 @@
       photo: state.vacancy.photo, gallery: state.vacancy.gallery.slice(),
       common: {
         rates: $$('[data-rate]', f).map(function (row) {
-          return { amount: row.querySelector('[name="rate.amount"]').value, uk: row.querySelector('[name="rate.uk"]').value, ru: row.querySelector('[name="rate.ru"]').value };
+          return { amount: row.querySelector('[name="rate.amount"]').value, who: $$('[name="rate.who"]:checked', row).map(function (c) { return c.value; }), uk: row.querySelector('[name="rate.uk"]').value, ru: row.querySelector('[name="rate.ru"]').value };
         }),
         men: on('common.men'), women: on('common.women'), couples: on('common.couples'),
         age_from: val('common.age_from'), age_to: val('common.age_to'),

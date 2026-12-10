@@ -169,3 +169,24 @@ describe('обкладинки без написів: місто поверх ф
     expect(b).toMatch(/<div class="vphoto-wrap"><img class="vphoto"[^>]*><span class="vac__chip">[\s\S]*Konin Żagański<\/span><\/div>/);
   });
 });
+
+describe('ставки: галочки «Чоловіки / Жінки / Пари» (рішення 2026-12-10)', () => {
+  test('normalize: лише відомі значення, без дублів; без галочок — порожньо', () => {
+    const v = V.normalize(sampleInput({ common: { ...sampleInput().common, rates: [
+      { amount: 30, who: ['women', 'men', 'men', 'kids'], uk: '', ru: '' }, { amount: 28, uk: 'студенти', ru: '' }] } })).value;
+    expect(v.common.rates[0].who).toEqual(['men', 'women']);
+    expect(v.common.rates[1].who).toEqual([]);
+  });
+  test('сторінка вакансії: підпис ставки з галочок і примітки; усі три або жодної — без «кому»', async () => {
+    const v = await load({}, (i) => { i.common.rates = [
+      { amount: 30, who: ['men', 'couples'], uk: 'студенти до 26', ru: 'студенты до 26' },
+      { amount: 27, who: ['women'], uk: '', ru: '' },
+      { amount: 25, who: ['men', 'women', 'couples'], uk: '', ru: '' }]; });
+    const uk = R.detail(v, 'uk', [], 'https://x.test', TODAY).body, ru = R.detail(v, 'ru', [], 'https://x.test', TODAY).body;
+    expect(uk).toContain('<span>Чоловіки, пари · студенти до 26</span>');
+    expect(uk).toContain('<span>Жінки</span>');
+    expect(ru).toContain('<span>Мужчины, пары · студенты до 26</span>');
+    expect(ru).toContain('<span>Женщины</span>');
+    expect(uk).toMatch(/<li><span><\/span><b>25/);
+  });
+});
