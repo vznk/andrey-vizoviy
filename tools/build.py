@@ -132,7 +132,7 @@ def footer(L, t):
       <div><b>{t["foot_company"]}</b>{links(t["foot_company_links"])}</div>
       <div><b>{t["foot_contacts"]}</b><a href="tel:{PHONE}">{PHONE_TXT}</a><a href="{TG_CHANNEL}" target="_blank" rel="noopener">{t["tg_channel"]}</a><a href="{VIBER_GROUP}" target="_blank" rel="noopener">{t["viber_group"]}</a><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok</a></div>
     </div>
-    <div class="fnote"><p>© <span id="year">2026</span> Andriy Vizoviy ({t["fop"]}). {t["disclaimer"]}</p><p><a href="{t["privacy_href"]}">{t["privacy"]}</a> · <a href="https://zavalniuk.dev" target="_blank" rel="noopener">{t["dev"]}</a></p></div>
+    <div class="fnote"><p>© <span id="year">2026</span> Andriy Vizoviy ({t["fop"]}). {t["disclaimer"]}</p><p class="fnote__links"><a href="{t["privacy_href"]}">{t["privacy"]}</a><a href="https://zavalniuk.dev" target="_blank" rel="noopener">{t["dev"]}</a></p></div>
   </div></footer>'''
 
 
@@ -157,12 +157,13 @@ def lead_form(t, uid, interest=True):
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="row">
         <label class="f" for="{uid}-name">{t["f_name"]}<input id="{uid}-name" type="text" name="name" autocomplete="given-name" placeholder="{t["f_name_ph"]}"></label>
-        <div class="f phone-f"><label for="{uid}-phone">{t["f_phone"]}</label><small class="phint" id="{uid}-phint">{t["ph_hint"]} 67 123 45 67</small>
+        <div class="f phone-f"><label for="{uid}-phone">{t["f_phone"]}</label>
           <div class="phone-row"><select name="cc" aria-label="{t["cc_label"]}" data-hint="{t["ph_hint"]}">
             <option value="380" data-ph="67 123 45 67" selected>🇺🇦 +380</option><option value="48" data-ph="512 345 678">🇵🇱 +48</option></select>
-          <input id="{uid}-phone" type="tel" name="phone" inputmode="tel" autocomplete="tel-national" placeholder="67 123 45 67" required aria-describedby="{uid}-phint {uid}-perr"></div></div>
+          <input id="{uid}-phone" type="tel" name="phone" inputmode="tel" autocomplete="tel-national" placeholder="67 123 45 67" required aria-describedby="{uid}-phint {uid}-perr"></div>
+          <small class="phint" id="{uid}-phint">{t["ph_hint"]} 67 123 45 67</small>
+          <p class="err-msg" id="{uid}-perr" hidden></p></div>
       </div>
-      <p class="err-msg" id="{uid}-perr" hidden></p>
       <fieldset><legend>{t["f_contact"]}</legend><div class="seg">
         <label><input type="radio" name="contact" value="call" checked>{i("phone")} {c[0]}</label>
         <label><input type="radio" name="contact" value="telegram">{i("tg")} {c[1]}</label>
@@ -195,7 +196,7 @@ def modal(t):
     return f'''<div class="modal" id="lead" data-lead-box role="dialog" aria-modal="true" aria-labelledby="lead-title" hidden>
     <div class="modal__shade"></div>
     <div class="modal__box"><div class="modal__grab"></div>
-      <div class="modal__head"><div><h2 id="lead-title" data-vac-title="{t["modal_h_vac"]}">{t["modal_h"]}</h2><p>{t["modal_p"]}</p><p class="lead__vac" data-label="{t["vacancy_label"]}" hidden></p></div><button class="x" type="button" aria-label="{t["close"]}">{i("close")}</button></div>
+      <div class="modal__head"><div><h2 id="lead-title" data-vac-title="{t["modal_h_vac"]}" data-gen-title="{t["modal_h_gen"]}">{t["modal_h"]}</h2><p data-vac-p="{t["modal_p_vac"]}">{t["modal_p"]}</p><p class="lead__vac" data-label="{t["vacancy_label"]}" hidden></p></div><button class="x" type="button" aria-label="{t["close"]}">{i("close")}</button></div>
       {lead_form(t, "m")}
     </div>
   </div>'''

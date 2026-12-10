@@ -59,3 +59,31 @@ test.describe('поле телефону з кодом країни', () => {
     await expect(page.locator(`${F} .phint`)).toHaveText('Например: 67 123 45 67');
   });
 });
+
+// Скриншот замовника 2026-12-10: на ПК поле телефону нижче за поле імені (підказка між підписом і полем), поле номера вузьке.
+for (const [w, h] of [[1024, 768], [1280, 800], [1440, 900], [1920, 1080], [390, 844]]) {
+  test(`форми заявки ${w}px: поля імені й телефону на одній лінії, підказка під полем, номер не вузький`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/');
+    const check = async (form, label) => {
+      const name = await form.locator('input[name="name"]').boundingBox();
+      const phone = await form.locator('input[name="phone"]').boundingBox();
+      const cc = await form.locator('select[name="cc"]').boundingBox();
+      const hint = await form.locator('.phint').boundingBox();
+      // Поруч — верх на одній лінії; одне під одним — телефон нижче імені (вікно з 2026-12-10 завжди в один стовпчик).
+      if (cc.x > name.x + name.width - 1) expect(Math.abs(name.y - phone.y), `${label}: верх полів імені й телефону`).toBeLessThanOrEqual(1);
+      else expect(phone.y, `${label}: телефон під іменем`).toBeGreaterThanOrEqual(name.y + name.height);
+      expect(Math.abs(cc.y - phone.y), `${label}: код і номер на одній лінії`).toBeLessThanOrEqual(1);
+      expect(Math.abs(cc.height - phone.height)).toBeLessThanOrEqual(1);
+      expect(hint.y, `${label}: підказка під полем`).toBeGreaterThanOrEqual(phone.y + phone.height);
+      expect(cc.width, `${label}: вибір коду компактний`).toBeLessThanOrEqual(120);
+      expect(phone.width, `${label}: поле номера ширше за вибір коду`).toBeGreaterThan(cc.width * 1.4);
+    };
+    const inline = page.locator('#lead-inline form.lform');
+    await inline.scrollIntoViewIfNeeded();
+    await check(inline, 'вбудована');
+    await page.locator('[data-lead="cta"]').first().click();
+    await page.waitForTimeout(400);  // вікно виїжджає знизу 0,28 с — міряємо після анімації
+    await check(page.locator('#lead form.lform'), 'вікно');
+  });
+}

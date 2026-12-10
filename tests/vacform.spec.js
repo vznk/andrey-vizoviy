@@ -50,10 +50,9 @@ test('RU вакансія: «Забронировать место»', async ({ 
 test('звичайна форма (головна): як раніше — «Що вас цікавить», без питання про документи', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  const title = await page.locator('#lead-title').textContent();
   // «Підібрати вакансію» з 2026-12-10 відкриває форму з документами; звичайну форму відкриває кнопка cta.
   await page.locator('[data-lead="cta"]').click();
-  await expect(page.locator('#lead-title')).toHaveText(title);
+  await expect(page.locator('#lead-title')).toHaveText('Залиште заявку');  // заголовок звичайної форми з 2026-12-10 (аудит UI/UX, п.9)
   await expect(page.locator('#lead fieldset.f-interest')).toBeVisible();
   await expect(page.locator('#lead fieldset.f-docs')).toBeHidden();
 });

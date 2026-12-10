@@ -150,10 +150,15 @@
     var v = modal.querySelector('[name="vacancy"]');
     if (v) v.value = vacancy || '';
     // Заявка з вакансії: «Забронювати місце» і питання про документи замість «Що вас цікавить».
-    var h2 = modal.querySelector('#lead-title');
+    // Заголовок: вакансія — «Забронювати місце»; «Підібрати вакансію» — «Підберемо вакансію»; інші кнопки — «Залиште заявку».
+    var h2 = modal.querySelector('#lead-title'), sub = modal.querySelector('.modal__head p[data-vac-p]');
     if (h2) {
       if (!h2.hasAttribute('data-default')) h2.setAttribute('data-default', h2.textContent);
-      h2.textContent = vacancy ? h2.getAttribute('data-vac-title') : h2.getAttribute('data-default');
+      h2.textContent = vacancy ? h2.getAttribute('data-vac-title') : docsForm ? h2.getAttribute('data-default') : (h2.getAttribute('data-gen-title') || h2.getAttribute('data-default'));
+    }
+    if (sub) {
+      if (!sub.hasAttribute('data-default')) sub.setAttribute('data-default', sub.textContent);
+      sub.textContent = vacancy ? sub.getAttribute('data-vac-p') : sub.getAttribute('data-default');
     }
     // Форма «як у вакансіях» (документи) — для заявки з вакансії і для кнопки «Підібрати вакансію» (2026-12-10).
     var withDocs = !!vacancy || !!docsForm;
@@ -208,9 +213,16 @@
     form.hidden = false;
     box.querySelector('.lead__ok').hidden = true;
     box.querySelector('.lead__err').hidden = true;
-    var head = box.querySelector('.modal__head h2, .lead-card__text');
+    var head = box.querySelector('.modal__head > div, .lead-card__text');
     if (head) head.hidden = false;
+    // Помилка номера з минулого разу не лишається (аудит UI/UX сайту, п.2)
+    var ph = form.querySelector('[name="phone"]');
+    if (ph) ph.removeAttribute('aria-invalid');
+    var pe = form.querySelector('.err-msg');
+    if (pe) { pe.hidden = true; pe.textContent = ''; }
   }
+  // Після відправки (успіх чи помилка) заголовок вікна «Залиште контакти…» ховаємо (п.5)
+  function hideModalHead(box) { var h = box.querySelector('.modal__head > div'); if (h) h.hidden = true; }
 
   // Кличний відмінок для українських жіночих імен на -а (Олена → Олено). Інакше ім’я як є.
   function vocative(name) {
@@ -291,11 +303,14 @@
           ok.querySelector('.lead__msg').textContent = T[data.contact].replace('{phone}', prettyPhone(data.phone));
           form.hidden = true;
           ok.hidden = false;
+          hideModalHead(box);
+          form.reset();  // щоб не надіслати ту саму заявку вдруге (п.11)
           showResult(ok);
           track('generate_lead', { contact: data.contact, interest: data.interest, section: sectionOf(form) });
         })
         .catch(function () {
           form.hidden = true;
+          hideModalHead(box);
           box.querySelector('.lead__err').hidden = false;
           showResult(box.querySelector('.lead__err'));
           track('lead_error', { section: sectionOf(form) });

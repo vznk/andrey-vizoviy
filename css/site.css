@@ -650,3 +650,36 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   .toc--side a[aria-current] { color: var(--teal); font-weight: 700; }
 }
 @media (min-width: 1100px) { .article section > p, .article section > ul, .article section > ol, .article .short p { max-width: 40em; } }
+
+/* ---------- Форми заявки й дрібниці: аудит UI/UX сайту (2026-12-10) ---------- */
+html { scrollbar-gutter: stable; }
+.logo { min-height: 44px; }
+/* Телефон: підпис → код + номер → підказка й помилка під полем; поля імені й телефону на одній лінії */
+.phone-f { display: grid; gap: 6px; align-content: start; }
+.phone-row { grid-template-columns: 112px minmax(0, 1fr); margin-top: 0; }
+.lform .row { align-items: start; }
+.phone-f .phint { margin-top: 2px; }
+.phone-f .err-msg { margin: 0; }
+.modal__head > div[hidden] { display: none; }
+/* Вікно: завжди один стовпчик полів, компактніші відступи, щоб влазило на ноутбуці */
+.modal .lform .row { grid-template-columns: minmax(0, 1fr) !important; gap: 14px; }
+.modal .lform { gap: 14px; }
+.modal__head { margin-bottom: 14px; }
+@media (min-width: 720px) { .modal__box { padding: 24px 28px; } }
+/* «Які документи маєте…» — два варіанти на всю ширину */
+.f-docs .seg { grid-template-columns: 1fr 1fr; }
+/* Підвал: роздільник між посиланнями без «·» у кінці рядка */
+.fnote__links { display: flex; flex-wrap: wrap; column-gap: 20px; }
+/* Сторінка вакансії на ПК: назва й зарплата над фото, фото нижче */
+@media (min-width: 960px) {
+  .vgrid > div:first-child { display: flex; flex-direction: column; }
+  .vgrid > div:first-child > .vhead { order: -1; margin-bottom: 18px; }
+  .vgrid .vphoto { aspect-ratio: 16 / 8; }
+}
+/* Статті: текст рівно з хлібними крихтами */
+@media (min-width: 1100px) {
+  .guide { grid-template-columns: minmax(0, 1fr) 280px; justify-content: stretch; }
+  .guide .article { max-width: none; }
+}
+@media (min-width: 960px) { .lead-card .lform .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); } }
+@media (min-width: 960px) and (max-width: 1199px) { .lead-card .lform .row { grid-template-columns: minmax(0, 1fr); } }
