@@ -51,8 +51,27 @@ test('звичайна форма (головна): як раніше — «Що
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const title = await page.locator('#lead-title').textContent();
-  await page.locator('[data-lead="hero"]').click();
+  // «Підібрати вакансію» з 2026-12-10 відкриває форму з документами; звичайну форму відкриває кнопка cta.
+  await page.locator('[data-lead="cta"]').click();
   await expect(page.locator('#lead-title')).toHaveText(title);
   await expect(page.locator('#lead fieldset.f-interest')).toBeVisible();
   await expect(page.locator('#lead fieldset.f-docs')).toBeHidden();
 });
+
+for (const [path, title] of [['/', 'Підберемо вакансію'], ['/ru/', 'Подберём вакансию']]) {
+  test(`${path}: «Підібрати вакансію» відкриває форму як у вакансіях (документи замість «Що вас цікавить»)`, async ({ page }) => {
+    await page.goto(path);
+    await page.locator('.hero [data-lead="hero"]').click();
+    const m = page.locator('#lead');
+    await expect(m).toBeVisible();
+    await expect(m.locator('#lead-title')).toHaveText(title);
+    await expect(m.locator('.f-docs')).toBeVisible();
+    await expect(m.locator('.f-interest')).toBeHidden();
+    await expect(m.locator('.lead__vac')).toBeHidden();
+    // інші кнопки, як і раніше, відкривають звичайну форму
+    await m.locator('.x').click();
+    await page.evaluate(() => document.querySelector('.dock [data-lead]')?.click() ?? document.querySelector('[data-lead]:not([data-lead="hero"])').click());
+    await expect(m.locator('.f-interest')).toBeVisible();
+    await expect(m.locator('.f-docs')).toBeHidden();
+  });
+}

@@ -208,7 +208,7 @@ def build_home(B, L):
     about_img = B.picture('andriy', '(min-width: 960px) 420px, 100vw', x['about_h'], 750, 1000)
     body = f'''<section class="hero" data-dock-anchor><div class="wrap hero__grid">
   <div><span class="label">{x["label"]}</span><h1>{x["h1"]}</h1><p class="hero__lead">{x["lead"]}</p>
-    <div class="ctas"><button class="btn btn--viber" type="button" data-lead="hero">{B.i("case")} {x["pick"]}</button><a class="btn" href="{P("jobs", L)}">{x["all_jobs"]} {B.i("arrow")}</a></div>
+    <div class="ctas"><button class="btn btn--viber" type="button" data-lead="hero" data-lead-docs>{B.i("case")} {x["pick"]}</button><a class="btn" href="{P("jobs", L)}">{x["all_jobs"]} {B.i("arrow")}</a></div>
     <ul class="checks">{ticks}</ul></div>
   <div class="photo">{hero_img}<div class="badge"><span class="stars" aria-hidden="true">{B.i("star") * 5}</span><span><b>5,0</b> · {x["badge"]}</span></div></div>
 </div></section>

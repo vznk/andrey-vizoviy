@@ -141,7 +141,7 @@
 
   // На сторінці вакансії будь-яка кнопка заявки (шапка, нижня панель) передає назву вакансії.
   var pageVac = document.querySelector('[data-page-vacancy]');
-  function openLead(source, vacancy) {
+  function openLead(source, vacancy, docsForm) {
     if (!modal) return;
     if (!vacancy && pageVac) vacancy = pageVac.getAttribute('data-page-vacancy');
     lastFocus = document.activeElement;
@@ -155,9 +155,11 @@
       if (!h2.hasAttribute('data-default')) h2.setAttribute('data-default', h2.textContent);
       h2.textContent = vacancy ? h2.getAttribute('data-vac-title') : h2.getAttribute('data-default');
     }
+    // Форма «як у вакансіях» (документи) — для заявки з вакансії і для кнопки «Підібрати вакансію» (2026-12-10).
+    var withDocs = !!vacancy || !!docsForm;
     var fi = modal.querySelector('.f-interest'), fd = modal.querySelector('.f-docs');
-    if (fi) fi.hidden = !!vacancy;
-    if (fd) fd.hidden = !vacancy;
+    if (fi) fi.hidden = withDocs;
+    if (fd) fd.hidden = !withDocs;
     modal.querySelectorAll('[name="docs"]').forEach(function (r) { r.checked = false; });
     var vl = modal.querySelector('.lead__vac');
     if (vl) { vl.hidden = !vacancy; vl.textContent = vacancy ? vl.getAttribute('data-label') + ': ' + vacancy : ''; }
@@ -182,7 +184,7 @@
     var b = e.target.closest && e.target.closest('[data-lead]');
     if (!b) return;
     e.preventDefault();
-    openLead(b.getAttribute('data-lead'), b.getAttribute('data-vacancy'));
+    openLead(b.getAttribute('data-lead'), b.getAttribute('data-vacancy'), b.hasAttribute('data-lead-docs'));
   });
   if (modal) {
     modal.querySelector('.modal__shade').addEventListener('click', closeLead);

@@ -66,7 +66,7 @@ test.describe('форма заявки', () => {
     test(`успішна заявка, спосіб «${method}»: дані пішли, подяка з обраним способом`, async ({ page }) => {
       const sent = await mockLead(page);
       await page.goto('/');
-      await page.locator('[data-lead="hero"]').click();
+      await page.locator('[data-lead="cta"]').click();
       const f = page.locator('#lead');
       await f.locator('[name="name"]').fill('Олена');
       await f.locator('[name="phone"]').fill('+380 67 123 45 67');
