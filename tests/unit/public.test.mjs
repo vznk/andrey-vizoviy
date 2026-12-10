@@ -97,14 +97,18 @@ describe('списки й sitemap', () => {
     expect(h).not.toContain('<!--VACANCIES-->');
     expect(h).not.toContain('Партнер-Секрет');
   });
-  test('головна: не більше 3 найсвіжіших вакансій; /vakansii/ — усі (рішення 2026-12-09)', async () => {
-    for (let n = 0; n < 5; n++) await V.createVacancy(env.DB, { ...sampleInput(), uk: { ...sampleInput().uk, title: `Вакансія ${n}` } }, `2026-12-0${n + 1}T10:00:00.000Z`);
-    const home = await (await viaMw('/')).text();
-    expect((home.match(/class="card vac"/g) || []).length).toBe(3);
-    expect(home).toContain('Вакансія 4');
-    expect(home).not.toContain('Вакансія 0');
-    expect(((await (await viaMw('/vakansii/')).text()).match(/class="card vac"/g) || []).length).toBe(5);
-  });
+  // Рішення 2026-12-10: на головній 6 найсвіжіших; якщо вакансій 8 і більше — 8 (на ПК 4 колонки).
+  for (const [total, shown] of [[5, 5], [7, 6], [9, 8]]) {
+    test(`головна: ${total} вакансій → показуємо ${shown} найсвіжіших; /vakansii/ — усі`, async () => {
+      for (let n = 0; n < total; n++) await V.createVacancy(env.DB, { ...sampleInput(), uk: { ...sampleInput().uk, title: `Вакансія ${n}` } }, `2026-12-0${n + 1}T10:00:00.000Z`);
+      const home = await (await viaMw('/')).text();
+      expect((home.match(/class="card vac"/g) || []).length).toBe(shown);
+      expect(home).toContain(`Вакансія ${total - 1}`);
+      if (shown < total) expect(home).not.toContain('Вакансія 0<');
+      expect(home.includes('vac-grid--8'), 'клас сітки на 4 колонки лише для 8').toBe(shown === 8);
+      expect(((await (await viaMw('/vakansii/')).text()).match(/class="card vac"/g) || []).length).toBe(total);
+    });
+  }
   test('головна без вакансій: блоку вакансій немає', async () => {
     const h = await (await viaMw('/')).text();
     expect(h).not.toContain('id="vacancies"');

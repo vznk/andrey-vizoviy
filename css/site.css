@@ -601,3 +601,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   .hero__grid > :first-child { container-type: inline-size; }
   .hero h1 { font-size: clamp(30px, 8.6cqi, 60px); }
 }
+
+/* Головна: 8 вакансій — 4 колонки на ПК (рішення 2026-12-10). */
+@media (min-width: 1100px) { #vacancies .grid.vac-grid--8 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

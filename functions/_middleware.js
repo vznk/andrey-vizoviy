@@ -37,11 +37,12 @@ export async function onRequest({ request, next, env = {} }) {
   if (isSitemap) {
     out = text.replace('<!--VACANCIES-->', sitemapXml(list, 'https://andriy-vizoviy.com.ua'));
   } else if (list.length) {
-    // На головній лише 3 найсвіжіші (як у макеті), решта — на сторінці «Вакансії».
+    // На головній 6 найсвіжіших; якщо вакансій 8 і більше — 8 (на ПК 4 колонки). Рішення 2026-12-10.
     const isHome = /<!--VAC_SECTION-->/.test(text);
     const today = todayKyiv();
-    const shown = isHome ? list.slice(0, 3) : list;
-    out = text.replace('<!--VACANCIES-->', shown.map((v) => cardHtml(v, L, today)).join('')).replace(/<!--\/?VAC_SECTION-->/g, '');
+    const shown = isHome ? list.slice(0, list.length >= 8 ? 8 : 6) : list;
+    const src = isHome && shown.length === 8 ? text.replace('<div class="grid"><!--VACANCIES-->', '<div class="grid vac-grid--8"><!--VACANCIES-->') : text;
+    out = src.replace('<!--VACANCIES-->', shown.map((v) => cardHtml(v, L, today)).join('')).replace(/<!--\/?VAC_SECTION-->/g, '');
     if (!isHome) {
       const seo = listSeo(list, L);
       out = out.replace('<!--VAC_FILTERS-->', filtersHtml(list, L))
