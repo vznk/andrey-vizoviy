@@ -163,7 +163,11 @@ test.describe('адмінка: виправлення за аудитом UI/UX 
     await page.locator('#more').click();
     await expect(page.locator('#delete')).toBeVisible();
     await page.keyboard.press('Escape');
+    // чекаємо відповідь сервера: після неї форма перемальовується, і фокус, поставлений раніше, зникає
+    const saved = page.waitForResponse((r) => r.url().includes('/api/admin/vacancies/') && r.request().method() === 'PUT');
     await page.locator('#save').click();
+    await saved;
+    await page.waitForTimeout(100);
     const t = await page.locator('.toast').boundingBox();
     expect(t.y, 'тост угорі').toBeLessThan(200);
     await page.locator('[name="uk.title"]').focus();
@@ -243,5 +247,33 @@ test.describe('адмінка: виправлення за аудитом UI/UX 
     await page.goto('/admin/');
     await expect(page.locator('.adm-item', { hasText: 'Автотест Прострочена' }).locator('.adm-expired')).toContainText('Актуальна до');
     await page.request.delete(`/api/admin/vacancies/${id}`, { headers: { Origin: BASE } });
+  });
+});
+
+test.describe('адмінка на телефоні: аудит 2 (2026-12-10)', () => {
+  test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 360, height: 740 }); await signIn(page); });
+
+  test('є бокові відступи у списку і формі; довге слово в назві не розтягує сторінку', async ({ page }) => {
+    const long = 'Автотест-Комплектувальник-замовлень-без-пробілів-дуже-довгий';
+    await createVia(page, long);
+    for (const url of ['/admin/#/', page.url().replace(BASE, '')]) {
+      await page.goto(url);
+      await page.waitForTimeout(300);
+      const box = await page.locator(url.includes('edit') ? 'form fieldset' : '.adm-item').first().boundingBox();
+      expect(box.x, url + ': відступ зліва').toBeGreaterThanOrEqual(12);
+      expect(360 - (box.x + box.width), url + ': відступ справа').toBeGreaterThanOrEqual(12);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), url + ': без прокрутки вбік').toBeLessThanOrEqual(360);
+    }
+  });
+
+  test('ставка на вузькому екрані: «Кому ця ставка» на всю ширину; «Дата» і «Місць» на одній висоті', async ({ page }) => {
+    await page.goto('/admin/#/new');
+    const desc = await page.locator('.adm-rep__row:not(.adm-rep__row--date)').first().locator('input[name="rate.uk"]').boundingBox();
+    expect(desc.width).toBeGreaterThanOrEqual(280);
+    await page.locator('text=+ Додати дату').click();
+    const row = page.locator('.adm-rep__row--date').first();
+    const a = await row.locator('input[type="date"]').boundingBox(), b = await row.locator('input[type="number"]').boundingBox();
+    expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(a.height - b.height)).toBeLessThanOrEqual(1);
   });
 });

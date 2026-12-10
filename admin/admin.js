@@ -74,14 +74,14 @@
     var a = (v.common.rates || []).map(function (r) { return r.amount; });
     if (!a.length) return '';
     var min = Math.min.apply(null, a), max = Math.max.apply(null, a);
-    return (min === max ? fmt(min) : fmt(min) + '–' + fmt(max)) + ' зл';
+    return (min === max ? fmt(min) : fmt(min) + '–' + fmt(max)) + '\u00a0зл';
   }
   function nextStart(v) {
     var t = today();
     var s = (v.common.starts || []).filter(function (x) { return x.date >= t; })[0];
     if (!s) return '';
     var p = s.date.split('-');
-    return 'вихід ' + Number(p[2]) + ' ' + MONTHS[Number(p[1]) - 1];
+    return 'вихід ' + Number(p[2]) + '\u00a0' + MONTHS[Number(p[1]) - 1];
   }
 
   // ---------- Вхід ----------
