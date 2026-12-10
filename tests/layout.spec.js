@@ -8,7 +8,7 @@ const WIDTHS = [320, 390, 768, 1024, 1440];
 async function open(page, path) {
   const res = await page.goto(path, { waitUntil: 'load' });
   expect(res.status(), `${path}: код відповіді`).toBe(200);
-  await expect(page.locator('link[href="/css/site.css"]'), `${path}: новий дизайн`).toHaveCount(1);
+  await expect(page.locator('link[href^="/css/site.css"]'), `${path}: новий дизайн`).toHaveCount(1);
 }
 
 for (const path of ALL) {

@@ -12,7 +12,7 @@ for (const path of ALL) {
     page.on('console', (m) => m.type() === 'error' && !/favicon|fonts\.g/.test(m.text()) && errors.push(m.text()));
     const res = await page.goto(path, { waitUntil: 'load' });
     expect(res.status(), 'код відповіді').toBe(200);
-    await expect(page.locator('link[href="/css/site.css"]'), 'новий дизайн').toHaveCount(1);
+    await expect(page.locator('link[href^="/css/site.css"]'), 'новий дизайн').toHaveCount(1);
 
     const info = await page.evaluate(() => ({
       title: document.title,
@@ -70,7 +70,7 @@ test('title і description унікальні на всіх сторінках',
 
 test('старі якорі головної існують: #about, #services, #reviews, #contacts', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('link[href="/css/site.css"]'), 'новий дизайн').toHaveCount(1);
+  await expect(page.locator('link[href^="/css/site.css"]'), 'новий дизайн').toHaveCount(1);
   for (const id of ['about', 'services', 'reviews', 'contacts']) {
     await expect(page.locator(`#${id}`), `#${id}`).toHaveCount(1);
   }
@@ -88,4 +88,21 @@ test('тестові адреси *.pages.dev закриті від індекс
   expect(headers).toMatch(/andriy-vizoviy\.pages\.dev\/\*\s+X-Robots-Tag: noindex/);
   const redirects = fs.readFileSync('_redirects', 'utf8');
   for (const p of ['/tools/*', '/tests/*', '/package.json']) expect(redirects).toContain(p);
+});
+
+// Кеш браузера: CSS/JS з версією за вмістом, щоб після виходу нових стилів телефон не тримав старі 4 години (2026-12-10).
+test('сторінки підключають site.css і site.js з версією, що відповідає вмісту файлу', async ({ page }) => {
+  const crypto = require('crypto'), fs = require('fs');
+  const v = (f) => crypto.createHash('md5').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
+  for (const path of ['/', '/robocha-viza/', '/vakansii/', '/ru/']) {
+    const html = await (await page.request.get(path)).text();
+    expect(html, path).toContain(`/css/site.css?v=${v('css/site.css')}`);
+    expect(html, path).toContain(`/js/site.js?v=${v('js/site.js')}`);
+  }
+  const vac = await (await page.request.get('/vakansii/')).text();
+  const href = vac.match(/href="(\/vakansii\/[^"]+\/)"/)[1];
+  const one = await (await page.request.get(href)).text();
+  expect(one, 'сторінка вакансії').toContain(`/css/site.css?v=${v('css/site.css')}`);
+  const adm = await (await page.request.get('/admin/')).text();
+  expect(adm).toContain(`/admin/admin.js?v=${v('admin/admin.js')}`);
 });

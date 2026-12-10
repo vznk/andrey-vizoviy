@@ -5,6 +5,7 @@
 Сторінки пишуться в корінь (index.html, ru/…, robota-v-polshchi/… тощо),
 плюс sitemap.xml і llms.txt. Готові HTML-файли комітимо: Cloudflare віддає їх як є.
 """
+import hashlib
 import json
 import os
 import re
@@ -266,7 +267,7 @@ def layout(page, body, ld):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap"></noscript>
-  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/site.css?v={ver("css/site.css")}">
 {GA}
   <script type="application/ld+json">
 {ld_json}
@@ -282,7 +283,7 @@ def layout(page, body, ld):
   {modal(t)}
   <div class="lightbox" id="lightbox" hidden><button class="x" type="button" aria-label="{t["close"]}">{i("close")}</button><img alt=""></div>
   {SPRITE}
-  <script src="/js/site.js" defer></script>
+  <script src="/js/site.js?v={ver("js/site.js")}" defer></script>
 </body>
 </html>
 '''
@@ -324,6 +325,11 @@ def ld_home(page):
 
 
 # ---------------------------------------------------------------- запис
+def ver(path):
+    """Версія файлу за вмістом: браузер бере новий CSS/JS одразу після виходу, а не через 4 години кешу."""
+    return hashlib.md5(open(path, 'rb').read()).hexdigest()[:10]
+
+
 def write(page, html):
     path = page['path'].strip('/')
     out = os.path.join(path, 'index.html') if path else 'index.html'
@@ -380,6 +386,12 @@ def main():
     with open('functions/_lib/site.json', 'w', encoding='utf-8') as f:
         json.dump(site, f, ensure_ascii=False, indent=1)
         f.write('\n')
+
+    # Адмінка — статичний файл: оновлюємо версії її CSS/JS.
+    adm = open('admin/index.html', encoding='utf-8').read()
+    for url, path in (('/css/site.css', 'css/site.css'), ('/admin/admin.css', 'admin/admin.css'), ('/admin/admin.js', 'admin/admin.js')):
+        adm = re.sub(re.escape(url) + r'(\?v=[0-9a-f]+)?"', f'{url}?v={ver(path)}"', adm)
+    open('admin/index.html', 'w', encoding='utf-8').write(adm)
 
 
 if __name__ == '__main__':

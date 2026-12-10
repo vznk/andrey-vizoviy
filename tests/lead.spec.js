@@ -158,7 +158,7 @@ test.describe('вакансії з бази', () => {
       const href = await page.locator('.vac h3 a[href*="sklad-hermes"]').getAttribute('href');
       const res = await page.goto(href);
       expect(res.status()).toBe(200);
-      await expect(page.locator('link[href="/css/site.css"]')).toHaveCount(1);
+      await expect(page.locator('link[href^="/css/site.css"]')).toHaveCount(1);
       await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await expect(page.locator('h1')).toHaveCount(1);
