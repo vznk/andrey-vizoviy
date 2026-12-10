@@ -123,3 +123,23 @@ test('14. стаття на ПК: текст вирівняний з хлібн�
   const c = await page.locator('.crumbs').boundingBox(), h = await page.locator('.article h1').boundingBox();
   expect(Math.abs(c.x - h.x)).toBeLessThanOrEqual(1);
 });
+
+// Замовник 2026-12-10: на сторінці з вбудованою формою кнопка «Залишити заявку» відкриває таку саму форму (без «Що вас цікавить»).
+for (const path of ['/robota-v-polshchi/', '/robocha-viza/', '/ru/rabota-v-polshe/']) {  // головна — як була, з «Що вас цікавить»
+  test(`${path}: вікно від нижньої кнопки повторює вбудовану форму сторінки`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    const visible = (root) => root.locator('fieldset').evaluateAll((els) => els.filter((e) => e.getClientRects().length).map((e) => e.className || e.querySelector('legend')?.textContent));
+    const inline = await visible(page.locator('#lead-inline form.lform'));
+    // нижня панель ховається над формами й першим екраном — шукаємо місце, де вона видна
+    for (const y of [0, 300, 900, 1500]) {
+      await page.evaluate((v) => window.scrollTo(0, v), y);
+      await page.waitForTimeout(400);
+      if (await page.locator('#dock.is-visible').count()) break;
+    }
+    await page.locator('#dock [data-lead]').click();
+    await page.waitForTimeout(400);
+    expect(await visible(page.locator('#lead form.lform'))).toEqual(inline);
+    await expect(page.locator('#lead .f-interest')).toBeHidden();
+  });
+}

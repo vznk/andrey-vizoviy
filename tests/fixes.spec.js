@@ -343,3 +343,60 @@ for (const path of ['/', '/ru/', '/robota-v-polshchi/', '/robocha-viza/', '/vaka
     });
   }
 }
+
+// «Про нас»: фото Андрія в офісі (замовник, 2026-12-10)
+for (const path of ['/pro-nas/', '/ru/o-nas/']) {
+  test(`${path}: фото Андрія — на ПК праворуч від тексту, на телефоні після вступу`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(path);
+    const img = page.locator('.about-photo img');
+    await expect(img).toBeVisible();
+    expect(await img.getAttribute('alt')).toMatch(/Андр/);
+    expect(await img.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+    const ib = await img.boundingBox(), tb = await page.locator('.about-grid .prose').boundingBox();
+    expect(ib.x).toBeGreaterThan(tb.x + tb.width - 1);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const ib2 = await img.boundingBox(), h2 = await page.locator('.about-grid .prose h2').first().boundingBox();
+    expect(ib2.y + ib2.height).toBeLessThanOrEqual(h2.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+}
+
+// «Віза»: стрічка фото клієнтів з готовими візами, як на старому сайті (замовник, 2026-12-10)
+for (const [path, h] of [['/robocha-viza/', 'Візи, які ми вже допомогли отримати'], ['/ru/rabochaya-viza/', 'Визы, которые мы уже помогли получить']]) {
+  test(`${path}: стрічка «${h}» — 9 фото, легкі, гортаються, відкриваються на весь екран`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    const sec = page.locator('#visas');
+    await expect(sec.locator('h2')).toHaveText(h);
+    const items = sec.locator('.visas__item');
+    await expect(items).toHaveCount(9);
+    await sec.scrollIntoViewIfNeeded();
+    const row = sec.locator('.visas__row');
+    const st = await row.evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth, ox: getComputedStyle(e).overflowX }));
+    expect(st.ox).toBe('auto');
+    expect(st.sw).toBeGreaterThan(st.cw);
+    await expect(sec.locator('.swipe-hint')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    // кожне фото має webp-версію, alt і розміри
+    for (const i of [0, 8]) {
+      await expect(items.nth(i).locator('source[type="image/webp"]')).toHaveCount(1);
+      expect(await items.nth(i).locator('img').getAttribute('alt')).toBeTruthy();
+      expect(await items.nth(i).locator('img').getAttribute('width')).toBe('400');
+    }
+    await items.first().locator('img').evaluate((i) => i.decode());
+    await items.first().click();
+    await expect(page.locator('#lightbox')).toBeVisible();
+    await expect(page.locator('#lightbox img')).toHaveAttribute('src', /visa-client-1\.(webp|jpg)$/);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#lightbox')).toBeHidden();
+  });
+}
+
+test('фото віз стиснуті: мініатюри webp ≤ 40 КБ, повні ≤ 120 КБ', async () => {
+  const fs = require('fs');
+  for (let i = 1; i <= 9; i++) {
+    expect(fs.statSync(`img/visas/visa-client-${i}-400.webp`).size).toBeLessThanOrEqual(40 * 1024);
+    expect(fs.statSync(`img/visas/visa-client-${i}.webp`).size).toBeLessThanOrEqual(120 * 1024);
+  }
+});

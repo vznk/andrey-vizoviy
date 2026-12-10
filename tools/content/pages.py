@@ -130,7 +130,7 @@ TXT = {
                    more='Детальніше', partners='Наші люди працюють на складах',
                    steps_label='Як це працює', steps_h='Від повідомлення до роботи',
                    steps=[('Залишаєте заявку', 'Або пишете у зручний месенджер. Розповідаєте про себе та побажання'), ('Підбираю вакансію', 'І консультую, як відкрити візу'),
-                          ('Бронюю місце', 'На роботі та в житлі'), ('Довозимо на роботу', 'Власним транспортом, координатор зустрічає')],
+                          ('Бронюю місце', 'На роботі та житлі'), ('Довозимо на роботу', 'Власним транспортом, координатор зустрічає')],
                    rev_label='Відгуки', rev_h='Що кажуть люди', all_rev='Усі відгуки', g5='Рейтинг у Google', g5_link='Залишити відгук',
                    about_label='Про мене', about_h='Відповідаю за результат особисто',
                    about_p='Мене звати Андрій. Понад 8 років я допомагаю людям знайти роботу в Польщі та розібратися з візою. Консультую сам, бронюю місця і тримаю зв’язок, поки людина не влаштується.',
@@ -266,10 +266,10 @@ INNER['work'] = {
     'uk': dict(title='Робота в Польщі для українців: склади, житло, доїзд',
                desc='Працевлаштування в Польщі на складах і виробництвах: підбір вакансії, житло, доїзд власним транспортом, координатор на місці. Заявка за хвилину.',
                crumb='Робота в Польщі', h1='Робота в Польщі для українців',
-               lead='Підбираю вакансію на складі чи виробництві під ваш досвід і графік, бронюю місце в житлі та довожу до роботи.',
+               lead='Підбираю вакансію на складі чи виробництві під ваш досвід і графік, бронюю місце на роботі та житлі й довожу до роботи.',
                sections=[('Що входить у працевлаштування', ['<b>Підбір вакансії</b> на складах і виробництвах під ваш досвід, графік і побажання.', '<b>Бронювання місця</b> на роботі та в житлі. Вартість житла залежить від вакансії, називаємо її до виїзду.', '<b>Доїзд власним транспортом</b> до місця роботи.', '<b>Координатор на місці</b> зустрічає і допомагає з питаннями.', '<b>Допомога з документами:</b> віза, страхування, запрошення.']),
                          ('Де працюють наші люди', ['Склади Amazon, Temu, Shein, Spedimex та Inter Cars.', 'Актуальні вакансії та вільні місця публікуємо в Telegram-каналі.']),
-                         ('Як проходить працевлаштування', ['Залишаєте заявку або пишете у зручний месенджер.', 'Підбираю вакансію і консультую щодо візи.', 'Бронюю місце на роботі та в житлі.', 'Довозимо на роботу, координатор зустрічає.'])],
+                         ('Як проходить працевлаштування', ['Залишаєте заявку або пишете у зручний месенджер.', 'Підбираю вакансію і консультую щодо візи.', 'Бронюю місце на роботі та житлі.', 'Довозимо на роботу, координатор зустрічає.'])],
                faq=[('Чи потрібна віза для роботи в Польщі?', 'Так, для легальної роботи потрібна робоча віза D або інша підстава для перебування. Допомагаємо з візою та подачею поштою без присутності.'),
                     ('Чи надається житло?', 'Так, місце в житлі бронюємо разом із роботою. Вартість залежить від вакансії, називаємо її до виїзду.'),
                     ('Як дістатися до місця роботи?', 'Довозимо власним транспортом до місця роботи, там зустрічає координатор.'),
@@ -485,15 +485,60 @@ def build_jobs(B, L):
     return pg, body[:head_end] + vac_section(B, L, 'list', head=False) + body[head_end:], ld
 
 
+VISAS_TXT = {
+    'uk': dict(label='Результат', h='Візи, які ми вже допомогли отримати',
+               p='Наші клієнти з готовими робочими візами в Польщу. Натисніть на фото, щоб збільшити.',
+               alt='Клієнтка з готовою робочою візою в Польщу'),
+    'ru': dict(label='Результат', h='Визы, которые мы уже помогли получить',
+               p='Наши клиенты с готовыми рабочими визами в Польшу. Нажмите на фото, чтобы увеличить.',
+               alt='Клиентка с готовой рабочей визой в Польшу'),
+}
+
+
+def with_visas(B, L, built):
+    """Стрічка фото клієнтів з готовими візами на сторінці «Віза» (як на старому сайті, 2026-12-10)."""
+    pg, body, ld = built
+    x = VISAS_TXT[L]
+    items = ''.join(
+        f'<button class="visas__item" type="button" data-full="/img/visas/visa-client-{i}.webp" aria-label="{x["alt"]} ({i})">'
+        f'<picture><source type="image/webp" srcset="/img/visas/visa-client-{i}-400.webp">'
+        f'<img src="/img/visas/visa-client-{i}-400.jpg" alt="{x["alt"]}" width="400" height="533" loading="lazy" decoding="async"></picture></button>'
+        for i in range(1, 10))
+    sec = (f'<section class="sec visas" id="visas"><div class="wrap"><div class="head"><div><span class="label">{x["label"]}</span>'
+           f'<h2>{x["h"]}</h2></div></div><p class="visas__lead">{x["p"]}</p><div class="visas__row">{items}</div>'
+           f'<p class="swipe-hint">{T[L]["swipe"]}</p></div></section>')
+    marker = '<section class="sec" id="lead-inline">'
+    assert marker in body
+    return pg, body.replace(marker, sec + marker, 1), ld
+
+
+ABOUT_PHOTO = {'uk': 'Андрій Візовий у своєму офісі', 'ru': 'Андрей Визовой в своём офисе'}
+
+
+def with_about_photo(L, built):
+    """«Про нас»: фото Андрія в офісі — на ПК праворуч від тексту, на телефоні після вступу (2026-12-10)."""
+    pg, body, ld = built
+    alt = ABOUT_PHOTO[L]
+    fig = (f'<figure class="about-photo"><picture><source type="image/webp" srcset="/img/andriy-office-480.webp 480w, /img/andriy-office-960.webp 960w" '
+           f'sizes="(min-width: 960px) 400px, 100vw"><img src="/img/andriy-office-960.jpg" alt="{alt}" width="960" height="1280" loading="lazy" decoding="async"></picture></figure>')
+    a = '<div class="wrap prose">'
+    assert body.count(a) == 1
+    body = body.replace(a, f'<div class="wrap about-grid">{fig}<div class="prose">', 1)
+    i = body.index('<div class="wrap about-grid">')
+    j = body.index('</div></section>', i)
+    body = body[:j] + '</div>' + body[j:]
+    return pg, body, ld
+
+
 def build_all(B):
     out = []
     for L in ('uk', 'ru'):
         out.append(build_home(B, L))
         out.append(build_inner(B, L, 'work', with_cta=False))  # без «Готові поїхати?» (рішення 2026-12-10)
-        out.append(build_inner(B, L, 'visa', with_cta=False))
+        out.append(with_visas(B, L, build_inner(B, L, 'visa', with_cta=False)))
         out.append(build_jobs(B, L))
         out.append(build_reviews(B, L))
-        out.append(build_inner(B, L, 'about', with_form=False))
+        out.append(with_about_photo(L, build_inner(B, L, 'about', with_form=False)))
         out.append(build_contacts(B, L))
         out.append(build_inner(B, L, 'privacy', with_form=False))
         out.append(build_blog(B, L))

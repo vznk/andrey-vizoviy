@@ -162,8 +162,11 @@
     }
     // Форма «як у вакансіях» (документи) — для заявки з вакансії і для кнопки «Підібрати вакансію» (2026-12-10).
     var withDocs = !!vacancy || !!docsForm;
+    // Якщо на сторінці є вбудована форма без «Що вас цікавить», вікно повторює її (замовник, 2026-12-10).
+    var inl = document.querySelector('#lead-inline form.lform');
+    var plain = !!inl && !inl.querySelector('.f-interest') && !document.querySelector('.hero');  // лише внутрішні сторінки («Робота», «Віза»)
     var fi = modal.querySelector('.f-interest'), fd = modal.querySelector('.f-docs');
-    if (fi) fi.hidden = withDocs;
+    if (fi) fi.hidden = withDocs || plain;
     if (fd) fd.hidden = !withDocs;
     modal.querySelectorAll('[name="docs"]').forEach(function (r) { r.checked = false; });
     var vl = modal.querySelector('.lead__vac');
