@@ -1,7 +1,8 @@
 // Блог: виправлення за аудитом UI/UX (2026-12-10). Тексти статей не змінюємо.
 const { test, expect } = require('@playwright/test');
 
-const GUIDES = ['/dokumenty-na-robochu-vizu/', '/ru/dokumenty-na-rabochuyu-vizu/', '/videoveryfikatsiya-na-vizu/', '/ru/videoverifikatsiya-na-vizu/'];
+const GUIDES = ['/dokumenty-na-robochu-vizu/', '/ru/dokumenty-na-rabochuyu-vizu/', '/videoveryfikatsiya-na-vizu/', '/ru/videoverifikatsiya-na-vizu/',
+  '/vidkryty-vizu-perebuvaiuchy-za-kordonom/', '/ru/otkryt-vizu-nakhodyas-za-granitsei/', '/vyizd-z-polshchi-pislia-podachi-na-kartu-pobytu/', '/ru/vyezd-iz-polshi-posle-podachi-na-kartu-pobyta/'];
 
 for (const path of GUIDES) {
   test.describe(path, () => {

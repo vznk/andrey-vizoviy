@@ -154,5 +154,33 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/dokumenty-na-rabochuyu-vizu/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/dokumenty-na-robochu-vizu/"/>
   </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/vidkryty-vizu-perebuvaiuchy-za-kordonom/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/vidkryty-vizu-perebuvaiuchy-za-kordonom/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/otkryt-vizu-nakhodyas-za-granitsei/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/vidkryty-vizu-perebuvaiuchy-za-kordonom/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/ru/otkryt-vizu-nakhodyas-za-granitsei/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/vidkryty-vizu-perebuvaiuchy-za-kordonom/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/otkryt-vizu-nakhodyas-za-granitsei/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/vidkryty-vizu-perebuvaiuchy-za-kordonom/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/vyizd-z-polshchi-pislia-podachi-na-kartu-pobytu/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/vyizd-z-polshchi-pislia-podachi-na-kartu-pobytu/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/vyezd-iz-polshi-posle-podachi-na-kartu-pobyta/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/vyizd-z-polshchi-pislia-podachi-na-kartu-pobytu/"/>
+  </url>
+  <url>
+    <loc>https://andriy-vizoviy.com.ua/ru/vyezd-iz-polshi-posle-podachi-na-kartu-pobyta/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriy-vizoviy.com.ua/vyizd-z-polshchi-pislia-podachi-na-kartu-pobytu/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://andriy-vizoviy.com.ua/ru/vyezd-iz-polshi-posle-podachi-na-kartu-pobyta/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriy-vizoviy.com.ua/vyizd-z-polshchi-pislia-podachi-na-kartu-pobytu/"/>
+  </url>
 <!--VACANCIES-->
 </urlset>

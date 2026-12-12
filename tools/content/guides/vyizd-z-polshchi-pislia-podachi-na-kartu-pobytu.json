@@ -1,0 +1,116 @@
+{
+ "title": "Чи можна виїхати з Польщі після подачі на карту побуту",
+ "desc": "Чи можна виїжджати з Польщі під час оформлення карти побуту і як повернутися: безвіз або віза D. Штамп і підтвердження з MOS, статус UKR 30 днів, CUKR.",
+ "ogimg": "https://andriy-vizoviy.com.ua/img/vyizd/og-uk.jpg",
+ "ld": {
+  "@context": "https://schema.org",
+  "@graph": [
+   {
+    "@type": "Article",
+    "@id": "https://andriy-vizoviy.com.ua/vyizd-z-polshchi-pislia-podachi-na-kartu-pobytu/#article",
+    "headline": "Чи можна виїжджати з Польщі, коли подав на карту побуту",
+    "description": "Чи можна виїжджати з Польщі під час оформлення карти побуту і як повернутися: безвіз або віза D. Штамп і підтвердження з MOS, статус UKR 30 днів, CUKR.",
+    "inLanguage": "uk",
+    "mainEntityOfPage": "https://andriy-vizoviy.com.ua/vyizd-z-polshchi-pislia-podachi-na-kartu-pobytu/",
+    "datePublished": "2026-12-12",
+    "dateModified": "2026-12-12",
+    "image": [
+     "https://andriy-vizoviy.com.ua/img/vyizd/og-uk.jpg",
+     "https://andriy-vizoviy.com.ua/img/vyizd/scheme-uk.jpg"
+    ],
+    "author": {
+     "@type": "Person",
+     "@id": "https://andriy-vizoviy.com.ua/#person",
+     "name": "Andriy Vizoviy",
+     "url": "https://andriy-vizoviy.com.ua/pro-nas/"
+    },
+    "publisher": {
+     "@type": "Organization",
+     "@id": "https://andriy-vizoviy.com.ua/#organization",
+     "name": "Andriy Vizoviy",
+     "url": "https://andriy-vizoviy.com.ua/",
+     "logo": {
+      "@type": "ImageObject",
+      "url": "https://andriy-vizoviy.com.ua/img/icon-512.png"
+     }
+    }
+   },
+   {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Головна",
+      "item": "https://andriy-vizoviy.com.ua/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Виїзд під час карти побуту",
+      "item": "https://andriy-vizoviy.com.ua/vyizd-z-polshchi-pislia-podachi-na-kartu-pobytu/"
+     }
+    ]
+   },
+   {
+    "@type": "FAQPage",
+    "@id": "https://andriy-vizoviy.com.ua/vyizd-z-polshchi-pislia-podachi-na-kartu-pobytu/#faq",
+    "inLanguage": "uk",
+    "isPartOf": {
+     "@id": "https://andriy-vizoviy.com.ua/vyizd-z-polshchi-pislia-podachi-na-kartu-pobytu/#article"
+    },
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "Чи можна виїхати з Польщі зі штампом у паспорті?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Так, виїхати можна. Повернутися за самим штампом не можна: потрібна віза, карта побуту або безвіз."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Як повернутися, якщо безвіз уже вичерпано?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Два варіанти: дочекатися в Україні, поки відновляться дні безвізу, або одразу відкрити робочу візу D."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Чи можна їздити в інші країни ЄС під час оформлення карти побуту?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Штамп і підтвердження подачі не дають права подорожувати Шенгеном. Їздити можна лише за чинною візою або в межах безвізу 90/180."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Скільки можна бути в Україні, якщо в мене статус UKR?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Не більше 30 днів. Довша відсутність скасовує статус UKR."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Що буде, якщо прийде виклик, а я за кордоном?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Якщо не з’явитися і не відповісти, заяву можуть залишити без розгляду. Тому перед поїздкою оформіть довіреність і стежте за поштою."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Чи вплине поїздка на рішення?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Коротка зазвичай ні. Довга може, якщо через неї змінилися обставини, наприклад, ви не працюєте на роботі, на яку подавали."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "crumb": "Виїзд під час карти побуту"
+}

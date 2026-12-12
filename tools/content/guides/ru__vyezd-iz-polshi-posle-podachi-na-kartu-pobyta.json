@@ -1,0 +1,116 @@
+{
+ "title": "Можно ли выехать из Польши после подачи на карту побыту",
+ "desc": "Можно ли выезжать из Польши во время оформления карты побыту и как вернуться: безвиз или виза D. Штамп и подтверждение из MOS, статус UKR 30 дней, CUKR.",
+ "ogimg": "https://andriy-vizoviy.com.ua/img/vyizd/og-ru.jpg",
+ "ld": {
+  "@context": "https://schema.org",
+  "@graph": [
+   {
+    "@type": "Article",
+    "@id": "https://andriy-vizoviy.com.ua/ru/vyezd-iz-polshi-posle-podachi-na-kartu-pobyta/#article",
+    "headline": "Можно ли выезжать из Польши, когда подал на карту побыту",
+    "description": "Можно ли выезжать из Польши во время оформления карты побыту и как вернуться: безвиз или виза D. Штамп и подтверждение из MOS, статус UKR 30 дней, CUKR.",
+    "inLanguage": "ru",
+    "mainEntityOfPage": "https://andriy-vizoviy.com.ua/ru/vyezd-iz-polshi-posle-podachi-na-kartu-pobyta/",
+    "datePublished": "2026-12-12",
+    "dateModified": "2026-12-12",
+    "image": [
+     "https://andriy-vizoviy.com.ua/img/vyizd/og-ru.jpg",
+     "https://andriy-vizoviy.com.ua/img/vyizd/scheme-ru.jpg"
+    ],
+    "author": {
+     "@type": "Person",
+     "@id": "https://andriy-vizoviy.com.ua/#person",
+     "name": "Andriy Vizoviy",
+     "url": "https://andriy-vizoviy.com.ua/ru/o-nas/"
+    },
+    "publisher": {
+     "@type": "Organization",
+     "@id": "https://andriy-vizoviy.com.ua/#organization",
+     "name": "Andriy Vizoviy",
+     "url": "https://andriy-vizoviy.com.ua/",
+     "logo": {
+      "@type": "ImageObject",
+      "url": "https://andriy-vizoviy.com.ua/img/icon-512.png"
+     }
+    }
+   },
+   {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Главная",
+      "item": "https://andriy-vizoviy.com.ua/ru/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Выезд во время карты побыту",
+      "item": "https://andriy-vizoviy.com.ua/ru/vyezd-iz-polshi-posle-podachi-na-kartu-pobyta/"
+     }
+    ]
+   },
+   {
+    "@type": "FAQPage",
+    "@id": "https://andriy-vizoviy.com.ua/ru/vyezd-iz-polshi-posle-podachi-na-kartu-pobyta/#faq",
+    "inLanguage": "ru",
+    "isPartOf": {
+     "@id": "https://andriy-vizoviy.com.ua/ru/vyezd-iz-polshi-posle-podachi-na-kartu-pobyta/#article"
+    },
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "Можно ли выехать из Польши со штампом в паспорте?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Да, выехать можно. Вернуться по одному штампу нельзя: нужна виза, карта побыту или безвиз."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Как вернуться, если безвиз уже исчерпан?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Два варианта: дождаться в Украине, пока восстановятся дни безвиза, или сразу открыть рабочую визу D."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Можно ли ездить в другие страны ЕС во время оформления карты побыту?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Штамп и подтверждение подачи не дают права путешествовать по Шенгену. Ездить можно только по действующей визе или в пределах безвиза 90/180."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Сколько можно быть в Украине, если у меня статус UKR?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Не больше 30 дней. Более долгое отсутствие отменяет статус UKR."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Что будет, если придёт вызов, а я за границей?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Если не явиться и не ответить, заявление могут оставить без рассмотрения. Поэтому перед поездкой оформите доверенность и следите за почтой."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Повлияет ли поездка на решение?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Короткая обычно нет. Долгая может, если из-за неё изменились обстоятельства, например, вы не работаете на работе, на которую подавали."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "crumb": "Выезд во время карты побыту"
+}

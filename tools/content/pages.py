@@ -24,6 +24,8 @@ PATHS = {
     'blog': ('/blog/', '/ru/blog/'),
     'g_verify': ('/videoveryfikatsiya-na-vizu/', '/ru/videoverifikatsiya-na-vizu/'),
     'g_docs': ('/dokumenty-na-robochu-vizu/', '/ru/dokumenty-na-rabochuyu-vizu/'),
+    'g_abroad': ('/vidkryty-vizu-perebuvaiuchy-za-kordonom/', '/ru/otkryt-vizu-nakhodyas-za-granitsei/'),
+    'g_exit': ('/vyizd-z-polshchi-pislia-podachi-na-kartu-pobytu/', '/ru/vyezd-iz-polshi-posle-podachi-na-kartu-pobyta/'),
 }
 P = lambda key, L: PATHS[key][0 if L == 'uk' else 1]
 
@@ -116,8 +118,8 @@ def page(key, L, **kw):
 # ---------------------------------------------------------------- тексти сторінок
 TXT = {
     'home': {
-        'uk': dict(title='Андрій Візовий: робота та віза в Польщу під ключ',
-                   desc='Працевлаштування в Польщі та робоча віза під ключ: вакансії на складах, житло, доїзд власним транспортом, координатор на місці. Понад 8 років досвіду.',
+        'uk': dict(title='Робота в Польщі та робоча віза під ключ | Андрій Візовий',
+                   desc='Працевлаштування в Польщі для українців: вакансії на складах з житлом, віза D поштою без присутності, доїзд і координатор. Рівне та вся Україна, 8+ років.',
                    label='Україна → Польща · 8+ років досвіду', h1='Працевлаштування та віза в Польщу <em>під ключ</em>',
                    lead='Підбираю вакансію, допомагаю з візою, страхуванням і запрошенням, довозимо до роботи. Особисто на зв’язку на кожному етапі.',
                    pick='Підібрати вакансію', all_jobs='Усі вакансії',
@@ -136,8 +138,8 @@ TXT = {
                    about_p='Мене звати Андрій. Понад 8 років я допомагаю людям знайти роботу в Польщі та розібратися з візою. Консультую сам, бронюю місця і тримаю зв’язок, поки людина не влаштується.',
                    about_ticks=['Перевірені роботодавці та житло', 'Довозимо власним транспортом', 'Координатор на місці завжди на зв’язку'], about_more='Більше про нас',
                    blog_label='Блог', blog_h='Корисне про візи й роботу', all_posts='Усі статті'),
-        'ru': dict(title='Андрей Визовый: работа и виза в Польшу под ключ',
-                   desc='Трудоустройство в Польше и рабочая виза под ключ: вакансии на складах, жильё, доставка своим транспортом, координатор на месте. Опыт больше 8 лет.',
+        'ru': dict(title='Работа в Польше и рабочая виза под ключ | Андрей Визовый',
+                   desc='Трудоустройство в Польше для украинцев: вакансии на складах с жильём, виза D по почте без присутствия, доставка и координатор. Ровно и вся Украина, 8+ лет.',
                    label='Украина → Польша · 8+ лет опыта', h1='Трудоустройство и виза в Польшу <em>под ключ</em>',
                    lead='Подбираю вакансию, помогаю с визой, страховкой и приглашением, довозим до работы. Лично на связи на каждом этапе.',
                    pick='Подобрать вакансию', all_jobs='Все вакансии',
@@ -160,9 +162,15 @@ TXT = {
 }
 
 # ключ, файли тексту (uk, ru) у tools/content/guides/, прев’ю для соцмереж
-GUIDES = [('g_verify', ('videoveryfikatsiya-na-vizu', 'ru__videoverifikatsiya-na-vizu'), '/img/tlscontact/og-{L}.jpg'),
+GUIDES = [('g_abroad', ('vidkryty-vizu-perebuvaiuchy-za-kordonom', 'ru__otkryt-vizu-nakhodyas-za-granitsei'), '/img/za-kordonom/og-{L}.jpg'),
+          ('g_exit', ('vyizd-z-polshchi-pislia-podachi-na-kartu-pobytu', 'ru__vyezd-iz-polshi-posle-podachi-na-kartu-pobyta'), '/img/vyizd/og-{L}.jpg'),
+          ('g_verify', ('videoveryfikatsiya-na-vizu', 'ru__videoverifikatsiya-na-vizu'), '/img/tlscontact/og-{L}.jpg'),
           ('g_docs', ('dokumenty-na-robochu-vizu', 'ru__dokumenty-na-rabochuyu-vizu'), '/img/dokumenty/og-{L}.jpg')]
 GUIDE_TEASER = {
+    'g_abroad': {'uk': 'Чому польську візу не відкрити з-за кордону і що робити, якщо ви вже в Польщі: віза через Україну, карта побуту або CUKR.',
+                 'ru': 'Почему польскую визу не открыть из-за границы и что делать, если вы уже в Польше: виза через Украину, карта побыту или CUKR.'},
+    'g_exit': {'uk': 'Чи можна виїхати під час оформлення карти побуту, як повернутися і що перевірити перед поїздкою.',
+               'ru': 'Можно ли выехать во время оформления карты побыту, как вернуться и что проверить перед поездкой.'},
     'g_verify': {'uk': 'Що підготувати, 6 кроків у застосунку TLScontact і що робити, якщо NFC не зчитує паспорт.',
                  'ru': 'Что подготовить, 6 шагов в приложении TLScontact и что делать, если NFC не считывает паспорт.'},
     'g_docs': {'uk': '10 документів для подачі на візу D поштою без присутності і як їх відправити.',
@@ -185,7 +193,7 @@ def guide_info(key, L):
     return (m.group(1), m.group(2)) if m else ('', ''), mins
 
 
-def post_cards(B, L, keys=('g_verify', 'g_docs')):
+def post_cards(B, L, keys=('g_abroad', 'g_exit', 'g_verify', 'g_docs')):
     cards = []
     for key, _, og in GUIDES:
         if key not in keys:
@@ -544,6 +552,8 @@ def build_all(B):
         out.append(build_blog(B, L))
         out.append(build_guide(B, L, 'g_verify'))
         out.append(build_guide(B, L, 'g_docs'))
+        out.append(build_guide(B, L, 'g_abroad'))
+        out.append(build_guide(B, L, 'g_exit'))
     return out
 
 

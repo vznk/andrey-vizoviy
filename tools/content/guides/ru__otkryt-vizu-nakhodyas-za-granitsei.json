@@ -1,0 +1,108 @@
+{
+ "title": "Можно ли открыть визу, находясь за границей (2026)",
+ "desc": "Открыть польскую рабочую визу, находясь за границей или в Польше, нельзя. Что делать украинцам в Польше: выезд в Украину за визой D, карта побыту или CUKR.",
+ "ogimg": "https://andriy-vizoviy.com.ua/img/za-kordonom/og-ru.jpg",
+ "ld": {
+  "@context": "https://schema.org",
+  "@graph": [
+   {
+    "@type": "Article",
+    "@id": "https://andriy-vizoviy.com.ua/ru/otkryt-vizu-nakhodyas-za-granitsei/#article",
+    "headline": "Можно ли открыть визу, находясь за границей: что делать украинцам в Польше",
+    "description": "Открыть польскую рабочую визу, находясь за границей или в Польше, нельзя. Что делать украинцам в Польше: выезд в Украину за визой D, карта побыту или CUKR.",
+    "inLanguage": "ru",
+    "mainEntityOfPage": "https://andriy-vizoviy.com.ua/ru/otkryt-vizu-nakhodyas-za-granitsei/",
+    "datePublished": "2026-12-12",
+    "dateModified": "2026-12-12",
+    "image": [
+     "https://andriy-vizoviy.com.ua/img/za-kordonom/og-ru.jpg",
+     "https://andriy-vizoviy.com.ua/img/za-kordonom/scheme-ru.jpg"
+    ],
+    "author": {
+     "@type": "Person",
+     "@id": "https://andriy-vizoviy.com.ua/#person",
+     "name": "Andriy Vizoviy",
+     "url": "https://andriy-vizoviy.com.ua/ru/o-nas/"
+    },
+    "publisher": {
+     "@type": "Organization",
+     "@id": "https://andriy-vizoviy.com.ua/#organization",
+     "name": "Andriy Vizoviy",
+     "url": "https://andriy-vizoviy.com.ua/",
+     "logo": {
+      "@type": "ImageObject",
+      "url": "https://andriy-vizoviy.com.ua/img/icon-512.png"
+     }
+    }
+   },
+   {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Главная",
+      "item": "https://andriy-vizoviy.com.ua/ru/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Виза из-за границы",
+      "item": "https://andriy-vizoviy.com.ua/ru/otkryt-vizu-nakhodyas-za-granitsei/"
+     }
+    ]
+   },
+   {
+    "@type": "FAQPage",
+    "@id": "https://andriy-vizoviy.com.ua/ru/otkryt-vizu-nakhodyas-za-granitsei/#faq",
+    "inLanguage": "ru",
+    "isPartOf": {
+     "@id": "https://andriy-vizoviy.com.ua/ru/otkryt-vizu-nakhodyas-za-granitsei/#article"
+    },
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "Можно ли открыть польскую визу, находясь в Польше?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Нет. Визу выдаёт консул Польши, документы подают в Украине. В Польше можно подать только на карту побыту."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Можно ли подать на визу из Германии или другой страны?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Нет, для украинцев, которые живут в Украине, подача идёт через консульства Польши в Украине. Из-за границы открыть визу нельзя."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Сколько можно быть в Украине, чтобы не потерять статус UKR?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Не больше 30 дней. Более долгое отсутствие отменяет статус."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Я потерял статус UKR. Можно ли получить его снова?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Можно попробовать: при въезде скажите пограничникам, что едете от войны и будете подаваться на статус, и проверьте, чтобы это внесли в систему. Но гарантии нет: часто запись не вносят, и статус не дают."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Что лучше для мужчины в Польше: виза или карта побыту?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Карта побыту или карта CUKR. Поездка в Украину за визой для мужчин призывного возраста рискованна: вернуться может не получиться."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "crumb": "Виза из-за границы"
+}

@@ -13,6 +13,8 @@ const UA = [
   '/blog/',
   '/videoveryfikatsiya-na-vizu/',
   '/dokumenty-na-robochu-vizu/',
+  '/vidkryty-vizu-perebuvaiuchy-za-kordonom/',
+  '/vyizd-z-polshchi-pislia-podachi-na-kartu-pobytu/',
 ];
 
 const RU = [
@@ -27,6 +29,8 @@ const RU = [
   '/ru/blog/',
   '/ru/videoverifikatsiya-na-vizu/',
   '/ru/dokumenty-na-rabochuyu-vizu/',
+  '/ru/otkryt-vizu-nakhodyas-za-granitsei/',
+  '/ru/vyezd-iz-polshi-posle-podachi-na-kartu-pobyta/',
 ];
 
 const ALL = [...UA, ...RU];
