@@ -399,7 +399,7 @@
         fill(names.slice(), name);
         box.hidden = true; $('#partner-new-name').value = '';
         state.dirty = true; saveDraftSoon();
-        toast(r.status === 409 ? 'Такий партнер уже є — вибрано його' : 'Партнера додано');
+        toast(r.status === 409 ? 'Такий партнер уже є, вибрано його' : 'Партнера додано');
       }).catch(function () {});
     };
   }
@@ -441,7 +441,7 @@
       '<label class="f only-ru">Примітка <small>RU</small><input type="text" name="rate.ru" value="' + esc(r.ru) + '"></label>' +
       '<button class="adm-x" type="button" data-del aria-label="Прибрати ставку">×</button>' +
       // Кому ставка — галочками (2026-12-10). Жодної або всі три — для всіх.
-      '<div class="adm-who" role="group" aria-label="Кому ця ставка"><span class="adm-who__t">Кому ця ставка <small>нічого не вибрано — для всіх</small></span>' +
+      '<div class="adm-who" role="group" aria-label="Кому ця ставка"><span class="adm-who__t">Кому ця ставка <small>нічого не вибрано: для всіх</small></span>' +
       [['men', 'Чоловіки'], ['women', 'Жінки'], ['couples', 'Пари']].map(function (w) {
         return '<label class="adm-chip"><input type="checkbox" name="rate.who" value="' + w[0] + '"' + ((r.who || []).indexOf(w[0]) > -1 ? ' checked' : '') + '><span>' + w[1] + '</span></label>';
       }).join('') + '</div></div>';
@@ -899,7 +899,7 @@
       '<div class="adm-tools"><button class="btn btn--navy" type="button" id="invite">+ Запросити адміна</button></div>' +
       '<div class="adm-invite" id="invite-box" hidden><label for="invite-url">Посилання-запрошення</label>' +
       '<div class="adm-invite__row"><input id="invite-url" readonly><button class="btn btn--sm" type="button" id="invite-copy">Копіювати</button></div>' +
-      '<p>Надішліть це посилання людині. Вона відкриє бота, натисне «Старт» — і стане адміном. Посилання одноразове й діє 24 години.</p></div>' +
+      '<p>Надішліть це посилання людині. Вона відкриє бота, натисне «Старт» і стане адміном. Посилання одноразове й діє 24 години.</p></div>' +
       '<div id="aitems"><p class="adm-loading">Завантаження…</p></div>' +
       (state.tg ? '<button class="btn" type="button" id="open-browser">Відкрити адмінку в браузері</button>' : '') +
       '</main>');
@@ -928,7 +928,7 @@
       var box = $('#aitems');
       if (!box) return;
       box.innerHTML = ((r.data && r.data.items) || []).map(function (a) {
-        var sub = a.owner ? 'Власник' : 'Додав(ла): ' + (a.added_by || '—') + (a.created_at ? ', ' + kyivTime(a.created_at) : '');
+        var sub = a.owner ? 'Власник' : 'Додав(ла): ' + (a.added_by || '-') + (a.created_at ? ', ' + kyivTime(a.created_at) : '');
         return '<div class="adm-admin"><span class="adm-thumb adm-thumb--p" aria-hidden="true">' + esc((a.name || '?').charAt(0).toUpperCase()) + '</span>' +
           '<div class="adm-txt"><b>' + esc(a.name || 'Без імені') + (a.me ? ' <small>(це ви)</small>' : '') + '</b><span class="adm-meta">' + esc(sub) + ' · ID ' + esc(a.tg_id) + '</span></div>' +
           (a.owner || a.me ? '' : '<button class="btn btn--sm" type="button" data-del="' + esc(a.tg_id) + '">Видалити</button>') + '</div>';

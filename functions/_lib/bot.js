@@ -86,14 +86,14 @@ export async function handleUpdate(env, u, origin, now = Date.now()) {
   if (!cmd) return;
   const id = String(m.from.id);
   if (!(await isAdmin(env, id))) {
-    if (cmd === 'start') await tg(env, 'sendMessage', { chat_id: m.chat.id, text: 'Вітаю! Це службовий бот сайту andriy-vizoviy.com.ua. Вакансії й заявка на роботу — на сайті: https://andriy-vizoviy.com.ua' });
+    if (cmd === 'start') await tg(env, 'sendMessage', { chat_id: m.chat.id, text: 'Вітаю! Це службовий бот сайту andriy-vizoviy.com.ua. Вакансії й заявка на роботу є на сайті: https://andriy-vizoviy.com.ua' });
     return;
   }
   if (cmd === 'start') {
     await setMenuButton(env, m.chat.id, origin);
     return tg(env, 'sendMessage', {
       chat_id: m.chat.id,
-      text: `Вітаю, ${fullName(m.from)}! Адмінка відкривається кнопкою «Адмін панель» ліворуч від поля введення.\nПосилання для входу в браузері на комп’ютері — команда /admin.`,
+      text: `Вітаю, ${fullName(m.from)}! Адмінка відкривається кнопкою «Адмін панель» ліворуч від поля введення.\nПосилання для входу в браузері на комп’ютері: команда /admin.`,
       reply_markup: { inline_keyboard: [[{ text: 'Відкрити адмін панель', web_app: { url: await appUrl(env, origin) } }]] },
     });
   }
