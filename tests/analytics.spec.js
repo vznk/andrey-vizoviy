@@ -9,7 +9,7 @@ async function spy(page) {
     window.__ev = [];
     window.umami = { track: (n, p) => window.__ev.push({ n, p: p || {} }) };
   });
-  await page.route('**/stats.rivne.today/**', (r) => r.abort());
+  await page.route('**/analytics.zavalniuk.dev/**', (r) => r.abort());
   await page.route('**/api/lead', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }));
 }
 const events = (page) => page.evaluate(() => window.__ev);

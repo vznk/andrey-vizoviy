@@ -90,7 +90,7 @@ GA = '''  <script>
       })();
     }
   </script>
-  <script defer src="https://stats.rivne.today/script.js" data-website-id="b74641c6-9f8f-43f6-aeaa-5af3e2092b61" data-domains="andriy-vizoviy.com.ua"></script>'''
+  <script defer src="https://analytics.zavalniuk.dev/script.js" data-website-id="b74641c6-9f8f-43f6-aeaa-5af3e2092b61" data-domains="andriy-vizoviy.com.ua"></script>'''
 
 
 def clean(html):
