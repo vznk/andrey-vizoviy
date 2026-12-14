@@ -132,27 +132,14 @@ describe('9. вигляд заявки в Telegram (рішення 2026-12-09)',
     expect(btn.url).toBe('https://t.me/+380671234567');
     expect(btn.text).toContain('Telegram');
   });
-  test('спосіб Дзвінок → без кнопки Telegram', async () => {
-    await call({ ...GOOD, contact: 'call' });
-    const kb = sendBody().reply_markup?.inline_keyboard?.flat() || [];
-    expect(kb.some((b) => b.url.startsWith('https://t.me/'))).toBe(false);
-  });
   test('вакансія — посилання на сторінку, з якої прийшла заявка', async () => {
     await call({ ...GOOD, page: '/vakansii/pratsivnyk-skladu-komplektatsiia/' });
     expect(sendBody().text).toContain('<a href="https://site.test/vakansii/pratsivnyk-skladu-komplektatsiia/">Працівник складу</a>');
-  });
-  test('рядок «Нова заявка» показує, що цікавить людину', async () => {
-    await call(GOOD);
-    expect(sendBody().text.split('\n').find((l) => l.includes('Нова заявка'))).toContain('Робота й віза');
   });
 });
 
 describe('10. дата вгорі та звідки заявка (рішення 2026-12-09)', () => {
   const text = () => JSON.parse(tgCalls()[0][1].body).text;
-  test('перший рядок — дата й час за Києвом', async () => {
-    await call(GOOD);
-    expect(text().split('\n')[0]).toMatch(/^🕒 <b>\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}<\/b>$/);
-  });
   test('«Звідки»: джерело трафіку й кнопка, якою відкрили форму', async () => {
     await call({ ...GOOD, source: 'Instagram', form: 'hero' });
     expect(text()).toMatch(/Звідки: <b>Instagram<\/b> · головний екран/);
@@ -198,4 +185,47 @@ describe('11. документи для роботи (форма на вакан
     expect(text()).not.toContain('Документи');
     expect((await call({ ...GOOD, docs: 'passport' })).status).toBe(400);
   });
+});
+
+describe('11. заголовок: «Нова заявка · дата», далі розділ сайту (рішення 2026-12-14)', () => {
+  const lines = () => JSON.parse(tgCalls()[0][1].body).text.split('\n');
+  test('перший рядок — «Нова заявка · дата й час»', async () => {
+    await call(GOOD);
+    expect(lines()[0]).toMatch(/^🔥 <b>Нова заявка<\/b> · 🕒 <b>\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}<\/b>$/);
+  });
+  for (const [page, label] of [
+    ['/robocha-viza/', 'Віза'], ['/ru/rabochaya-viza/', 'Віза'],
+    ['/blog/', 'Блог'], ['/ru/blog/', 'Блог'], ['/vidkryty-vizu-perebuvaiuchy-za-kordonom/', 'Блог'], ['/ru/videoverifikatsiya-na-vizu/', 'Блог'],
+    ['/vakansii/', 'Вакансії'], ['/', 'Головна'], ['/ru/', 'Головна'], ['/kontakty/', 'Контакти'], ['/robota-v-polshchi/', 'Робота в Польщі'],
+  ]) {
+    test(`сторінка ${page} → другий рядок «${label}»`, async () => {
+      await call({ ...GOOD, vacancy: '', interest: 'work', page });
+      expect(lines()[1]).toContain(`<b>${label}</b>`);
+    });
+  }
+  test('сторінка вакансії → «Вакансія: назва» з посиланням у другому рядку, без повтору нижче', async () => {
+    await call({ ...GOOD, page: '/vakansii/sklad-temu-viskitky/', vacancy: 'Склад Temu' });
+    expect(lines()[1]).toBe('💼 <b>Вакансія:</b> <a href="https://site.test/vakansii/sklad-temu-viskitky/">Склад Temu</a>');
+    expect(lines().filter((l) => l.includes('Склад Temu'))).toHaveLength(1);
+  });
+  test('«Робота» за замовчуванням не пишемо ніде', async () => {
+    await call({ ...GOOD, vacancy: '', interest: 'work', page: '/robocha-viza/' });
+    expect(lines().join('\n')).not.toMatch(/Робота(?! в Польщі)/);
+  });
+  test('якщо людина сама обрала інше («Лише віза»), це окремий рядок після телефону', async () => {
+    await call({ ...GOOD, vacancy: '', interest: 'visa', page: '/' });
+    expect(lines()).toContain('🎯 Цікавить: <b>Лише віза</b>');
+  });
+});
+
+describe('12. кнопки Telegram і Viber під кожною заявкою (рішення 2026-12-14)', () => {
+  const kb = () => (JSON.parse(tgCalls()[0][1].body).reply_markup?.inline_keyboard || []).flat();
+  for (const contact of ['telegram', 'viber', 'call']) {
+    test(`спосіб ${contact} → обидві кнопки`, async () => {
+      await call({ ...GOOD, contact });
+      expect(kb().map((b) => b.text)).toEqual(['✈️ Telegram', '💜 Viber']);
+      expect(kb()[0].url).toBe('https://t.me/+380671234567');
+      expect(kb()[1].url).toBe('https://site.test/go/viber/380671234567');
+    });
+  }
 });

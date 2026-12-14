@@ -33,7 +33,27 @@ function normPhone(p) {
   return '+' + d;
 }
 
-const ICON = { work: '💼', work_visa: '💼🛂', visa: '🛂', other: '❓' };
+// Розділ сайту, з якого прийшла заявка (рішення 2026-12-14). Шляхи як у tools/content/pages.py.
+const SECTIONS = [
+  ['🛂', 'Віза', ['/robocha-viza/', '/rabochaya-viza/']],
+  ['📖', 'Блог', ['/blog/', '/videoveryfikatsiya-na-vizu/', '/videoverifikatsiya-na-vizu/', '/dokumenty-na-robochu-vizu/', '/dokumenty-na-rabochuyu-vizu/',
+    '/vidkryty-vizu-perebuvaiuchy-za-kordonom/', '/otkryt-vizu-nakhodyas-za-granitsei/', '/vyizd-z-polshchi-pislia-podachi-na-kartu-pobytu/', '/vyezd-iz-polshi-posle-podachi-na-kartu-pobyta/']],
+  ['💼', 'Вакансії', ['/vakansii/']],
+  ['💼', 'Робота в Польщі', ['/robota-v-polshchi/', '/rabota-v-polshe/']],
+  ['🏠', 'Головна', ['/']],
+  ['📞', 'Контакти', ['/kontakty/']],
+  ['👋', 'Про нас', ['/pro-nas/', '/o-nas/']],
+  ['⭐', 'Відгуки', ['/vidhuky/', '/otzyvy/']],
+];
+
+function sectionLine(d, pageUrl) {
+  const path = (d.page || '/').split(/[?#]/)[0].replace(/^\/ru(?=\/)/, '') || '/';
+  if (d.vacancy || /^\/vakansii\/[^/]+\/?$/.test(path)) {
+    return d.vacancy ? `💼 <b>Вакансія:</b> <a href="${esc(pageUrl)}">${esc(d.vacancy)}</a>` : '💼 <b>Вакансія</b>';
+  }
+  const s = SECTIONS.find(([, , paths]) => paths.includes(path));
+  return s ? `${s[0]} <b>${s[1]}</b>` : '🌐 <b>Сайт</b>';
+}
 
 function message(d, origin) {
   const phone = normPhone(d.phone);
@@ -41,18 +61,22 @@ function message(d, origin) {
   const where = [`Звідки: <b>${d.source ? esc(d.source) : 'не визначено'}</b>`];
   if (d.form) where.push(FORM[d.form]);
   const lines = [
-    `🕒 <b>${kyivTime()}</b>`,
-    `🔥 <b>Нова заявка</b> · ${ICON[d.interest]} <b>${INTEREST[d.interest]}</b>`,
+    `🔥 <b>Нова заявка</b> · 🕒 <b>${kyivTime()}</b>`,
+    sectionLine(d, pageUrl),
     '',
     `👤 <b>${d.name ? esc(d.name) : 'Без імені'}</b>`,
     `📞 ${phone}`,
     `💬 Зручно: <b>${CONTACT[d.contact]}</b>`,
   ];
+  // «Робота» стоїть за замовчуванням, тож пишемо лише те, що людина обрала сама.
+  if (d.interest !== 'work') lines.push(`🎯 Цікавить: <b>${INTEREST[d.interest]}</b>`);
   if (d.docs) lines.push(`🪪 Документи: ${DOCS[d.docs]}`);
-  if (d.vacancy) lines.push(`📌 Вакансія: <a href="${esc(pageUrl)}">${esc(d.vacancy)}</a>`);
   lines.push('', `📍 ${where.join(' · ')}`, `🌐 <a href="${esc(pageUrl)}">${esc(d.page || '/')}</a> · ${LANG[d.lang]}`);
-  const kb = [];
-  if (d.contact === 'telegram') kb.push([{ text: '✈️ Написати в Telegram', url: `https://t.me/${phone}` }]);
+  // Під кожною заявкою обидві кнопки в один ряд. Viber через /go/viber/, бо кнопка Telegram не приймає viber://.
+  const kb = [[
+    { text: '✈️ Telegram', url: `https://t.me/${phone}` },
+    { text: '💜 Viber', url: `${origin}/go/viber/${phone.slice(1)}` },
+  ]];
   return { text: lines.join('\n'), keyboard: kb };
 }
 
@@ -101,7 +125,7 @@ export async function onRequestPost({ request, env }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         chat_id: env.TG_CHAT_ID, text: m.text, parse_mode: 'HTML', link_preview_options: { is_disabled: true },
-        ...(m.keyboard.length ? { reply_markup: { inline_keyboard: m.keyboard } } : {}),
+        reply_markup: { inline_keyboard: m.keyboard },
       }),
     });
     const res = await r.json().catch(() => ({}));
