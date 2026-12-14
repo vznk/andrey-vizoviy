@@ -20,6 +20,8 @@ function botSetup(env, url, waitUntil) {
 }
 
 const BLOCK = [/^\/tools\//, /^\/tests\//, /^\/functions\//, /^\/migrations\//, /^\/node_modules\//, /\/_tpl\//, /^\/package(-lock)?\.json$/, /^\/[\w.-]+\.config\.(js|mjs|cjs)$/, /^\/[\w-]+\.md$/i, /^\/wrangler\.(toml|json)$/];
+// 4) Короткі посилання для соцмереж: людина бачить /yt, а сайт запам'ятовує джерело через utm_source.
+const SHORT = { '/yt': '/?utm_source=YouTube', '/ru/yt': '/ru/?utm_source=YouTube' };
 const LISTS = { '/': 'uk', '/index.html': 'uk', '/ru/': 'ru', '/ru/index.html': 'ru', '/vakansii/': 'uk', '/vakansii/index.html': 'uk', '/ru/vakansii/': 'ru', '/ru/vakansii/index.html': 'ru' };
 const EMPTY = {
   uk: { h: 'Нові вакансії з’являться найближчим часом', p: 'Залиште заявку, і я підберу роботу під вас, щойно з’явиться відповідна вакансія.', b: 'Залишити заявку' },
@@ -34,6 +36,8 @@ async function activeVacancies(env) {
 export async function onRequest({ request, next, env = {}, waitUntil }) {
   const url = new URL(request.url), path = url.pathname;
   if (BLOCK.some((re) => re.test(path))) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  const short = SHORT[path.replace(/\/$/, '').toLowerCase()];
+  if (short) return Response.redirect(url.origin + short, 302);
 
   if (env.DB) {
     try { await ensureSchema(env.DB); } catch (e) { console.error('schema', String(e)); }
