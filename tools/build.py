@@ -133,7 +133,7 @@ def footer(L, t):
       <div><b>{t["foot_company"]}</b>{links(t["foot_company_links"])}</div>
       <div><b>{t["foot_contacts"]}</b><a href="tel:{PHONE}">{PHONE_TXT}</a><a href="{TG_CHANNEL}" target="_blank" rel="noopener">{t["tg_channel"]}</a><a href="{VIBER_GROUP}" target="_blank" rel="noopener">{t["viber_group"]}</a><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok</a></div>
     </div>
-    <div class="fnote"><p>© <span id="year">2026</span> Andriy Vizoviy ({t["fop"]}). {t["disclaimer"]}</p><p class="fnote__links"><a href="{t["privacy_href"]}">{t["privacy"]}</a><a href="https://zavalniuk.dev" target="_blank" rel="noopener">{t["dev"]}</a></p></div>
+    <div class="fnote"><p>© <span id="year">2026</span> Andriy Vizoviy ({t["fop"]}). {t["disclaimer"]}</p><p class="fnote__links"><a href="{t["privacy_href"]}">{t["privacy"]}</a><a class="fdev" href="https://vznk.agency/?utm_source=client-footer&amp;utm_medium=referral&amp;utm_campaign=andriy-vizoviy" target="_blank" rel="noopener"><span>{t["dev"]}</span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 9l7 14" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M23 9l-7 14" stroke="var(--teal)" stroke-width="6" stroke-linecap="round" fill="none"/></svg><b>vznk.agency</b></a></p></div>
   </div></footer>'''
 
 
