@@ -229,3 +229,31 @@ describe('12. кнопки Telegram і Viber під кожною заявкою 
     });
   }
 });
+
+describe('13. рядок «Форма»: яку саме форму заповнила людина (рішення 2026-12-22)', () => {
+  const lines = () => JSON.parse(tgCalls()[0][1].body).text.split('\n');
+  const plain = { ...GOOD, vacancy: '', interest: 'work', page: '/' };
+  for (const [form, label] of [
+    ['hero', 'Підібрати вакансію'], ['inline', 'Не знаєте, з чого почати?'],
+    ['menu', 'Залишити заявку'], ['dock', 'Залишити заявку'], ['cta', 'Залишити заявку'], ['header', 'Залишити заявку'], ['jobs-empty', 'Залишити заявку'],
+  ]) {
+    test(`form=${form} → третій рядок «${label}»`, async () => {
+      await call({ ...plain, form });
+      expect(lines()[2]).toBe(`📝 Форма: <b>«${label}»</b>`);
+    });
+  }
+  test('заявка на вакансію з будь-якої кнопки → «Забронювати місце»', async () => {
+    for (const form of ['vacancy', 'dock', 'menu']) {
+      fetchMock.mockClear();
+      await call({ ...GOOD, page: '/vakansii/sklad-temu-viskitky/', vacancy: 'Склад Temu', form });
+      expect(lines()[2]).toBe('📝 Форма: <b>«Забронювати місце»</b>');
+    }
+  });
+  test('невідома або порожня форма → рядка немає', async () => {
+    for (const form of ['', '<script>']) {
+      fetchMock.mockClear();
+      await call({ ...plain, form });
+      expect(lines().join()).not.toContain('Форма');
+    }
+  });
+});

@@ -55,6 +55,14 @@ function sectionLine(d, pageUrl) {
   return s ? `${s[0]} <b>${s[1]}</b>` : '🌐 <b>Сайт</b>';
 }
 
+// Назва форми так, як її бачить людина на сайті (рішення 2026-12-22). Місце кнопки лишається в рядку «Звідки».
+const FORM_TITLE = { hero: 'Підібрати вакансію', inline: 'Не знаєте, з чого почати?' };
+function formLine(d) {
+  if (!d.form) return [];
+  const title = d.vacancy ? 'Забронювати місце' : FORM_TITLE[d.form] || 'Залишити заявку';
+  return [`📝 Форма: <b>«${title}»</b>`];
+}
+
 function message(d, origin) {
   const phone = normPhone(d.phone);
   const pageUrl = origin + (d.page || '/');
@@ -63,6 +71,7 @@ function message(d, origin) {
   const lines = [
     `🔥 <b>Нова заявка</b> · 🕒 <b>${kyivTime()}</b>`,
     sectionLine(d, pageUrl),
+    ...formLine(d),
     '',
     `👤 <b>${d.name ? esc(d.name) : 'Без імені'}</b>`,
     `📞 ${phone}`,
